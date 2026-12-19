@@ -1,6 +1,6 @@
 <resources>
     <string name="accessibility_description">"Allow TowerBot to read and tap The Tower. Screenshots stay on this device."</string>
-    <string name="app_name">"TowerBot KR"</string>
+    <string name="app_name">"TowerBot"</string>
     <string name="access">"Accessibility"</string>
     <string name="enabled">"Accessibility enabled. Use ▶ 📷 🔍 in the game."</string>
     <string name="required">"Allow accessibility to read and tap the screen."</string>

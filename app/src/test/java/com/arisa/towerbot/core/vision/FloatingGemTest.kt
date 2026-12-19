@@ -31,6 +31,19 @@ class FloatingGemTest {
         return object : Shot { override val frame = ArrayFrame(1080, 2400, pixels) }
     }
 
+    @Test fun tabletUsesHeightForGemScale() {
+        val original = scene(Pt(540, 800)).frame
+        val tablet = object : Frame {
+            override val width = 1200
+            override val height = 1920
+            override fun argb(x: Int, y: Int): Int {
+                val sx = (x - 168) * 5 / 4
+                return if (sx in 0 until original.width) original.argb(sx, y * 5 / 4) else 0
+            }
+        }
+        assertTrue(FloatingGem.find(tablet, 1030)?.near(Pt(600, 640), 8) == true)
+    }
+
     @Test fun rejectsHudAndAmbiguousTargets() {
         assertNull(FloatingGem.find(scene(Pt(500, 100), Pt(125, 1334), Pt(450, 1600)).frame, 1510))
         assertNull(FloatingGem.find(scene(Pt(350, 600), Pt(500, 700)).frame, 1510))

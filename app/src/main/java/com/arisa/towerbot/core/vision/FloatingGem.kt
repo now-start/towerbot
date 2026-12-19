@@ -17,10 +17,11 @@ internal object FloatingGem {
 
     fun find(frame: Frame, hudTop: Int): Pt? {
         val w = frame.width
-        val radius = (w / 30.0).roundToInt()
+        // The game limits the playing field by height on wider portrait displays.
+        val radius = minOf(w / 30.0, frame.height * 0.015).roundToInt()
         if (radius < 10) return null
         val margin = radius * 2
-        val bottom = minOf(hudTop - w / 4, frame.height / 2)
+        val bottom = minOf(hudTop - radius * 15 / 2, frame.height / 2)
         val stride = maxOf(1, radius / 14)
         var found: Pt? = null
         for (y in maxOf(margin, frame.height / 9) until bottom step stride) {

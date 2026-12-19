@@ -1,6 +1,6 @@
 # TowerBot
 
-[한국어 안내 및 자동 배포](docs/ko.md) · [TowerBot KR APK](https://github.com/now-start/towerbot/releases)
+[한국어 안내 및 자동 배포](docs/ko.md) · [TowerBot APK](https://github.com/now-start/towerbot/releases)
 
 App Android que juega a **The Tower – Idle Tower Defense** mientras duermes. Empieza
 partidas, compra mejoras con el dinero de la partida, al morir vuelve a empezar y apunta lo

@@ -33,7 +33,7 @@ class PresetBlendTest {
         val header = c.tabHeaders.getValue(Tab.DEFENSE)
         assertArrayEquals(b.tabHeaders.getValue(Tab.DEFENSE).rgb, header.rgb)
         assertEquals(b.screensOf(ScreenRole.GAME_OVER).first().tap, c.screensOf(ScreenRole.GAME_OVER).first().tap)
-        assertNull(c.storeAd)
+        assertNotNull(c.storeAd)
         assertEquals(2.0 / 7, match(1080, 1920).fraction, 0.00001)
     }
 
@@ -43,6 +43,10 @@ class PresetBlendTest {
                 val h = (ratio*w).toInt()
                 val c = fit(w,h)
                 PresetCodec.validate(c)
+                val store = requireNotNull(c.storeAd)
+                assertTrue(store.offer.box.bottom <= store.video.box.top)
+                assertEquals(1, c.screensOf(ScreenRole.STORE).size)
+                assertTrue(c.adButtons.containsKey(AdReward.GEMS))
                 assertTrue(c.missing().isEmpty())
                 assertEquals(27, c.slots.size)
                 val wave = c.screensOf(ScreenRole.IN_RUN).single().waveBox
