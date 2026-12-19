@@ -1,5 +1,8 @@
 package com.arisa.towerbot.ui
 
+import com.arisa.towerbot.R
+import androidx.compose.ui.res.stringResource
+
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -21,19 +24,21 @@ import com.arisa.towerbot.core.TierStats
 import kotlin.math.roundToInt
 
 /** Una línea con lo que dicen los datos de un nivel. */
+@Composable
 fun tierSummary(s: TierStats): String {
-    if (s.rate == null) return "Nivel ${s.tier}: sin datos"
+    if (s.rate == null) return stringResource(R.string.no_data, s.tier)
     val parts = listOfNotNull(
-        "${NumberParser.format(s.rate)}/min" + if (s.known) "" else " (pocos datos)",
-        "${s.runs} ${if (s.runs == 1) "partida" else "partidas"}, ${s.minutes.roundToInt()} min",
-        s.bestWave?.let { "mejor oleada $it" },
-        s.medianDeathWave?.let { "suele morir en la $it" },
+        stringResource(R.string.per_min, NumberParser.format(s.rate)) + if (s.known) "" else stringResource(R.string.few),
+        stringResource(R.string.runs, s.runs, s.minutes.roundToInt()),
+        s.bestWave?.let { stringResource(R.string.best, it) },
+        s.medianDeathWave?.let { stringResource(R.string.median, it) },
     )
-    return "Nivel ${s.tier}: " + parts.joinToString(" · ")
+    return stringResource(R.string.prefix, s.tier) + parts.joinToString(" · ")
 }
 
 @Composable
 fun HistoryScreen(onBack: () -> Unit) {
+    val context = androidx.compose.ui.platform.LocalContext.current
     val store = TowerBotApp.store
     val runs by store.runsFlow.collectAsState()
     val settings by store.settingsFlow.collectAsState()
@@ -41,35 +46,36 @@ fun HistoryScreen(onBack: () -> Unit) {
     val today = runs.filter { it.endedAt >= now - 24 * 3_600_000L }
 
     Column(Modifier.fillMaxSize()) {
-        TopBar("Historial", onBack)
-        Section("Por nivel (últimos 7 días, pesa más lo reciente)") {
+        TopBar(stringResource(R.string.history), onBack)
+        Section(stringResource(R.string.week)) {
             TierPlanner.stats(runs, 1..settings.maxTier, now).forEach { Text(tierSummary(it)) }
         }
-        Section("Últimas 24 horas") {
-            Text("${today.size} partidas · ${NumberParser.format(today.sumOf { it.gained ?: 0.0 })} monedas vistas entrar")
+        Section(stringResource(R.string.day)) {
+            Text(stringResource(R.string.daily, today.size, NumberParser.format(today.sumOf { it.gained ?: 0.0 })))
         }
         LazyColumn(Modifier.fillMaxSize()) {
             items(runs.asReversed()) { r ->
                 Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
-                    val from = r.startWave?.takeIf { it > 1 }?.let { " (desde la $it)" } ?: ""
+                    val from = r.startWave?.takeIf { it > 1 }?.let { stringResource(R.string.start_wave, it) } ?: ""
                     Text(
-                        "${formatTime(r.startedAt)} · " + (r.tier?.let { "Nivel $it · " } ?: "Nivel ? · ") +
-                            "oleada ${r.wave ?: "?"}$from",
+                        "${formatTime(r.startedAt)} · " + (r.tier?.let { stringResource(R.string.tier, it) } ?: stringResource(R.string.unknown)) +
+                            stringResource(R.string.wave_result, r.wave ?: "?", from),
                     )
                     Text(
-                        "${r.coins?.let(NumberParser::format) ?: "?"} monedas · " +
-                            "${r.coinsPerMinute?.let(NumberParser::format) ?: "?"}/min" +
-                            (r.minutes?.let { " en ${it.roundToInt()} min" } ?: "") + " · ${r.purchases} compras",
+                        stringResource(R.string.earned, r.coins?.let(NumberParser::format) ?: "?", r.coinsPerMinute?.let(NumberParser::format) ?: "?") +
+                            (r.minutes?.let { stringResource(R.string.duration, it.roundToInt()) } ?: "") +
+                            stringResource(R.string.purchases, r.purchases) +
+                            (r.purchaseAttempts?.let { stringResource(R.string.purchase_attempts, it) } ?: ""),
                         style = MaterialTheme.typography.bodySmall,
                     )
                     Text(
-                        "${r.strategyId} · ${r.endReason}" +
-                            (if (r.explore) " · para aprender" else "") +
-                            (if (r.counted) " · cuenta en el duelo" else ""),
+                        "${r.strategyId} · ${context.endReason(r.endReason)}" +
+                            (if (r.explore) stringResource(R.string.testing) else "") +
+                            (if (r.counted) stringResource(R.string.counted) else ""),
                         style = MaterialTheme.typography.bodySmall,
                     )
-                    if (r.adAttempts > 0) Text("${r.adAttempts} anuncios solicitados", style = MaterialTheme.typography.bodySmall)
-                    if (r.cards.isNotEmpty()) Text("Cartas: ${r.cards.joinToString()} · duelo en ${r.learningMetric}", style = MaterialTheme.typography.bodySmall)
+                    if (r.adAttempts > 0) Text(stringResource(R.string.attempts, r.adAttempts), style = MaterialTheme.typography.bodySmall)
+                    if (r.cards.isNotEmpty()) Text(stringResource(R.string.used_cards, r.cards.joinToString(), r.learningMetric), style = MaterialTheme.typography.bodySmall)
                 }
                 HorizontalDivider()
             }

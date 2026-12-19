@@ -140,10 +140,6 @@ class AndroidDevice(private val service: AccessibilityService) : Device {
         }
     }
 
-    override fun back() {
-        service.performGlobalAction(AccessibilityService.GLOBAL_ACTION_BACK)
-    }
-
     override fun launchGame(packageName: String) {
         val intent = service.packageManager.getLaunchIntentForPackage(packageName) ?: return
         service.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))

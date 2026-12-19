@@ -1,5 +1,8 @@
 package com.arisa.towerbot.android
 
+import com.arisa.towerbot.ui.description
+import com.arisa.towerbot.R
+
 import android.accessibilityservice.AccessibilityService
 import android.content.Intent
 import android.graphics.Bitmap
@@ -96,18 +99,20 @@ class BotService : AccessibilityService() {
         mainExecutor.execute { overlay.setVisible(visible) }
     }
 
-    fun startBot() {
+    fun startBot(oneBattle: Boolean = false) {
         if (isRunning) return
         val store = TowerBotApp.store
         val missing = store.calibration.missing()
         if (missing.isNotEmpty()) {
-            notify("Falta calibrar: ${missing.first()}")
+            notify(getString(R.string.missing, missing.first().description(this)))
             return
         }
         val engine = BotEngine(device, store, TextReader, TowerBotApp.status, trace = { Log.d(TAG, it) })
         val job = scope.launch {
             try {
-                engine.runLoop(store.nextStopAt())
+                engine.runLoop(store.nextStopAt(), oneBattle)
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
             } catch (e: Throwable) {
                 Log.e(TAG, "El bucle del bot terminó por un error", e)
                 throw e
@@ -115,14 +120,20 @@ class BotService : AccessibilityService() {
         }
         botJob = job
         overlay.setRunning(true)
-        job.invokeOnCompletion { scope.launch(Dispatchers.Main) { overlay.setRunning(false) } }
+        job.invokeOnCompletion {
+            scope.launch(Dispatchers.Main) {
+                if (botJob === job) {
+                    botJob = null
+                    overlay.setRunning(false)
+                }
+            }
+        }
         if (device.foregroundPackage() != store.calibration.gamePackage) device.launchGame(store.calibration.gamePackage)
     }
 
     fun stopBot() {
-        if (botJob?.isActive == true) Log.i(TAG, "Parar pedido desde:", Throwable("traza"))
+        if (botJob?.isActive == true) Log.i(TAG, "Stop requested")
         botJob?.cancel()
-        botJob = null
     }
 
     /** Captura lo que hay debajo de la burbuja y lo abre en el editor de calibración. */
@@ -133,7 +144,7 @@ class BotService : AccessibilityService() {
         val shot = DeadlineDevice(device).capture() as? BitmapShot
         withContext(Dispatchers.Main) { overlay.setVisible(true) }
         if (shot == null) {
-            notify("No pude capturar la pantalla")
+            notify(getString(R.string.capture_failed))
             return@launch
         }
         val dir = File(filesDir, "captures").apply { mkdirs() }
@@ -153,7 +164,7 @@ class BotService : AccessibilityService() {
         delay(350)
         val shot = DeadlineDevice(device).capture()
         withContext(Dispatchers.Main) { overlay.setVisible(true) }
-        if (shot == null) return@launch notify("No pude capturar la pantalla")
+        if (shot == null) return@launch notify(getString(R.string.capture_failed))
         val store = TowerBotApp.store
         val s = store.settings
         val match = ScreenClassifier.classify(shot.frame, store.calibration.screens, s.matchThreshold, s.matchShape)
@@ -164,25 +175,28 @@ class BotService : AccessibilityService() {
             listOfNotNull(
                 screen.waveBox?.let { box ->
                     val text = reader.read(shot, box)
-                    "oleada: «$text» → ${text?.let(NumberParser::parseInt)}"
+                    getString(R.string.reading, getString(R.string.wave), text ?: "—",
+                        text?.let(NumberParser::parseInt) ?: "?")
                 },
                 screen.coinsBox?.let { box ->
                     val text = reader.read(shot, box)
-                    "monedas: «$text» → ${text?.let(NumberParser::parse)?.let(NumberParser::format)}"
+                    getString(R.string.reading, getString(R.string.coins), text ?: "—",
+                        text?.let(NumberParser::parse)?.let(NumberParser::format) ?: "?")
                 },
                 screen.tierBox?.let { box ->
                     val text = reader.read(shot, box)
-                    "nivel: «$text» → ${text?.let(NumberParser::parseTier)}"
+                    getString(R.string.reading, getString(R.string.level), text ?: "—",
+                        text?.let(NumberParser::parseTier) ?: "?")
                 },
             ).joinToString("") { "\n$it" }
         }.orEmpty()
         Log.i(TAG, "Identificar: ${match?.screen?.name}$readings")
         notify(
             when {
-                match != null -> "Veo: ${match.screen.name}\n" + "color %.3f · forma %.2f".format(match.distance, match.shape) + readings
-                best == null -> "Aún no hay pantallas calibradas"
-                else -> "No la reconozco.\nLa más parecida: ${best.screen.name}\n" + "color %.3f (máx %.2f) · forma %.2f (mín %.2f)"
-                    .format(best.distance, s.matchThreshold, best.shape, s.matchShape)
+                match != null -> getString(R.string.match_found, match.screen.name, match.distance, match.shape) + readings
+                best == null -> getString(R.string.no_screens)
+                else -> getString(R.string.no_match, best.screen.name, best.distance, s.matchThreshold,
+                    best.shape, s.matchShape)
             },
         )
     }

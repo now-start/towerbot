@@ -1,5 +1,8 @@
 package com.arisa.towerbot.core
 
+import com.arisa.towerbot.core.growth.GrowthProfiles
+import com.arisa.towerbot.core.growth.GrowthStage
+
 import kotlinx.serialization.Serializable
 import kotlin.math.cos
 import kotlin.math.exp
@@ -37,7 +40,20 @@ data class BrainState(
     val log: List<String> = emptyList(),
     val adPolicy: String = "false:false",
     val learningContext: String = "false:false:",
+    val stages: Map<Int, GrowthStage> = emptyMap(),
+    val savedPlans: Map<String, LearnerState> = emptyMap(),
 ) {
+    fun forStage(tier: Int, stage: GrowthStage?): BrainState {
+        if (stages[tier] == stage) return this
+        val key = "$tier:${stages[tier]}"
+        val saved = tiers[tier]?.let { savedPlans + (key to it) } ?: savedPlans
+        val plan = saved["$tier:$stage"] ?: LearnerState(stage?.let(GrowthProfiles::initial) ?: DefaultStrategy.create())
+        return copy(
+            stages = if (stage == null) stages - tier else stages + (tier to stage),
+            savedPlans = saved - "$tier:$stage",
+            tiers = tiers + (tier to plan.copy(challenger = null, championScores = emptyList(), challengerScores = emptyList())),
+        )
+    }
     fun learner(tier: Int) = tiers[tier] ?: LearnerState(DefaultStrategy.create())
     fun with(tier: Int, state: LearnerState) = copy(tiers = tiers + (tier to state))
     fun withLog(line: String) = copy(log = (log + line).takeLast(80))

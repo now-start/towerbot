@@ -51,8 +51,15 @@ class Store(private val dir: File) : BotMemory {
     }
 
     fun updateCalibration(change: (Calibration) -> Calibration) {
-        _calibration.update(change)
+        _calibration.update { change(it).copy(autoPreset = null) }
         save("calibration.json", Calibration.serializer(), _calibration.value)
+    }
+
+    fun installAutomaticPreset(original: Calibration, fitted: Calibration) {
+        if (original == Calibration() && File(dir, "calibration.json").exists()) return
+        if (_calibration.compareAndSet(original, fitted)) {
+            save("calibration.json", Calibration.serializer(), fitted)
+        }
     }
     override fun updateCards(cards: CardLayout) = updateCalibration { it.copy(cards = cards) }
     override fun raiseMaxTier(tier: Int) = updateSettings { if (tier > it.maxTier) it.copy(maxTier = tier) else it }

@@ -19,6 +19,12 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.lifecycle.lifecycleScope
+import com.arisa.towerbot.android.BundledPresets
+import com.arisa.towerbot.android.TowerBotApp
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 enum class Route { HOME, CALIBRATION, STRATEGY, HISTORY, SETTINGS }
 
@@ -32,11 +38,31 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         handle(intent)
+        if (capture.value == null) preparePreset()
         setContent {
             MaterialTheme(colorScheme = darkColorScheme(primary = Color(0xFFFFB74D), secondary = Color(0xFF4FC3F7))) {
                 Surface(Modifier.fillMaxSize()) {
                     Box(Modifier.safeDrawingPadding()) { App() }
                 }
+            }
+        }
+    }
+
+    private fun preparePreset() {
+        val bounds = windowManager.maximumWindowMetrics.bounds
+        val width = minOf(bounds.width(), bounds.height())
+        val height = maxOf(bounds.width(), bounds.height())
+        val store = TowerBotApp.store
+        val current = store.calibration
+        val language = resources.configuration.locales[0].language
+        lifecycleScope.launch {
+            val next = withContext(Dispatchers.IO) {
+                runCatching {
+                    BundledPresets(assets).automatic(current, language, width, height)
+                }.onFailure { android.util.Log.w("TowerBot", "Unable to prepare preset", it) }.getOrNull()
+            }
+            if (next != null && !TowerBotApp.status.value.running && capture.value == null) {
+                store.installAutomaticPreset(current, next)
             }
         }
     }

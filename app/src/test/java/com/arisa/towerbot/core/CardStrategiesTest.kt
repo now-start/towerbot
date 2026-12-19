@@ -12,7 +12,6 @@ class CardStrategiesTest {
         override suspend fun tap(p: Pt) { touches++ }
         override suspend fun swipe(from: Pt, to: Pt, durationMs: Long) {}
         override suspend fun drag(from: Pt, to: Pt, durationMs: Long) {}
-        override fun back() {}
         override fun launchGame(packageName: String) {}
         override fun foregroundPackage() = "game"
         override fun ownPackage() = "bot"
@@ -36,11 +35,11 @@ class CardStrategiesTest {
             val (state, _) = Learner(random = Random(seed)).next(LearnerState(champion), emptySet(), cards = layout)
             val challenger = state.challenger!!
             assertEquals(layout.slots, challenger.cards!!.size)
-            assertEquals(layout.slots, challenger.cards!!.distinct().size)
-            assertTrue(challenger.cards!!.all { name -> layout.owned.any { it.name == name } })
+            assertEquals(layout.slots, challenger.cards.distinct().size)
+            assertTrue(challenger.cards.all { name -> layout.owned.any { it.name == name } })
             if (challenger.cards != champion.cards) {
                 cardsChanged++
-                assertEquals(1, challenger.cards!!.count { it !in champion.cards!! })
+                assertEquals(1, challenger.cards.count { it !in champion.cards!! })
                 assertEquals(champion.phases, challenger.phases)
             } else purchasesChanged++
         }
@@ -55,7 +54,6 @@ class CardStrategiesTest {
             override suspend fun tap(p: Pt) { touches++ }
             override suspend fun swipe(from: Pt, to: Pt, durationMs: Long) { touches++ }
             override suspend fun drag(from: Pt, to: Pt, durationMs: Long) { touches++ }
-            override fun back() {}
             override fun launchGame(packageName: String) {}
             override fun foregroundPackage() = "game"
             override fun ownPackage() = "bot"
@@ -175,7 +173,6 @@ class CardStrategiesTest {
         }
         override suspend fun swipe(from: Pt, to: Pt, durationMs: Long) { swipes++ }
         override suspend fun drag(from: Pt, to: Pt, durationMs: Long) { swipes++ }
-        override fun back() { fail("Atrás inesperado") }
         override fun launchGame(packageName: String) { fail("Relanzamiento inesperado") }
         override fun foregroundPackage() = "game"
         override fun ownPackage() = "bot"

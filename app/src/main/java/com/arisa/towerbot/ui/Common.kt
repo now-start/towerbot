@@ -22,7 +22,7 @@ import java.util.Locale
 @Composable
 fun TopBar(title: String, onBack: (() -> Unit)? = null) {
     Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
-        if (onBack != null) TextButton(onClick = onBack) { Text("← Volver") }
+        if (onBack != null) TextButton(onClick = onBack) { Text(androidx.compose.ui.res.stringResource(com.arisa.towerbot.R.string.back)) }
         Text(title, style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(start = 8.dp))
     }
 }
@@ -40,8 +40,3 @@ fun Section(title: String, content: @Composable ColumnScope.() -> Unit) {
 private val timeFormat = SimpleDateFormat("dd/MM HH:mm", Locale.getDefault())
 
 fun formatTime(ms: Long): String = timeFormat.format(Date(ms))
-
-fun formatDuration(ms: Long): String {
-    val min = ms / 60_000
-    return if (min >= 60) "${min / 60} h ${min % 60} min" else "$min min"
-}

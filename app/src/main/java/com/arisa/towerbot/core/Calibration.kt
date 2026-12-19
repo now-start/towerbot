@@ -2,6 +2,10 @@ package com.arisa.towerbot.core
 
 import kotlinx.serialization.Serializable
 
+enum class Requirement { BATTLE, RUN, RETRY, SLOT, TAB_BUTTON, TAB_TITLE, WAVE_BOX, REWARD_BOX, COUNTER, TIER_BOX, TIER_CONTROLS }
+
+data class CalibrationIssue(val requirement: Requirement, val tab: Tab? = null)
+
 enum class ScreenRole(val label: String) {
     HOME("Inicio (botón BATALLA)"),
     IN_RUN("En partida"),
@@ -80,6 +84,7 @@ data class Calibration(
     val adButtons: Map<AdReward, Template> = emptyMap(),
     val storeAd: StoreAdLayout? = null,
     val cards: CardLayout? = null,
+    val autoPreset: String? = null,
 ) {
     fun availableUpgrades(): Set<Upgrade> = slots.map { it.upgrade }.toSet()
 
@@ -91,14 +96,14 @@ data class Calibration(
     fun listArea(): Box? = upgradeList ?: slots.map { it.box }.reduceOrNull { a, b -> a.union(b) }
 
     /** Qué falta para que el bot pueda jugar solo. Vacío = listo. */
-    fun missing(): List<String> = buildList {
-        if (screensOf(ScreenRole.HOME).none { it.tap != null }) add("Pantalla de inicio con el punto de BATALLA")
-        if (screensOf(ScreenRole.IN_RUN).isEmpty()) add("Pantalla en partida")
-        if (screensOf(ScreenRole.GAME_OVER).none { it.tap != null }) add("Fin de partida con el punto de REINTENTAR")
-        if (slots.isEmpty()) add("Al menos un botón de mejora")
+    fun missing(): List<CalibrationIssue> = buildList {
+        if (screensOf(ScreenRole.HOME).none { it.tap != null }) add(CalibrationIssue(Requirement.BATTLE))
+        if (screensOf(ScreenRole.IN_RUN).isEmpty()) add(CalibrationIssue(Requirement.RUN))
+        if (screensOf(ScreenRole.GAME_OVER).none { it.tap != null }) add(CalibrationIssue(Requirement.RETRY))
+        if (slots.isEmpty()) add(CalibrationIssue(Requirement.SLOT))
         val tabsUsed = slots.map { it.tab }.toSet()
-        (tabsUsed - tabs.keys).forEach { add("Botón de la pestaña ${it.label}") }
-        (tabsUsed - tabHeaders.keys).forEach { add("Título de la pestaña ${it.label}") }
+        (tabsUsed - tabs.keys).forEach { add(CalibrationIssue(Requirement.TAB_BUTTON, it)) }
+        (tabsUsed - tabHeaders.keys).forEach { add(CalibrationIssue(Requirement.TAB_TITLE, it)) }
     }
 
     /** El bot puede elegir el nivel él solo: ir al inicio, leer el nivel y mover las flechas. */
@@ -107,14 +112,14 @@ data class Calibration(
             screensOf(ScreenRole.HOME).any { it.tierBox != null && it.tierPrev != null && it.tierNext != null }
 
     /** Lo que no impide jugar, pero sin ello el bot aprende peor. */
-    fun recommended(): List<String> = buildList {
-        if (screensOf(ScreenRole.IN_RUN).none { it.waveBox != null }) add("Zona del número de oleada (en partida)")
-        if (screensOf(ScreenRole.GAME_OVER).none { it.coinsBox != null }) add("Zona de monedas ganadas (fin de partida)")
-        if (screensOf(ScreenRole.IN_RUN).none { it.coinsBox != null }) add("Contador de monedas de arriba (en partida)")
+    fun recommended(): List<CalibrationIssue> = buildList {
+        if (screensOf(ScreenRole.IN_RUN).none { it.waveBox != null }) add(CalibrationIssue(Requirement.WAVE_BOX))
+        if (screensOf(ScreenRole.GAME_OVER).none { it.coinsBox != null }) add(CalibrationIssue(Requirement.REWARD_BOX))
+        if (screensOf(ScreenRole.IN_RUN).none { it.coinsBox != null }) add(CalibrationIssue(Requirement.COUNTER))
         if (screensOf(ScreenRole.GAME_OVER).none { it.tierBox != null } && screensOf(ScreenRole.IN_RUN).none { it.tierBox != null }) {
-            add("Zona de «Nivel N» (en partida o en el fin de partida)")
+            add(CalibrationIssue(Requirement.TIER_BOX))
         }
-        if (!canChooseTier()) add("INICIO en el fin de partida, y «Nivel N» y sus flechas en el inicio (para elegir el nivel solo)")
+        if (!canChooseTier()) add(CalibrationIssue(Requirement.TIER_CONTROLS))
     }
 }
 
@@ -174,7 +179,7 @@ object ScreenClassifier {
         for (dy in -slack..slack step COARSE_STEP) probe(dy)
         val coarse = best?.first ?: return null
         for (dy in coarse - COARSE_STEP + 1 until coarse + COARSE_STEP) probe(dy)
-        return best?.first
+        return best.first
     }
 
     /**

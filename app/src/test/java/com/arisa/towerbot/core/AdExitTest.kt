@@ -42,7 +42,6 @@ private class AdGame(private val videoCaptures: Int, private val drawn: Boolean 
     var adCaptures = 0
     val taps = mutableListOf<Pt>()
     var closedAt: Int? = null
-    var backCalls = 0
     var exits: List<AdExit> = emptyList()
     var bottomPanel = false
     val ended get() = adCaptures >= videoCaptures
@@ -74,7 +73,6 @@ private class AdGame(private val videoCaptures: Int, private val drawn: Boolean 
     override fun adExits() = if (state == "ad") exits else emptyList()
     override suspend fun swipe(from: Pt, to: Pt, durationMs: Long) {}
     override suspend fun drag(from: Pt, to: Pt, durationMs: Long) {}
-    override fun back() { backCalls++ }
     override fun launchGame(packageName: String) {}
     override fun foregroundPackage() = "com.TechTreeGames.TheTower"
     override fun ownPackage() = "com.arisa.towerbot"
@@ -88,6 +86,7 @@ private class AdMemory(override val calibration: Calibration) : BotMemory {
     override fun addRun(run: RunRecord) { runs += run }
 }
 
+@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
 class AdExitTest {
     private fun calibration(vararg extra: ScreenDef) = Calibration(
         screenWidth = AW, screenHeight = AH,
@@ -145,7 +144,6 @@ class AdExitTest {
         val closed = requireNotNull(game.closedAt)
         assertTrue("cerró en la captura $closed", closed >= 40)
         assertTrue("pulsó antes de la X: ${game.taps}", game.taps.drop(1).all { it.near(xAt, 6) })
-        assertEquals(0, game.backCalls)
     }
 
     @Test fun `un cierre calibrado con el ancla lejos de la X espera a ver la X`() = runTest {
@@ -167,7 +165,6 @@ class AdExitTest {
         assertEquals("run", game.state)
         // Reanuda hasta tres veces; si el aviso no se va, cierra.
         assertEquals(listOf(resume.at, resume.at, resume.at, close.at), game.taps.drop(1))
-        assertEquals(0, game.backCalls)
     }
 
     /**

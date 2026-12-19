@@ -4,6 +4,7 @@ import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import kotlin.random.Random
@@ -66,7 +67,6 @@ private class FakeGame(
     var adReady = false
     var adsOpened = 0
     var adsClosed = 0
-    var backCalls = 0
     var useConfirmation = false
     var adForeground = "com.TechTreeGames.TheTower"
     var gameLaunches = 0
@@ -147,7 +147,6 @@ private class FakeGame(
 
     override suspend fun swipe(from: Pt, to: Pt, durationMs: Long) {}
     override suspend fun drag(from: Pt, to: Pt, durationMs: Long) {}
-    override fun back() { backCalls++ }
     override fun launchGame(packageName: String) { gameLaunches++ }
     override fun foregroundPackage() = if (state == "ad") adForeground else "com.TechTreeGames.TheTower"
     override fun ownPackage() = "com.arisa.towerbot"
@@ -160,7 +159,26 @@ private class FakeMemory(override val calibration: Calibration, override val set
     override fun addRun(run: RunRecord) { runs += run }
 }
 
+@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
 class BotEngineTest {
+    @Test fun unknownScreenWaitsWithoutTouchingTheGame() = runTest {
+        val game = FakeGame(mapOf(1 to 45), mapOf(1 to 1500.0))
+        val memory = FakeMemory(calibration().copy(screens = emptyList()), BotSettings())
+        var capturesSaved = 0
+        var touches = 0
+        val guarded = object : Device by game {
+            override suspend fun tap(p: Pt) { touches++ }
+            override suspend fun swipe(from: Pt, to: Pt, durationMs: Long) { touches++ }
+            override suspend fun drag(from: Pt, to: Pt, durationMs: Long) { touches++ }
+            override fun keepCapture(shot: Shot, name: String) { capturesSaved++ }
+        }
+        BotEngine(guarded, memory, reader(game), MutableStateFlow(BotStatus()), now = { testScheduler.currentTime })
+            .runLoop(130_000L)
+        assertEquals(1, capturesSaved)
+        assertEquals(0, touches)
+        assertTrue(game.played.isEmpty())
+    }
+
     @Test fun `revisa tienda entre partidas ve solo regalo disponible y vuelve a jugar`() = runTest {
         val game = FakeGame(mapOf(1 to 45), mapOf(1 to 1500.0))
         val cal = adCalibration().copy(
@@ -177,7 +195,6 @@ class BotEngineTest {
         assertEquals(1, game.adsOpened)
         assertEquals(1, game.adsClosed)
         assertTrue(game.played.size >= 6)
-        assertEquals(0, game.backCalls)
     }
 
     @Test fun `objetivo oleadas descarta pares de monedas y registra oleadas como puntuacion`() = runTest {
@@ -204,7 +221,7 @@ class BotEngineTest {
             offerAd = true
             adForeground = "com.android.vending"
         }
-        val memory = FakeMemory(adCalibration(), BotSettings(tierMode = TierMode.FIXED, coinAdsEnabled = true))
+        val memory = FakeMemory(adCalibration(), BotSettings(tierMode = TierMode.FIXED, coinAdsEnabled = true, gemAdsEnabled = false))
         memory.brain = BrainState(tiers = mapOf(1 to LearnerState(DefaultStrategy.create().copy(
             phases = listOf(Phase(Int.MAX_VALUE, mapOf(Upgrade.DEF_PCT to 1.0))),
         ))))
@@ -212,7 +229,6 @@ class BotEngineTest {
         engine.runLoop(10 * 60_000L)
         assertEquals(1, game.adsOpened)
         assertEquals(1, game.adsClosed)
-        assertEquals(0, game.backCalls)
         assertEquals(0, game.gameLaunches)
         assertTrue("state=${game.state}, opened=${game.adsOpened}, closed=${game.adsClosed}, purchases=${game.purchases}", game.purchases > 0)
         assertEquals(1, memory.runs.first().adAttempts)
@@ -221,7 +237,7 @@ class BotEngineTest {
 
     @Test fun `interruptores independientes no abren anuncios de monedas al activar solo gemas`() = runTest {
         val game = FakeGame(mapOf(1 to 150), mapOf(1 to 1500.0)).apply { offerAd = true }
-        val memory = FakeMemory(adCalibration(), BotSettings(tierMode = TierMode.FIXED, gemAdsEnabled = true))
+        val memory = FakeMemory(adCalibration(), BotSettings(tierMode = TierMode.FIXED, gemAdsEnabled = true, coinAdsEnabled = false))
         memory.brain = BrainState(tiers = mapOf(1 to LearnerState(DefaultStrategy.create().copy(
             phases = listOf(Phase(Int.MAX_VALUE, mapOf(Upgrade.DEF_PCT to 1.0))),
         ))))
@@ -245,7 +261,6 @@ class BotEngineTest {
             .runLoop(5 * 60_000L)
         assertEquals(1, game.adsOpened)
         assertEquals(1, game.adsClosed)
-        assertEquals(0, game.backCalls)
         assertTrue(game.purchases > 0)
     }
 
@@ -253,7 +268,7 @@ class BotEngineTest {
         val game = FakeGame(mapOf(1 to 400), mapOf(1 to 1500.0))
         val champion = DefaultStrategy.create().copy(id = "aprendida")
         val challenger = champion.copy(id = "prueba")
-        val memory = FakeMemory(calibration(), BotSettings(tierMode = TierMode.FIXED, coinAdsEnabled = true))
+        val memory = FakeMemory(calibration(), BotSettings(tierMode = TierMode.FIXED, coinAdsEnabled = true, waveLearningEnabled = false))
         memory.brain = BrainState(tiers = mapOf(1 to LearnerState(champion, challenger, listOf(100.0), generation = 3)))
         BotEngine(game, memory, reader(game), MutableStateFlow(BotStatus()), now = { testScheduler.currentTime })
             .runLoop(20_000L)
@@ -280,7 +295,6 @@ class BotEngineTest {
         // Lo intenta al arrancar y otra vez pasada la hora de pausa, no en cada muerte.
         assertEquals("visitas a Cartas", 2, game.cardsVisits)
         assertEquals(2, memory.brain.log.count { "No pude preparar las cartas" in it })
-        assertEquals(0, game.backCalls)
     }
 
     @Test fun `al jugar el siguiente nivel lo suma a los niveles que elige`() = runTest {
@@ -350,6 +364,18 @@ class BotEngineTest {
         // Cada partida empieza sin dinero: una sola pulsación gris por partida, no una cada 10 s.
         assertEquals("pulsó el botón gris", game.played.size, game.brokeTaps)
         assertTrue(game.purchases > 0)
+        assertTrue(memory.runs.any { requireNotNull(it.purchaseAttempts) > it.purchases })
+        assertEquals(game.purchases + game.brokeTaps, memory.runs.sumOf { requireNotNull(it.purchaseAttempts) })
+    }
+
+    @Test fun singleBattleStopsOnFirstDefeat() = runTest {
+        val game = FakeGame(mapOf(1 to 45), mapOf(1 to 1500.0))
+        val memory = FakeMemory(calibration(), BotSettings(tierMode = TierMode.FIXED))
+        val engine = BotEngine(game, memory, reader(game), MutableStateFlow(BotStatus()), now = { testScheduler.currentTime })
+        engine.runLoop(300_000L, oneBattle = true)
+        assertEquals(1, game.played.size)
+        assertEquals("muerte", memory.runs.single().endReason)
+        assertFalse(engine.status.value.running)
     }
 
     @Test fun `juega partidas seguidas, compra, registra monedas y aprende`() = runTest {
@@ -369,7 +395,7 @@ class BotEngineTest {
             assertEquals(42, it.wave)
             assertEquals(1, it.tier)
             assertTrue(it.counted)
-            assertEquals(it.coins!! / it.minutes!!, it.coinsPerMinute!!, 0.01)
+            assertEquals(it.coins / it.minutes!!, it.coinsPerMinute!!, 0.01)
         }
         assertTrue("debería comprar Defensa %", game.purchases > 0)
         // Con 1 par por duelo, tras 2 partidas válidas ya hubo al menos un duelo.
@@ -449,6 +475,6 @@ class BotEngineTest {
         assertEquals(1, game.hudTaps)
         // La primera partida la cogió empezada: sus monedas salen del contador de arriba.
         val first = memory.runs.first()
-        assertTrue("debería medir monedas aunque no la viera empezar: $first", first.gained != null && first.gained!! > 0)
+        assertTrue("debería medir monedas aunque no la viera empezar: $first", (first.gained ?: 0.0) > 0)
     }
 }
