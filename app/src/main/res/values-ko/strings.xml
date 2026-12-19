@@ -336,4 +336,6 @@
     <string name="auto_calibrated">"자동 보정 · %1$s · %2$s×%3$s"</string>
     <string name="all_features">"기본 기능 모두 켜기"</string>
     <string name="inactive_setup">"보정되지 않은 보상과 카드는 자동으로 건너뜁니다."</string>
+    <string name="auto_fit">"화면 비율 자동 맞춤 · %1$s"</string>
+    <string name="blend_info">"%1$s와 %2$s 위치를 함께 사용합니다. 시작 전에 버튼을 확인하세요."</string>
 </resources>

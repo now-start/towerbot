@@ -11,15 +11,17 @@ internal interface BattleHud {
     companion object {
         fun resolve(frame: Frame, wave: Box?): BattleHud? {
             if (frame.width < 320 || frame.height <= frame.width || wave == null) return null
-            return listOf(1080, 1200).map { PortraitHud(frame.width, frame.height, it) }
-                .firstOrNull { wave.top in it.y(1490)..it.y(1530) }
+            // The wave panel and health bar sit on the same bottom-aligned row.
+            val scale = (frame.height - wave.top) / 887.0
+            if (scale !in frame.width / 1250.0..frame.width / 1040.0) return null
+            return PortraitHud(frame.width, frame.height, scale)
         }
     }
 }
 
-private class PortraitHud(val width: Int, val height: Int, val referenceWidth: Int) : BattleHud {
-    private fun scale(value: Int) = (width * (value.toDouble() / referenceWidth)).roundToInt()
-    private fun x(value: Int) = scale(value + (referenceWidth - 1080) / 2)
+private class PortraitHud(val width: Int, val height: Int, val scaleFactor: Double) : BattleHud {
+    private fun scale(value: Int) = (value * scaleFactor).roundToInt()
+    private fun x(value: Int) = (width / 2 + scale(value - 540)).coerceIn(0, width - 1)
     fun y(value: Int) = height - scale(2400 - value)
 
     override fun priceBox(button: Box): Box? {
@@ -32,7 +34,7 @@ private class PortraitHud(val width: Int, val height: Int, val referenceWidth: I
             val c = frame.argb(x(column), y(1560))
             return (c shr 16 and 255) > 205 && (c shr 8 and 255) > 205 && (c and 255) > 205
         }
-        if (!(28..36).any(::white) || !(508..518).any(::white)) return null
+        if (!(25..40).any(::white) || !(506..520).any(::white)) return null
         fun filled(column: Int, row: Int): Boolean {
             val c = frame.argb(x(column), y(row))
             return (c shr 16 and 255) < 110 && (c shr 8 and 255) > 145 && (c and 255) > 95

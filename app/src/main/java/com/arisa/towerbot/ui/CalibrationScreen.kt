@@ -29,7 +29,10 @@ fun CalibrationScreen(onBack: () -> Unit) {
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         TopBar(context.getString(R.string.calibration), onBack)
-        CalibrationFiles(calibration, onImport = { imported -> store.updateCalibration { imported } })
+        CalibrationFiles(calibration, onImport = { imported ->
+            if (imported.autoPreset != null) store.installAutomaticPreset(calibration, imported)
+            else store.updateCalibration { imported }
+        })
 
         Section(context.getString(R.string.guide)) {
             listOf(

@@ -14,6 +14,7 @@
 | 움직이는 보석 | core/vision/FloatingGem.kt | FloatingGemTest |
 | JSON 입출력과 검증 | core/preset/PresetCodec.kt | PresetCodecTest |
 | 화면별 좌표 변환 | core/preset/PresetScaler.kt | PresetScalerTest |
+| 두 기준 화면 사이의 공통 좌표 보간 | core/preset/PresetBlend.kt | PresetBlendTest |
 | 첫 실행 프리셋 선택과 기존 보정 보호 | core/preset/AutoPreset.kt | AutoPresetTest |
 | 프리셋 선택, 미리보기, 파일 열기 | ui/presets/CalibrationFiles.kt | 에뮬레이터에서 적용과 취소 확인 |
 | 전투 진행과 기기 제어 | core/BotEngine.kt, android/BotService.kt | BotEngineTest |
@@ -31,6 +32,7 @@
 - 같은 게임 배치의 다른 크기는 PresetScaler에서 처리합니다. 새 좌표 필드가 생기면 JSON 검증과 변환을 함께 추가하고 원본 크기, 같은 비율, 다른 비율에서 시험합니다.
 - HUD 배치가 다른 경우 BattleHud를 구현하고 resolve에서 선택 조건을 추가합니다. 지원하지 않는 화면은 null을 반환해 잘못된 수치가 구매에 반영되지 않게 합니다.
 - 원본 프리셋은 assets/presets 아래에 언어코드-너비x높이.json 형식으로 추가합니다. 원본 화면 캡처와 로그인 정보는 저장소에 넣지 않습니다.
+- AutoPreset.match는 같은 언어의 원본 중 대상 비율의 바로 위와 아래를 고릅니다. 기준을 더 추가해도 전체 프리셋 조합을 별도로 등록할 필요가 없습니다. PresetBlend는 가까운 쪽 템플릿을 유지하고 같은 역할과 동작을 가진 좌표만 이동합니다.
 - 기기에서 보정 관리로 원본을 선택하고 크기와 버튼 위치를 점검합니다. 화면 비율이 달라지면 실제 텍스트와 아이콘 위치가 달라질 수 있습니다.
 
 ## 검증

@@ -336,4 +336,6 @@
     <string name="auto_calibrated">"Ajuste automático · %1$s · %2$s×%3$s"</string>
     <string name="all_features">"Activar todas las funciones"</string>
     <string name="inactive_setup">"Se omiten cartas y recompensas sin calibrar."</string>
+    <string name="auto_fit">"Ajuste automático · %1$s"</string>
+    <string name="blend_info">"Se usan %1$s y %2$s. Verifica los controles antes de iniciar."</string>
 </resources>

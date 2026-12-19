@@ -60,9 +60,13 @@ class MainActivity : ComponentActivity() {
             val next = withContext(Dispatchers.IO) {
                 runCatching {
                     val files = assets.list("presets").orEmpty().toList()
-                    val name = AutoPreset.choose(files, language, width, height) ?: return@runCatching null
-                    val source = assets.open("presets/$name").use(PresetCodec::read)
-                    AutoPreset.prepare(current, name, source, width, height)
+                    val match = AutoPreset.match(files, language, width, height) ?: return@runCatching null
+                    val source = assets.open("presets/${match.primary}").use(PresetCodec::read)
+                    AutoPreset.prepare(current, match.primary, source, width, height) {
+                        AutoPreset.fit(match, width, height) { file ->
+                            if (file == match.primary) source else assets.open("presets/$file").use(PresetCodec::read)
+                        }
+                    }
                 }.getOrNull()
             }
             if (next != null && !TowerBotApp.status.value.running && capture.value == null) {

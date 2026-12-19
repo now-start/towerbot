@@ -336,4 +336,6 @@
     <string name="auto_calibrated">"Automatic preset · %1$s · %2$s×%3$s"</string>
     <string name="all_features">"Enable all features"</string>
     <string name="inactive_setup">"Uncalibrated rewards and cards are skipped."</string>
+    <string name="auto_fit">"Automatic fit · %1$s"</string>
+    <string name="blend_info">"Using %1$s and %2$s. Verify the controls before starting."</string>
 </resources>

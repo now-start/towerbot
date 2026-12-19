@@ -16,6 +16,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import com.arisa.towerbot.R
 import com.arisa.towerbot.core.Calibration
+import com.arisa.towerbot.core.preset.AutoPreset
 import com.arisa.towerbot.core.preset.PresetCodec
 import com.arisa.towerbot.core.preset.PresetScaler
 import com.arisa.towerbot.ui.Section
@@ -57,7 +58,7 @@ internal fun CalibrationFiles(calibration: Calibration, onImport: (Calibration) 
 
     val importFile = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) transfer(R.string.invalid) {
-            requireNotNull(resolver.openInputStream(uri)).use(PresetCodec::read)
+            requireNotNull(resolver.openInputStream(uri)).use(PresetCodec::read).copy(autoPreset = null)
         }
     }
     val exportFile = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
@@ -70,8 +71,24 @@ internal fun CalibrationFiles(calibration: Calibration, onImport: (Calibration) 
         Text(context.getString(R.string.display_size, width, height))
         TextButton(enabled = !busy && calibration.screenWidth > 0 &&
             (calibration.screenWidth != width || calibration.screenHeight != height),
-            onClick = { pending = calibration }) { Text(context.getString(R.string.fit_screen)) }
+            onClick = { pending = calibration.copy(autoPreset = null) }) { Text(context.getString(R.string.fit_screen)) }
         val presets = remember { context.assets.list("presets").orEmpty().filter { it.endsWith(".json") } }
+        for (tag in presets.map { it.substringBefore('-') }.distinct()) {
+            val match = AutoPreset.match(presets, tag, width, height) ?: continue
+            val language = java.util.Locale.forLanguageTag(tag).getDisplayLanguage(context.resources.configuration.locales[0])
+            TextButton(enabled = !busy, onClick = {
+                transfer(R.string.fit_failed) {
+                    AutoPreset.fit(match, width, height) { file ->
+                        context.assets.open("presets/$file").use(PresetCodec::read)
+                    }.copy(autoPreset = match.primary)
+                }
+            }) { Text(context.getString(R.string.auto_fit, language)) }
+            match.secondary?.let { secondary ->
+                Text(context.getString(R.string.blend_info,
+                    match.primary.substringAfterLast('-').removeSuffix(".json"),
+                    secondary.substringAfterLast('-').removeSuffix(".json")))
+            }
+        }
         for (file in presets) {
             val tag = file.substringBeforeLast('-')
             val size = file.substringAfterLast('-').removeSuffix(".json").replace('x', '×')
@@ -105,7 +122,8 @@ internal fun CalibrationFiles(calibration: Calibration, onImport: (Calibration) 
                     } else {
                         if (!scaler.originalSize) Text(context.getString(R.string.size_change,
                             imported.screenWidth, imported.screenHeight, width, height))
-                        if (scaler.aspectChanged) Text(context.getString(R.string.fit_warning))
+                        if (scaler.aspectChanged || imported.autoPreset?.endsWith("-${width}x${height}.json") == false)
+                            Text(context.getString(R.string.fit_warning))
                         Text(context.getString(R.string.confirm, width, height, adapted.screens.size, adapted.slots.size))
                     }
                 }
