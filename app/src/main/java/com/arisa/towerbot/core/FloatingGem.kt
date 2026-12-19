@@ -3,64 +3,71 @@ package com.arisa.towerbot.core
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
-/** Look for the horizontal facet and the tapered lower half inside the battlefield only. */
+/** A rotating square around a bright, faceted gem. All dimensions scale with the playfield. */
 internal object FloatingGem {
-    private fun bright(rgb: Int): Boolean {
-        val r = rgb shr 16 and 255
-        val b = rgb and 255
-        return r >= 175 && b >= 175 && abs(r - b) < 75
+    private val rotations = List(18) { step ->
+        val angle = Math.toRadians(step * 5.0)
+        kotlin.math.cos(angle) to kotlin.math.sin(angle)
     }
 
+    private fun bright(rgb: Int) = (rgb shr 16 and 255) >= 190 &&
+        (rgb and 255) >= 190 && (rgb shr 8 and 255) >= 125
+
     fun find(frame: Frame, hudTop: Int): Pt? {
-        val width = frame.width
-        val minWidth = maxOf(18, width / 36)
-        val maxWidth = width / 10
-        val top = frame.height / 9
-        // Exclude the fixed reward button and the speed controls above the wave panel.
-        val bottom = minOf(hudTop - width / 4, frame.height / 2)
-        val inset = width / 12
-        if (minWidth > maxWidth || bottom <= top) return null
+        val w = frame.width
+        val radius = (w / 30.0).roundToInt()
+        if (radius < 10) return null
+        val margin = radius * 2
+        val bottom = minOf(hudTop - w / 4, frame.height / 2)
+        val stride = maxOf(1, radius / 14)
         var found: Pt? = null
-        for (y in top until bottom step 2) {
-            var x = inset
-            while (x < width - inset) {
-                if (!bright(frame.argb(x, y))) {
-                    x += 3
-                    continue
-                }
-                val left = x
-                while (x < width - inset && bright(frame.argb(x, y))) x++
-                val span = x - left
-                if (span !in minWidth..maxWidth || y - span / 2 < top || y + span * 3 / 4 >= bottom) continue
-                val center = left + span / 2
-                if (!diamond(frame, center, y, span)) continue
-                val hit = Pt(center, y)
-                if (found != null && !hit.near(found, span / 4)) return null
-                found = hit
+        for (y in maxOf(margin, frame.height / 9) until bottom step stride) {
+            for (x in maxOf(margin, w / 12) until w - maxOf(margin, w / 12) step stride) {
+                if (!bright(frame.argb(x, y))) continue
+                if (found != null && abs(found.x - x) < radius && abs(found.y - y) < radius) continue
+                if (!hasFacets(frame, x, y, radius) || !hasBorder(frame, x, y, radius)) continue
+                if (found != null) return null
+                found = Pt(x, y)
             }
         }
         return found
     }
 
-    private fun diamond(frame: Frame, cx: Int, y: Int, size: Int): Boolean {
-        val radius = maxOf(1, size / 18)
-        fun edge(dx: Double, dy: Double): Boolean {
-            val x0 = cx + (size * dx).roundToInt()
-            val y0 = y + (size * dy).roundToInt()
-            for (v in y0 - radius..y0 + radius) {
-                for (u in x0 - radius..x0 + radius) {
-                    if (bright(frame.argb(u, v))) return true
+    private fun hasFacets(frame: Frame, x: Int, y: Int, radius: Int): Boolean {
+        val step = maxOf(1, radius / 8)
+        var light = 0
+        var pink = 0
+        for (j in -4..4) for (i in -4..4) {
+            val rgb = frame.argb(x + i * step, y + j * step)
+            if (bright(rgb)) light++
+            if ((rgb shr 16 and 255) > 155 && (rgb and 255) > 155 && (rgb shr 8 and 255) < 190) pink++
+        }
+        return light in 12..60 && pink >= 2
+    }
+
+    private fun hasBorder(frame: Frame, x: Int, y: Int, radius: Int): Boolean {
+        val tolerance = maxOf(2, radius / 9)
+        for ((cos, sin) in rotations) {
+            var matched = 0
+            for (side in 0..3) {
+                val nx = when (side) { 0 -> cos; 1 -> -sin; 2 -> -cos; else -> sin }
+                val ny = when (side) { 0 -> sin; 1 -> cos; 2 -> -sin; else -> -cos }
+                for (i in -2..2) {
+                    val offset = i * radius * 0.40
+                    for (d in radius - tolerance..radius + tolerance) {
+                        val px = x + (nx * d - ny * offset).roundToInt()
+                        val py = y + (ny * d + nx * offset).roundToInt()
+                        if (bright(frame.argb(px, py))) {
+                            matched++
+                            break
+                        }
+                    }
                 }
+                if (matched < (side + 1) * 5 - 2) break
             }
-            return false
+            if (matched >= 18) return true
         }
-        if (!edge(0.0, 0.55) || !edge(0.0, -0.30)) return false
-        for (side in listOf(-1, 1)) {
-            if (!edge(side * 0.27, -0.29) || !edge(side * 0.37, -0.15)) return false
-            if (!edge(side * 0.31, 0.19) || !edge(side * 0.16, 0.38)) return false
-            if (edge(side * 0.44, 0.39)) return false
-        }
-        return true
+        return false
     }
 }
 

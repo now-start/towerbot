@@ -5,14 +5,24 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class FloatingGemTest {
-    private fun scene(vararg centers: Pt): Shot {
+    private fun scene(vararg centers: Pt, angle: Double = 0.0): Shot {
         val pixels = IntArray(1080 * 2400)
         for ((x, y) in centers) {
+            val cos = kotlin.math.cos(angle)
+            val sin = kotlin.math.sin(angle)
+            for (i in -52..52) for (j in -52..52) {
+                val edge = maxOf(kotlin.math.abs(i*cos + j*sin), kotlin.math.abs(j*cos - i*sin))
+                if (edge in 34.0..38.0)
+                    pixels[(y + j) * 1080 + x + i] = 0xffbbff
+            }
             for (dy in -15..29) {
                 val halfWidth = if (dy < 0) 25 + dy * 2 / 3 else 25 - dy * 25 / 29
                 for (dx in -halfWidth..halfWidth) {
-                    if (dy <= -13 || kotlin.math.abs(dy) <= 1 || kotlin.math.abs(dx) >= halfWidth - 2)
-                        pixels[(y + dy) * 1080 + x + dx] = 0xffbbff
+                    if (dy <= -13 || kotlin.math.abs(dy) <= 1 || kotlin.math.abs(dx) <= 1 || kotlin.math.abs(dx) >= halfWidth - 2) {
+                        val px = (dx*cos - dy*sin).toInt()
+                        val py = (dx*sin + dy*cos).toInt()
+                        pixels[(y + py) * 1080 + x + px] = 0xffbbff
+                    }
                 }
             }
         }
@@ -22,6 +32,14 @@ class FloatingGemTest {
     @Test fun rejectsHudAndAmbiguousTargets() {
         assertNull(FloatingGem.find(scene(Pt(500, 100), Pt(125, 1334), Pt(450, 1600)).frame, 1510))
         assertNull(FloatingGem.find(scene(Pt(350, 600), Pt(500, 700)).frame, 1510))
+    }
+
+    @Test fun rotatesWithTheSquareFrame() {
+        val center = Pt(540, 870)
+        for (degrees in 0 until 360 step 15) {
+            val image = scene(center, angle = Math.toRadians(degrees.toDouble()))
+            assertTrue("rotation $degrees", FloatingGem.find(image.frame, 1510)?.near(center, 8) == true)
+        }
     }
 
     @Test fun requiresMovementAndBattleBeforeTap() = runTest {
@@ -45,6 +63,6 @@ class FloatingGemTest {
         assertFalse(tracker.collect(first, 1510, 2000, device) { false })
         assertTrue(tracker.collect(first, 1510, 4000, device) { true })
         assertFalse(tracker.collect(first, 1510, 6000, device) { true })
-        assertTrue(taps.single().near(Pt(370, 610), 3))
+        assertTrue(taps.single().near(Pt(370, 610), 7))
     }
 }
