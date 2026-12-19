@@ -80,6 +80,7 @@ data class BotSettings(
     val storeGemAdsEnabled: Boolean = false,
     val cardStrategiesEnabled: Boolean = false,
     val waveLearningEnabled: Boolean = false,
+    val floatingGemsEnabled: Boolean = false,
 )
 
 /**
@@ -218,6 +219,7 @@ class BotEngine(
 
     private val settings get() = memory.settings
     private val calibration get() = memory.calibration
+    private val floatingGems = FloatingGemTracker()
 
     suspend fun runLoop(stopAt: Long?) {
         status.update { it.copy(running = true, message = BotMessage(BotEvent.RUNNING), sessionRuns = 0, sessionCoins = 0.0) }
@@ -260,7 +262,8 @@ class BotEngine(
             }
         } finally {
             trace(stats.summary())
-            run?.let { finishRun(it, it.wave.takeIf { w -> w > 0 }, null, "bot detenido") }
+            run?.takeIf { it.wave > 0 || it.purchaseAttempts > 0 || it.adAttempts > 0 }
+                ?.let { finishRun(it, it.wave.takeIf { w -> w > 0 }, null, "bot detenido") }
             run = null
             status.update { it.copy(running = false) }
         }
@@ -790,6 +793,13 @@ class BotEngine(
     private suspend fun onInRun(screen: ScreenDef, shot: Shot) {
         val r = run ?: startRun(screen, shot).also { run = it }
         if (tryAd(shot)) return
+        if (settings.floatingGemsEnabled) {
+            val hud = inRunBox(screen) { it.waveBox }?.top
+            if (hud != null && floatingGems.collect(shot, hud, now(), device, ::inRun)) {
+                trace("Floating gem tap requested, wave=${r.wave}")
+                return
+            }
+        }
         if (now() - r.lastWaveReadAt > WAVE_READ_MS) {
             r.lastWaveReadAt = now()
             inRunBox(screen) { it.waveBox }?.let { box ->

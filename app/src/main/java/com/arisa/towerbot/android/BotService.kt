@@ -111,6 +111,8 @@ class BotService : AccessibilityService() {
         val job = scope.launch {
             try {
                 engine.runLoop(store.nextStopAt())
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
             } catch (e: Throwable) {
                 Log.e(TAG, "El bucle del bot terminó por un error", e)
                 throw e
@@ -118,14 +120,20 @@ class BotService : AccessibilityService() {
         }
         botJob = job
         overlay.setRunning(true)
-        job.invokeOnCompletion { scope.launch(Dispatchers.Main) { overlay.setRunning(false) } }
+        job.invokeOnCompletion {
+            scope.launch(Dispatchers.Main) {
+                if (botJob === job) {
+                    botJob = null
+                    overlay.setRunning(false)
+                }
+            }
+        }
         if (device.foregroundPackage() != store.calibration.gamePackage) device.launchGame(store.calibration.gamePackage)
     }
 
     fun stopBot() {
-        if (botJob?.isActive == true) Log.i(TAG, "Parar pedido desde:", Throwable("traza"))
+        if (botJob?.isActive == true) Log.i(TAG, "Stop requested")
         botJob?.cancel()
-        botJob = null
     }
 
     /** Captura lo que hay debajo de la burbuja y lo abre en el editor de calibración. */

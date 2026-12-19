@@ -318,4 +318,5 @@
     <string name="no_screens">"보정한 화면이 없습니다"</string>
     <string name="no_match">"미인식 화면. 가장 유사한 화면: %1$s\n색상 차이 %2$.3f (최대 %3$.2f) · 형태 유사도 %4$.2f (최소 %5$.2f)"</string>
     <string name="purchase_attempts">" · 시도 %1$s회"</string>
+    <string name="floating_gems">"움직이는 보석 받기 (실험 기능)"</string>
 </resources>

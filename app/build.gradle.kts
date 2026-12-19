@@ -13,8 +13,8 @@ android {
         // takeScreenshot() del servicio de accesibilidad existe desde Android 11.
         minSdk = 30
         targetSdk = 36
-        versionCode = 8
-        versionName = "0.4.1-kr.3"
+        versionCode = 9
+        versionName = "0.4.1-kr.4"
         // Sólo procesadores de teléfono: el lector de números pesa mucho por cada tipo.
         if (!project.hasProperty("allAbis")) ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
     }

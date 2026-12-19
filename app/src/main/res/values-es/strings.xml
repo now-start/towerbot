@@ -318,4 +318,5 @@
     <string name="no_screens">"No hay pantallas calibradas"</string>
     <string name="no_match">"Pantalla desconocida. Más parecida: %1$s\nColor %2$.3f (máx %3$.2f) · Forma %4$.2f (mín %5$.2f)"</string>
     <string name="purchase_attempts">" · Intentos %1$s"</string>
+    <string name="floating_gems">"Recoger gemas flotantes (experimental)"</string>
 </resources>

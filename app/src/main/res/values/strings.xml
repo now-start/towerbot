@@ -318,4 +318,5 @@
     <string name="no_screens">"No screens calibrated"</string>
     <string name="no_match">"Unknown screen. Closest: %1$s\nColor %2$.3f (max %3$.2f) · Shape %4$.2f (min %5$.2f)"</string>
     <string name="purchase_attempts">" · Attempts %1$s"</string>
+    <string name="floating_gems">"Collect floating gems (experimental)"</string>
 </resources>

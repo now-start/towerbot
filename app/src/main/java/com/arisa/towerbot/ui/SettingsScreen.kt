@@ -77,6 +77,10 @@ fun SettingsScreen(onBack: () -> Unit) {
 
         Section(stringResource(R.string.rewards)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(R.string.floating_gems), Modifier.weight(1f))
+                Switch(settings.floatingGemsEnabled, { on -> update { it.copy(floatingGemsEnabled = on) } })
+            }
+            Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(R.string.coin_ads), Modifier.weight(1f))
                 Switch(settings.coinAdsEnabled, { on -> update { it.copy(coinAdsEnabled = on) } })
             }
