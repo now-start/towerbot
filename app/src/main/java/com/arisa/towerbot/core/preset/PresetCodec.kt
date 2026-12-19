@@ -1,4 +1,6 @@
-package com.arisa.towerbot.core
+package com.arisa.towerbot.core.preset
+
+import com.arisa.towerbot.core.*
 
 import java.io.ByteArrayOutputStream
 import java.io.InputStream
@@ -29,7 +31,7 @@ object PresetCodec {
         output.write(bytes)
     }
 
-    private fun validate(preset: Calibration) = with(preset) {
+    internal fun validate(preset: Calibration) = with(preset) {
         require(gamePackage == Calibration().gamePackage)
         require(screenWidth in 1..16384 && screenHeight in 1..16384)
         require(screens.isNotEmpty() || slots.isNotEmpty())

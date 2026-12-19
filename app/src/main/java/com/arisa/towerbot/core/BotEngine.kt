@@ -1,5 +1,11 @@
 package com.arisa.towerbot.core
 
+import com.arisa.towerbot.core.growth.GrowthPolicy
+import com.arisa.towerbot.core.growth.GrowthStage
+import com.arisa.towerbot.core.growth.PurchasePlanner
+import com.arisa.towerbot.core.vision.BattleHud
+import com.arisa.towerbot.core.vision.FloatingGemTracker
+
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
@@ -162,17 +168,13 @@ class BotEngine(
         val preparedCards: Boolean,
         val stage: GrowthStage?,
     ) {
-        val prices = mutableMapOf<Upgrade, Double>()
-        val health = HealthGuard()
-        val urgentBuys = mutableMapOf<Upgrade, Int>()
+        val planner = PurchasePlanner(strategy, stage)
         var wave = 0
         var startWave: Int? = null
         var lastWaveReadAt = 0L
         val coins = CoinTracker()
         var hudTaps = 0
         var lastHudTapAt = 0L
-        var phaseIndex = -1
-        val bought = mutableMapOf<Upgrade, Int>()
         val cooldownUntil = mutableMapOf<Upgrade, Long>()
         /** Cómo se veía el botón (azul − rojo) cuando no alcanzó el dinero. */
         val brokeTone = mutableMapOf<Upgrade, Int>()
@@ -385,6 +387,7 @@ class BotEngine(
         if (adStartedAt != null && screen.role != ScreenRole.POPUP) {
             trace("De vuelta al juego después del anuncio (recompensa a cargo del juego)")
             endAd()
+            say(BotEvent.RUNNING)
         }
         if (screen.role in setOf(ScreenRole.HOME, ScreenRole.GAME_OVER) && tryAd(shot)) return
         when (screen.role) {
@@ -785,7 +788,7 @@ class BotEngine(
                     .withLog("↺ Cambió el objetivo, los espacios de cartas o los anuncios: nuevos pares, conservo las compras aprendidas")
             })
         }
-        val stage = if (settings.adaptiveGrowth) Growth.select(tier, memory.runs, calibration.availableUpgrades()) else null
+        val stage = if (settings.adaptiveGrowth) GrowthPolicy.default.select(tier, memory.runs, calibration.availableUpgrades()) else null
         brain = brain.forStage(tier, stage)
         trace("Plan tier=$tier stage=$stage")
         var current = brain.learner(tier)
@@ -810,17 +813,20 @@ class BotEngine(
     private fun inRunBox(screen: ScreenDef, pick: (ScreenDef) -> Box?): Box? =
         pick(screen) ?: calibration.screensOf(ScreenRole.IN_RUN).firstNotNullOfOrNull(pick)
 
+    private fun updateHealth(r: ActiveRun, shot: Shot, hud: BattleHud?): Boolean {
+        if (hud == null || r.stage == null) return false
+        val hp = hud.health(shot.frame)
+        val healthChanged = r.planner.updateHealth(hp)
+        if (healthChanged) {
+            trace("Emergency=${r.planner.urgent} hp=$hp")
+            status.update { it.copy(emergency = r.planner.urgent) }
+        }
+        return healthChanged && r.planner.urgent
+    }
+
     private suspend fun onInRun(screen: ScreenDef, shot: Shot) {
         val r = run ?: startRun(screen, shot).also { run = it }
-        val wasUrgent = r.health.urgent
-        if (r.stage != null) {
-            val hp = HealthGuard.ratio(shot.frame, screen.waveBox)
-            if (r.health.update(hp) != wasUrgent) {
-                trace("Emergency=${r.health.urgent} hp=$hp")
-                r.urgentBuys.clear()
-                status.update { it.copy(emergency = r.health.urgent) }
-            }
-        }
+        val urgent = updateHealth(r, shot, BattleHud.resolve(shot.frame, screen.waveBox))
         if (tryAd(shot)) return
         if (settings.floatingGemsEnabled) {
             val hud = inRunBox(screen) { it.waveBox }?.top
@@ -859,7 +865,7 @@ class BotEngine(
             }
             status.update { it.copy(wave = r.wave, tier = r.tier) }
         }
-        if ((!wasUrgent && r.health.urgent) || now() - r.lastBuyAt >= settings.buyIntervalMs) {
+        if (urgent || now() - r.lastBuyAt >= settings.buyIntervalMs) {
             buyStep(r)
             r.lastBuyAt = now()
             status.update { it.copy(runPurchases = r.purchases, purchaseAttempts = r.purchaseAttempts) }
@@ -906,12 +912,6 @@ class BotEngine(
 
     private suspend fun buyAll(r: ActiveRun) {
         val cal = calibration
-        val phaseIndex = r.strategy.phaseIndexFor(r.wave)
-        if (phaseIndex != r.phaseIndex) {
-            r.phaseIndex = phaseIndex
-            r.bought.clear()
-        }
-        val weights = r.strategy.phases[phaseIndex].weights
         var buys = 0
         var attempts = 0
         wakeAffordable(r)
@@ -920,12 +920,9 @@ class BotEngine(
             val t = now()
             val ready = cal.slots.map { it.upgrade }
                 .filter { it !in r.maxed && (r.cooldownUntil[it] ?: 0L) <= t }.toSet()
-            val emergency = r.stage?.takeIf { r.health.urgent }?.let(Growth::emergency)
-            val targets = emergency ?: weights
-            val adjusted = if (r.stage == null) targets else Growth.efficient(targets.filterKeys { it in ready }, r.prices)
-            val choice = Allocator.choose(adjusted, if (emergency == null) r.bought else r.urgentBuys, ready)
+            val choice = r.planner.choose(r.wave, ready)
             if (choice == null) {
-                trace("Fase ${phaseIndex + 1}: nada que comprar ahora (en espera o al máximo)")
+                trace("Fase ${r.planner.phaseIndex + 1}: nada que comprar ahora (en espera o al máximo)")
                 return
             }
             val slot = cal.slotFor(choice) ?: return
@@ -961,20 +958,17 @@ class BotEngine(
             val after = device.capture() ?: return
             if (!inRun(after)) return
             val change = look.distance(after.frame)
-            if (r.stage != null && slot.button != null && button.height >= 115 &&
-                button.left >= 0 && button.right <= after.frame.width && button.bottom <= after.frame.height) {
-                val priceBox = button.copy(top = button.bottom - button.height / 3)
-                val text = reader.read(after, priceBox)
-                val price = text?.let(NumberParser::parse)?.takeIf { it >= 1 && it.isFinite() }
-                if (price != null) {
-                    r.prices[choice] = price
-                    trace("Cost ${choice.name}=$price")
-                } else r.prices.remove(choice)
+            val waveBox = cal.screensOf(ScreenRole.IN_RUN).firstNotNullOfOrNull { it.waveBox }
+            val hud = BattleHud.resolve(after.frame, waveBox)
+            if (r.stage != null && slot.button != null) {
+                hud?.priceBox(button)?.let { box ->
+                    val price = r.planner.observePrice(choice, reader.read(after, box))
+                    trace("Cost ${choice.name}=${price ?: "unverified"}")
+                }
             }
             if (change >= settings.buyChangeThreshold) {
                 trace("Comprado ${choice.label} (cambio ${"%.3f".format(change)}, oleada ${r.wave})")
-                r.bought[choice] = (r.bought[choice] ?: 0) + 1
-                if (emergency != null) r.urgentBuys[choice] = (r.urgentBuys[choice] ?: 0) + 1
+                r.planner.purchased(choice)
                 r.brokeTone -= choice
                 r.greyStreak -= choice
                 r.purchases++
@@ -986,6 +980,7 @@ class BotEngine(
                 r.brokeTone[choice] = tone
                 waitForMoney(r, choice)
             }
+            updateHealth(r, after, hud)
         }
     }
 

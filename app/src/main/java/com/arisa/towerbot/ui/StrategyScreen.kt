@@ -16,8 +16,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import com.arisa.towerbot.android.TowerBotApp
 import com.arisa.towerbot.core.Duel
-import com.arisa.towerbot.core.Growth
-import com.arisa.towerbot.core.GrowthStage
+import com.arisa.towerbot.core.growth.GrowthPolicy
+import com.arisa.towerbot.core.growth.StrategyResults
+import com.arisa.towerbot.core.growth.GrowthStage
 import com.arisa.towerbot.core.LearnerState
 import com.arisa.towerbot.core.NumberParser
 import com.arisa.towerbot.core.Strategy
@@ -46,12 +47,12 @@ fun StrategyScreen(onBack: () -> Unit) {
         if (settings.adaptiveGrowth) Section(stringResource(R.string.adaptive)) {
             Text(stringResource(R.string.growth_details))
             for (tier in 1..settings.maxTier) {
-                val stage = Growth.select(tier, runs, available) ?: continue
+                val stage = GrowthPolicy.default.select(tier, runs, available) ?: continue
                 Text(stringResource(R.string.prefix, tier) + stringResource(stage.titleId()))
             }
         }
         Section(stringResource(R.string.comparison)) {
-            val results = Growth.results(runs)
+            val results = StrategyResults.summarize(runs)
             if (results.isEmpty()) Text(stringResource(R.string.empty))
             results.forEach {
                 Text(stringResource(R.string.performance, it.tier, it.strategy, it.runs,

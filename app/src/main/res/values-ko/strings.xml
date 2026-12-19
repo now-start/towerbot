@@ -126,8 +126,8 @@
     <string name="waves">"웨이브"</string>
     <string name="rate">"코인/분"</string>
     <string name="reset_learning">"학습 초기화"</string>
-    <string name="reset_info">"모든 티어의 학습 전략을 PDF 기본 전략으로 초기화하고 전투 기록은 유지합니다."</string>
-    <string name="reset_plan">"PDF 기본 전략으로 복원"</string>
+    <string name="reset_info">"모든 티어와 성장 단계의 학습 전략을 초기화합니다. 전투 기록은 유지합니다."</string>
+    <string name="reset_plan">"전략 초기화"</string>
     <string name="champ">"티어 %1$s · 최적 전략 %2$s (%3$s세대)"</string>
     <string name="champ_cards">"최적 카드: %1$s"</string>
     <string name="challenger">"후보 전략 %1$s"</string>
@@ -328,4 +328,9 @@
     <string name="comparison">"전략별 성과 · 유효 전투"</string>
     <string name="performance">"티어 %1$s · %2$s · %3$s회 · 분당 %4$s 코인 · 최고 웨이브 %5$s"</string>
     <string name="growth_details">"티어별 최근 패배 5회를 기준으로 다음 전투 전략을 선택합니다. 인식된 가격으로 비중을 조절하고 지원 화면에서 체력이 낮으면 방어를 우선합니다."</string>
+    <string name="display_size">"현재 화면 %1$s×%2$s"</string>
+    <string name="fit_screen">"현재 화면에 맞추기"</string>
+    <string name="fit_warning">"화면 비율이 달라 위치가 어긋날 수 있습니다. 실행 전 🔍로 각 화면을 확인하고 버튼 위치를 점검하세요."</string>
+    <string name="fit_failed">"이 프리셋을 맞출 수 없습니다. 세로 모드와 해상도를 확인하세요."</string>
+    <string name="size_change">"원본 %1$s×%2$s → 적용 %3$s×%4$s"</string>
 </resources>

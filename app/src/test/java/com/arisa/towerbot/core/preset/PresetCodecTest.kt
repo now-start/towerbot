@@ -1,4 +1,4 @@
-package com.arisa.towerbot
+package com.arisa.towerbot.core.preset
 
 import com.arisa.towerbot.core.*
 import java.io.ByteArrayOutputStream

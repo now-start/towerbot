@@ -126,8 +126,8 @@
     <string name="waves">"oleadas"</string>
     <string name="rate">"monedas/min"</string>
     <string name="reset_learning">"Empezar de cero"</string>
-    <string name="reset_info">"Olvida las estrategias aprendidas y vuelve al plan de los PDF en todos los niveles. El historial se queda."</string>
-    <string name="reset_plan">"Volver al plan de los PDF"</string>
+    <string name="reset_info">"Reinicia las estrategias de todas las etapas y niveles. Se conserva el historial."</string>
+    <string name="reset_plan">"Restablecer estrategias"</string>
     <string name="champ">"Nivel %1$s · campeona %2$s (generación %3$s)"</string>
     <string name="champ_cards">"Cartas campeonas: %1$s"</string>
     <string name="challenger">"Retadora %1$s"</string>
@@ -328,4 +328,9 @@
     <string name="comparison">"Resultados por estrategia"</string>
     <string name="performance">"Nivel %1$s · %2$s · Partidas %3$s · %4$s/min · Mejor oleada %5$s"</string>
     <string name="growth_details">"Usa las últimas cinco derrotas por nivel. Ajusta los pesos según el coste y prioriza la defensa con poca salud en pantallas compatibles."</string>
+    <string name="display_size">"Pantalla %1$s×%2$s"</string>
+    <string name="fit_screen">"Ajustar a esta pantalla"</string>
+    <string name="fit_warning">"La proporción cambió. Verifica cada pantalla con 🔍 y recalibra los botones desplazados."</string>
+    <string name="fit_failed">"No se puede adaptar. Revisa la orientación vertical y la resolución."</string>
+    <string name="size_change">"Original %1$s×%2$s → %3$s×%4$s"</string>
 </resources>

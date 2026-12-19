@@ -1,4 +1,6 @@
-package com.arisa.towerbot.core
+package com.arisa.towerbot.core.vision
+
+import com.arisa.towerbot.core.*
 
 import kotlin.math.abs
 import kotlin.math.roundToInt

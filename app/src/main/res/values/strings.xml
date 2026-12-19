@@ -126,8 +126,8 @@
     <string name="waves">"Waves"</string>
     <string name="rate">"Coins/min"</string>
     <string name="reset_learning">"Reset learning"</string>
-    <string name="reset_info">"Reset all tiers to the PDF plan and keep history."</string>
-    <string name="reset_plan">"Restore PDF plan"</string>
+    <string name="reset_info">"Reset learned strategies for all stages and tiers. Battle history is kept."</string>
+    <string name="reset_plan">"Reset strategies"</string>
     <string name="champ">"Tier %1$s · Champion %2$s (generation %3$s)"</string>
     <string name="champ_cards">"Champion cards: %1$s"</string>
     <string name="challenger">"Challenger %1$s"</string>
@@ -328,4 +328,9 @@
     <string name="comparison">"Strategy results · full runs"</string>
     <string name="performance">"Tier %1$s · %2$s · Runs %3$s · %4$s/min · Best wave %5$s"</string>
     <string name="growth_details">"Uses the last five defeats per tier. Price estimates adjust the weights. Low health prioritizes defense on supported layouts."</string>
+    <string name="display_size">"Display %1$s×%2$s"</string>
+    <string name="fit_screen">"Fit to this screen"</string>
+    <string name="fit_warning">"Aspect ratio changed. Check each screen with 🔍 before starting. Recalibrate any shifted controls."</string>
+    <string name="fit_failed">"Cannot fit this preset. Check portrait mode and resolution."</string>
+    <string name="size_change">"Original %1$s×%2$s → %3$s×%4$s"</string>
 </resources>

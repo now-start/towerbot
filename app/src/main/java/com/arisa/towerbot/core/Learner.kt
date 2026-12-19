@@ -1,5 +1,8 @@
 package com.arisa.towerbot.core
 
+import com.arisa.towerbot.core.growth.GrowthProfiles
+import com.arisa.towerbot.core.growth.GrowthStage
+
 import kotlinx.serialization.Serializable
 import kotlin.math.cos
 import kotlin.math.exp
@@ -44,7 +47,7 @@ data class BrainState(
         if (stages[tier] == stage) return this
         val key = "$tier:${stages[tier]}"
         val saved = tiers[tier]?.let { savedPlans + (key to it) } ?: savedPlans
-        val plan = saved["$tier:$stage"] ?: LearnerState(stage?.let(Growth::initial) ?: DefaultStrategy.create())
+        val plan = saved["$tier:$stage"] ?: LearnerState(stage?.let(GrowthProfiles::initial) ?: DefaultStrategy.create())
         return copy(
             stages = if (stage == null) stages - tier else stages + (tier to stage),
             savedPlans = saved - "$tier:$stage",
