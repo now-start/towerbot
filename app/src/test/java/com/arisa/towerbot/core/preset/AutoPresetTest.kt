@@ -30,7 +30,15 @@ class AutoPresetTest {
         assertTrue(updated.missing().isEmpty())
         assertTrue(updated.screensOf(ScreenRole.GAME_OVER).any { it.homeTap == it.tap })
         assertEquals(850, updated.tabs.getValue(Tab.UTILITY).x)
-        assertNull(updated.storeAd)
+        assertNotNull(updated.storeAd)
+        assertEquals(1, updated.screensOf(ScreenRole.STORE).size)
+        assertEquals(setOf(AdReward.GEMS), updated.adButtons.keys)
+        val previous = updated.copy(storeAd = null, adButtons = emptyMap(),
+            screens = updated.screens.filterNot { it.role == ScreenRole.STORE })
+        val migrated = requireNotNull(AutoPreset.prepare(previous, tabletName, tablet, 1200, 1920))
+        assertEquals(updated.storeAd, migrated.storeAd)
+        assertEquals(updated.adButtons, migrated.adButtons)
+        assertNull(AutoPreset.prepare(migrated, tabletName, tablet, 1200, 1920))
     }
 
     @Test fun autoFitsFromOriginalAndPreservesManualEdits() {

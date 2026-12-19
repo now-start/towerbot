@@ -551,7 +551,7 @@ class BotEngine(
         val dy = BetweenRuns.locate(shot.frame, layout.offer, layout.area)
         if (dy != null) {
             val video = layout.video.shifted(dy)
-            if (video.box.bottom > layout.area.bottom) {
+            if (video.box.bottom > layout.area.bottom && ++storePages < 8) {
                 BetweenRuns.down(device, layout.area)
                 return
             }

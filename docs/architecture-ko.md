@@ -1,4 +1,4 @@
-# TowerBot KR 확장 안내
+# TowerBot 확장 안내
 
 소스는 `app/src/main/java/com/arisa/towerbot`, 단위 테스트는 `app/src/test/java/com/arisa/towerbot` 아래에 있습니다. 설치 식별자 `com.nowstart.towerbot`은 소스 패키지와 별개입니다. 기존 사용자 데이터를 이어받으려면 설치 식별자와 서명 키를 유지하세요.
 
