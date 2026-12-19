@@ -319,4 +319,13 @@
     <string name="no_match">"Pantalla desconocida. Más parecida: %1$s\nColor %2$.3f (máx %3$.2f) · Forma %4$.2f (mín %5$.2f)"</string>
     <string name="purchase_attempts">" · Intentos %1$s"</string>
     <string name="floating_gems">"Recoger gemas flotantes (experimental)"</string>
+    <string name="adaptive">"Estrategia automática por etapa"</string>
+    <string name="one_run">"Jugar una vez y parar"</string>
+    <string name="starter">"Espinas y defensa absoluta"</string>
+    <string name="transition">"Transición a esferas"</string>
+    <string name="blender">"Blender"</string>
+    <string name="urgent">"Defensa urgente"</string>
+    <string name="comparison">"Resultados por estrategia"</string>
+    <string name="performance">"Nivel %1$s · %2$s · Partidas %3$s · %4$s/min · Mejor oleada %5$s"</string>
+    <string name="growth_details">"Usa las últimas cinco derrotas por nivel. Ajusta los pesos según el coste y prioriza la defensa con poca salud en pantallas compatibles."</string>
 </resources>

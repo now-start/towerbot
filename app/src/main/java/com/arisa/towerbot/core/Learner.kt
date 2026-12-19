@@ -37,7 +37,20 @@ data class BrainState(
     val log: List<String> = emptyList(),
     val adPolicy: String = "false:false",
     val learningContext: String = "false:false:",
+    val stages: Map<Int, GrowthStage> = emptyMap(),
+    val savedPlans: Map<String, LearnerState> = emptyMap(),
 ) {
+    fun forStage(tier: Int, stage: GrowthStage?): BrainState {
+        if (stages[tier] == stage) return this
+        val key = "$tier:${stages[tier]}"
+        val saved = tiers[tier]?.let { savedPlans + (key to it) } ?: savedPlans
+        val plan = saved["$tier:$stage"] ?: LearnerState(stage?.let(Growth::initial) ?: DefaultStrategy.create())
+        return copy(
+            stages = if (stage == null) stages - tier else stages + (tier to stage),
+            savedPlans = saved - "$tier:$stage",
+            tiers = tiers + (tier to plan.copy(challenger = null, championScores = emptyList(), challengerScores = emptyList())),
+        )
+    }
     fun learner(tier: Int) = tiers[tier] ?: LearnerState(DefaultStrategy.create())
     fun with(tier: Int, state: LearnerState) = copy(tiers = tiers + (tier to state))
     fun withLog(line: String) = copy(log = (log + line).takeLast(80))

@@ -16,6 +16,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import com.arisa.towerbot.android.TowerBotApp
 import com.arisa.towerbot.core.Duel
+import com.arisa.towerbot.core.Growth
+import com.arisa.towerbot.core.GrowthStage
 import com.arisa.towerbot.core.LearnerState
 import com.arisa.towerbot.core.NumberParser
 import com.arisa.towerbot.core.Strategy
@@ -23,6 +25,12 @@ import com.arisa.towerbot.core.TierMode
 import com.arisa.towerbot.core.TierPlanner
 import com.arisa.towerbot.core.Upgrade
 import kotlin.math.roundToInt
+
+internal fun GrowthStage.titleId(): Int = when (this) {
+    GrowthStage.STARTER -> R.string.starter
+    GrowthStage.TRANSITION -> R.string.transition
+    GrowthStage.BLENDER -> R.string.blender
+}
 
 @Composable
 fun StrategyScreen(onBack: () -> Unit) {
@@ -35,6 +43,21 @@ fun StrategyScreen(onBack: () -> Unit) {
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         TopBar(stringResource(R.string.strategy), onBack)
+        if (settings.adaptiveGrowth) Section(stringResource(R.string.adaptive)) {
+            Text(stringResource(R.string.growth_details))
+            for (tier in 1..settings.maxTier) {
+                val stage = Growth.select(tier, runs, available) ?: continue
+                Text(stringResource(R.string.prefix, tier) + stringResource(stage.titleId()))
+            }
+        }
+        Section(stringResource(R.string.comparison)) {
+            val results = Growth.results(runs)
+            if (results.isEmpty()) Text(stringResource(R.string.empty))
+            results.forEach {
+                Text(stringResource(R.string.performance, it.tier, it.strategy, it.runs,
+                    it.rate?.let(NumberParser::format) ?: "—", it.best ?: "—"))
+            }
+        }
 
         Section(stringResource(R.string.how)) {
             Text(stringResource(R.string.goal) + if (settings.waveLearningEnabled) stringResource(R.string.more_waves) else stringResource(R.string.more_coins), style = MaterialTheme.typography.labelLarge)
@@ -70,7 +93,7 @@ fun StrategyScreen(onBack: () -> Unit) {
             brain.log.takeLast(12).reversed().forEach { Text(it, style = MaterialTheme.typography.bodySmall) }
         }
 
-        if (brain.tiers.isEmpty()) {
+        if (brain.tiers.isEmpty() && !settings.adaptiveGrowth) {
             Section(stringResource(R.string.champion)) { Text(stringResource(R.string.first_run)) }
         }
         brain.tiers.toSortedMap().forEach { (tier, learner) ->

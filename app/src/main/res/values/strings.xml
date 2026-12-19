@@ -319,4 +319,13 @@
     <string name="no_match">"Unknown screen. Closest: %1$s\nColor %2$.3f (max %3$.2f) · Shape %4$.2f (min %5$.2f)"</string>
     <string name="purchase_attempts">" · Attempts %1$s"</string>
     <string name="floating_gems">"Collect floating gems (experimental)"</string>
+    <string name="adaptive">"Automatic growth strategy"</string>
+    <string name="one_run">"Play once and stop"</string>
+    <string name="starter">"Thorns and absolute defense"</string>
+    <string name="transition">"Transition to orbs"</string>
+    <string name="blender">"Blender"</string>
+    <string name="urgent">"Emergency defense"</string>
+    <string name="comparison">"Strategy results · full runs"</string>
+    <string name="performance">"Tier %1$s · %2$s · Runs %3$s · %4$s/min · Best wave %5$s"</string>
+    <string name="growth_details">"Uses the last five defeats per tier. Price estimates adjust the weights. Low health prioritizes defense on supported layouts."</string>
 </resources>

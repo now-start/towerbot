@@ -83,6 +83,8 @@ fun HomeScreen(navigate: (Route) -> Unit) {
                         stringResource(R.string.purchase_attempts, status.purchaseAttempts),
                 )
                 Text(stringResource(R.string.strategy_id, status.strategyId ?: "—"))
+                status.stage?.let { Text(stringResource(it.titleId())) }
+                if (status.emergency) Text(stringResource(R.string.urgent))
                 Text(stringResource(R.string.session, status.sessionRuns, NumberParser.format(status.sessionCoins)))
             }
             val stop = if (settings.stopAtEnabled) stringResource(R.string.stop_at, settings.stopHour, settings.stopMinute)
@@ -94,6 +96,9 @@ fun HomeScreen(navigate: (Route) -> Unit) {
             } else {
                 Button(onClick = { service?.startBot() }, enabled = ready, modifier = Modifier.fillMaxWidth()) {
                     Text(stringResource(R.string.start))
+                }
+                OutlinedButton(onClick = { service?.startBot(oneBattle = true) }, enabled = ready, modifier = Modifier.fillMaxWidth()) {
+                    Text(stringResource(R.string.one_run))
                 }
             }
         }

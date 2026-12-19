@@ -99,7 +99,7 @@ class BotService : AccessibilityService() {
         mainExecutor.execute { overlay.setVisible(visible) }
     }
 
-    fun startBot() {
+    fun startBot(oneBattle: Boolean = false) {
         if (isRunning) return
         val store = TowerBotApp.store
         val missing = store.calibration.missing()
@@ -110,7 +110,7 @@ class BotService : AccessibilityService() {
         val engine = BotEngine(device, store, TextReader, TowerBotApp.status, trace = { Log.d(TAG, it) })
         val job = scope.launch {
             try {
-                engine.runLoop(store.nextStopAt())
+                engine.runLoop(store.nextStopAt(), oneBattle)
             } catch (e: kotlinx.coroutines.CancellationException) {
                 throw e
             } catch (e: Throwable) {

@@ -63,6 +63,11 @@ fun SettingsScreen(onBack: () -> Unit) {
         }
 
         Section(stringResource(R.string.buy)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(R.string.adaptive), Modifier.weight(1f))
+                Switch(settings.adaptiveGrowth, { on -> update { it.copy(adaptiveGrowth = on) } })
+            }
+            Text(stringResource(R.string.growth_details), style = MaterialTheme.typography.bodySmall)
             NumberField(stringResource(R.string.interval), settings.buyIntervalMs.toString()) { v ->
                 v.toLongOrNull()?.takeIf { it >= 500 }?.let { ms -> update { it.copy(buyIntervalMs = ms) } }
             }

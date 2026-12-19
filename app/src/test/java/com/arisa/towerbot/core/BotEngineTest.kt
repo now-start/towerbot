@@ -4,6 +4,7 @@ import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import kotlin.random.Random
@@ -352,6 +353,16 @@ class BotEngineTest {
         assertTrue(game.purchases > 0)
         assertTrue(memory.runs.any { requireNotNull(it.purchaseAttempts) > it.purchases })
         assertEquals(game.purchases + game.brokeTaps, memory.runs.sumOf { requireNotNull(it.purchaseAttempts) })
+    }
+
+    @Test fun singleBattleStopsOnFirstDefeat() = runTest {
+        val game = FakeGame(mapOf(1 to 45), mapOf(1 to 1500.0))
+        val memory = FakeMemory(calibration(), BotSettings(tierMode = TierMode.FIXED))
+        val engine = BotEngine(game, memory, reader(game), MutableStateFlow(BotStatus()), now = { testScheduler.currentTime })
+        engine.runLoop(300_000L, oneBattle = true)
+        assertEquals(1, game.played.size)
+        assertEquals("muerte", memory.runs.single().endReason)
+        assertFalse(engine.status.value.running)
     }
 
     @Test fun `juega partidas seguidas, compra, registra monedas y aprende`() = runTest {

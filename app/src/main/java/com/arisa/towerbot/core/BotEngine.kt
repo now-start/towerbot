@@ -81,6 +81,7 @@ data class BotSettings(
     val cardStrategiesEnabled: Boolean = false,
     val waveLearningEnabled: Boolean = false,
     val floatingGemsEnabled: Boolean = false,
+    val adaptiveGrowth: Boolean = true,
 )
 
 /**
@@ -123,6 +124,8 @@ data class BotStatus(
     val sessionRuns: Int = 0,
     val sessionCoins: Double = 0.0,
     val message: BotMessage? = null,
+    val stage: GrowthStage? = null,
+    val emergency: Boolean = false,
 )
 
 /**
@@ -157,7 +160,11 @@ class BotEngine(
         val adPolicy: String,
         val learningContext: String,
         val preparedCards: Boolean,
+        val stage: GrowthStage?,
     ) {
+        val prices = mutableMapOf<Upgrade, Double>()
+        val health = HealthGuard()
+        val urgentBuys = mutableMapOf<Upgrade, Int>()
         var wave = 0
         var startWave: Int? = null
         var lastWaveReadAt = 0L
@@ -221,7 +228,12 @@ class BotEngine(
     private val calibration get() = memory.calibration
     private val floatingGems = FloatingGemTracker()
 
-    suspend fun runLoop(stopAt: Long?) {
+    private var singleBattle = false
+    private var completed = false
+
+    suspend fun runLoop(stopAt: Long?, oneBattle: Boolean = false) {
+        singleBattle = oneBattle
+        completed = false
         status.update { it.copy(running = true, message = BotMessage(BotEvent.RUNNING), sessionRuns = 0, sessionCoins = 0.0) }
         try {
             while (currentCoroutineContext().isActive) {
@@ -247,6 +259,7 @@ class BotEngine(
                 val stepStart = now()
                 try {
                     step(shot)
+                    if (completed) break
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {
@@ -265,7 +278,7 @@ class BotEngine(
             run?.takeIf { it.wave > 0 || it.purchaseAttempts > 0 || it.adAttempts > 0 }
                 ?.let { finishRun(it, it.wave.takeIf { w -> w > 0 }, null, "bot detenido") }
             run = null
-            status.update { it.copy(running = false) }
+            status.update { it.copy(running = false, emergency = false) }
         }
     }
 
@@ -588,6 +601,10 @@ class BotEngine(
             if (r.tier == null) r.tier = readTier(shot, screen.tierBox)
             finishRun(r, wave, coins, "muerte")
             run = null
+            if (singleBattle) {
+                completed = true
+                return
+            }
             storeChecked = now() < storeNextCheckAt
             preparedStrategy = null
             preparedTier = null
@@ -768,6 +785,9 @@ class BotEngine(
                     .withLog("↺ Cambió el objetivo, los espacios de cartas o los anuncios: nuevos pares, conservo las compras aprendidas")
             })
         }
+        val stage = if (settings.adaptiveGrowth) Growth.select(tier, memory.runs, calibration.availableUpgrades()) else null
+        brain = brain.forStage(tier, stage)
+        trace("Plan tier=$tier stage=$stage")
         var current = brain.learner(tier)
         val layout = calibration.cards.takeIf { settings.cardStrategiesEnabled }
         if (layout != null) {
@@ -792,6 +812,15 @@ class BotEngine(
 
     private suspend fun onInRun(screen: ScreenDef, shot: Shot) {
         val r = run ?: startRun(screen, shot).also { run = it }
+        val wasUrgent = r.health.urgent
+        if (r.stage != null) {
+            val hp = HealthGuard.ratio(shot.frame, screen.waveBox)
+            if (r.health.update(hp) != wasUrgent) {
+                trace("Emergency=${r.health.urgent} hp=$hp")
+                r.urgentBuys.clear()
+                status.update { it.copy(emergency = r.health.urgent) }
+            }
+        }
         if (tryAd(shot)) return
         if (settings.floatingGemsEnabled) {
             val hud = inRunBox(screen) { it.waveBox }?.top
@@ -830,7 +859,7 @@ class BotEngine(
             }
             status.update { it.copy(wave = r.wave, tier = r.tier) }
         }
-        if (now() - r.lastBuyAt >= settings.buyIntervalMs) {
+        if ((!wasUrgent && r.health.urgent) || now() - r.lastBuyAt >= settings.buyIntervalMs) {
             buyStep(r)
             r.lastBuyAt = now()
             status.update { it.copy(runPurchases = r.purchases, purchaseAttempts = r.purchaseAttempts) }
@@ -858,10 +887,12 @@ class BotEngine(
         preparedStrategy = null
         preparedTier = null
         cardsVerified = false
-        status.update { it.copy(strategyId = strategy.id, tier = tier, wave = 0, runPurchases = 0, purchaseAttempts = 0) }
+        val stage = memory.brain.stages[learnerTier]
+        status.update { it.copy(strategyId = strategy.id, tier = tier, wave = 0, runPurchases = 0, purchaseAttempts = 0,
+            stage = stage, emergency = false) }
         if (clean) say(if (explore) BotEvent.EXPLORE_RUN else BotEvent.NEW_RUN, tier ?: "?", strategy.id)
         else say(BotEvent.JOINED, tier ?: "?")
-        return ActiveRun(strategy, now(), clean, learnerTier, tier, explore, policy, learningContext(), verified)
+        return ActiveRun(strategy, now(), clean, learnerTier, tier, explore, policy, learningContext(), verified, stage)
     }
 
     private suspend fun buyStep(r: ActiveRun) {
@@ -889,7 +920,10 @@ class BotEngine(
             val t = now()
             val ready = cal.slots.map { it.upgrade }
                 .filter { it !in r.maxed && (r.cooldownUntil[it] ?: 0L) <= t }.toSet()
-            val choice = Allocator.choose(weights, r.bought, ready)
+            val emergency = r.stage?.takeIf { r.health.urgent }?.let(Growth::emergency)
+            val targets = emergency ?: weights
+            val adjusted = if (r.stage == null) targets else Growth.efficient(targets.filterKeys { it in ready }, r.prices)
+            val choice = Allocator.choose(adjusted, if (emergency == null) r.bought else r.urgentBuys, ready)
             if (choice == null) {
                 trace("Fase ${phaseIndex + 1}: nada que comprar ahora (en espera o al máximo)")
                 return
@@ -927,9 +961,20 @@ class BotEngine(
             val after = device.capture() ?: return
             if (!inRun(after)) return
             val change = look.distance(after.frame)
+            if (r.stage != null && slot.button != null && button.height >= 115 &&
+                button.left >= 0 && button.right <= after.frame.width && button.bottom <= after.frame.height) {
+                val priceBox = button.copy(top = button.bottom - button.height / 3)
+                val text = reader.read(after, priceBox)
+                val price = text?.let(NumberParser::parse)?.takeIf { it >= 1 && it.isFinite() }
+                if (price != null) {
+                    r.prices[choice] = price
+                    trace("Cost ${choice.name}=$price")
+                } else r.prices.remove(choice)
+            }
             if (change >= settings.buyChangeThreshold) {
                 trace("Comprado ${choice.label} (cambio ${"%.3f".format(change)}, oleada ${r.wave})")
                 r.bought[choice] = (r.bought[choice] ?: 0) + 1
+                if (emergency != null) r.urgentBuys[choice] = (r.urgentBuys[choice] ?: 0) + 1
                 r.brokeTone -= choice
                 r.greyStreak -= choice
                 r.purchases++
