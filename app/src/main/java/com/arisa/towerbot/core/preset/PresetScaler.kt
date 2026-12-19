@@ -82,9 +82,16 @@ class PresetScaler(private val source: Calibration, val width: Int, val height: 
             adButtons = source.adButtons.mapValues { (_, t) ->
                 t.at(if (t.box.center.y < source.screenHeight / 2) top else bottom)
             },
-            storeAd = source.storeAd?.let {
-                it.copy(tab = it.tab.at(bottom), battleTab = it.battleTab.at(bottom),
-                    area = it.area.at(Anchor.RELATIVE), offer = it.offer.at(top), video = it.video.at(top))
+            storeAd = source.storeAd?.let { store ->
+                // Both targets scroll together. Runtime matching adds the same offset to the pair.
+                val area = store.area.at(Anchor.RELATIVE)
+                val offer = store.offer.at(top)
+                val video = store.video.at(top)
+                val pair = offer.box.union(video.box)
+                require(pair.height <= area.height)
+                val dy = 0.coerceIn(area.top - pair.top, area.bottom - pair.bottom)
+                store.copy(tab = store.tab.at(bottom), battleTab = store.battleTab.at(bottom),
+                    area = area, offer = offer.shifted(dy), video = video.shifted(dy))
             },
             cards = source.cards?.let { layout ->
                 layout.copy(tab = layout.tab.at(bottom), battleTab = layout.battleTab.at(bottom),
