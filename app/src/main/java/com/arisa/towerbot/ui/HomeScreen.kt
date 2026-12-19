@@ -1,6 +1,14 @@
 package com.arisa.towerbot.ui
 
+import com.arisa.towerbot.BuildConfig
 import com.arisa.towerbot.R
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.res.colorResource
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 
 import android.content.Intent
@@ -41,7 +49,19 @@ fun HomeScreen(navigate: (Route) -> Unit) {
     val brain by store.brainFlow.collectAsState()
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-        TopBar(stringResource(R.string.app_name))
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Image(
+                painterResource(R.drawable.tower_mark), contentDescription = null,
+                modifier = Modifier.size(40.dp).background(colorResource(R.color.tower_night), CircleShape),
+            )
+            Text(stringResource(R.string.app_name), Modifier.weight(1f), style = MaterialTheme.typography.titleLarge)
+            Text(BuildConfig.VERSION_NAME, style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
 
         Section(stringResource(R.string.access)) {
             if (service != null) {
