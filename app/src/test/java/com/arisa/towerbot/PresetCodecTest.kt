@@ -11,6 +11,18 @@ class PresetCodecTest {
     private val korean = File("src/main/assets/presets/ko-1080x2400.json")
     private val preset get() = korean.inputStream().use(PresetCodec::read)
 
+    @Test fun koreanRewardsUseSeparateTargets() {
+        val c = preset
+        val store = requireNotNull(c.storeAd)
+        assertEquals(1, c.screensOf(ScreenRole.STORE).size)
+        assertTrue(store.offer.box.bottom < store.video.box.top)
+        assertTrue(store.video.box.right < c.screenWidth / 2)
+        assertTrue(store.video.box.bottom <= store.area.bottom)
+        assertTrue(store.battleTab.x < store.tab.x)
+        assertEquals(setOf(AdReward.GEMS), c.adButtons.keys)
+        assertTrue(c.adButtons.getValue(AdReward.GEMS).box.bottom < requireNotNull(c.upgradeList).top)
+    }
+
     @Test fun roundTripAndLegacyFiles() {
         val files = listOf(korean) + File("../calibraciones").listFiles().orEmpty().filter { it.extension == "json" }
         assertTrue(files.size >= 3)

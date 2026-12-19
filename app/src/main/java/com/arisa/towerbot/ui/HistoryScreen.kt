@@ -63,7 +63,9 @@ fun HistoryScreen(onBack: () -> Unit) {
                     )
                     Text(
                         stringResource(R.string.earned, r.coins?.let(NumberParser::format) ?: "?", r.coinsPerMinute?.let(NumberParser::format) ?: "?") +
-                            (r.minutes?.let { stringResource(R.string.duration, it.roundToInt()) } ?: "") + stringResource(R.string.purchases, r.purchases),
+                            (r.minutes?.let { stringResource(R.string.duration, it.roundToInt()) } ?: "") +
+                            stringResource(R.string.purchases, r.purchases) +
+                            (r.purchaseAttempts?.let { stringResource(R.string.purchase_attempts, it) } ?: ""),
                         style = MaterialTheme.typography.bodySmall,
                     )
                     Text(

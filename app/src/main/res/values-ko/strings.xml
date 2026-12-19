@@ -41,7 +41,7 @@
     <string name="multiplier">"게임에서 구매 배수를 x5 또는 x10으로 설정하면 더 빠르게 구매합니다."</string>
     <string name="rewards">"보상 광고"</string>
     <string name="coin_ads">"코인 보너스 광고"</string>
-    <string name="gem_ads">"보석 광고"</string>
+    <string name="gem_ads">"보석 받기 (광고 재생 가능)"</string>
     <string name="store_gems">"전투 사이에 상점 무료 보석 20개 확인"</string>
     <string name="gift_help">"시작 시와 전투 종료 후 선물을 확인하고 가능한 경우 영상을 시청합니다. 보석 광고도 켜세요. 지급 여부와 초기화 시각은 게임에서 정합니다."</string>
     <string name="gift_missing">"상점 무료 선물 보정이 필요합니다."</string>
@@ -200,7 +200,7 @@
     <string name="purchases">" · 구매 %1$s회"</string>
     <string name="testing">" · 탐색"</string>
     <string name="counted">" · 비교 반영"</string>
-    <string name="attempts">"광고 요청 %1$s회"</string>
+    <string name="attempts">"보상 요청 %1$s회"</string>
     <string name="used_cards">"카드: %1$s · 지표: %2$s"</string>
     <string name="tab_attack">"공격"</string>
     <string name="tab_defense">"방어"</string>
@@ -285,7 +285,7 @@
     <string name="event_stuck">"광고를 닫거나 📷로 종료 화면을 보정하세요"</string>
     <string name="event_wait_reward">"보상 유지를 위해 뒤로 가기를 누르지 않고 대기 중"</string>
     <string name="event_closing">"%1$s 닫는 중"</string>
-    <string name="event_open_ad">"광고 여는 중: %1$s"</string>
+    <string name="event_open_ad">"보상 요청 중: %1$s"</string>
     <string name="event_resume">"%1$s 버튼으로 광고 재개 중"</string>
     <string name="event_exit_ad">"보정되지 않은 닫기 버튼 터치: %1$s"</string>
     <string name="event_unknown">"미인식 화면 저장 후 돌아가는 중"</string>
@@ -317,4 +317,5 @@
     <string name="match_found">"인식: %1$s\n색상 차이 %2$.3f · 형태 유사도 %3$.2f"</string>
     <string name="no_screens">"보정한 화면이 없습니다"</string>
     <string name="no_match">"미인식 화면. 가장 유사한 화면: %1$s\n색상 차이 %2$.3f (최대 %3$.2f) · 형태 유사도 %4$.2f (최소 %5$.2f)"</string>
+    <string name="purchase_attempts">" · 시도 %1$s회"</string>
 </resources>

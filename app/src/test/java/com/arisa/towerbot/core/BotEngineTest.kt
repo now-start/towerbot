@@ -350,6 +350,8 @@ class BotEngineTest {
         // Cada partida empieza sin dinero: una sola pulsación gris por partida, no una cada 10 s.
         assertEquals("pulsó el botón gris", game.played.size, game.brokeTaps)
         assertTrue(game.purchases > 0)
+        assertTrue(memory.runs.any { requireNotNull(it.purchaseAttempts) > it.purchases })
+        assertEquals(game.purchases + game.brokeTaps, memory.runs.sumOf { requireNotNull(it.purchaseAttempts) })
     }
 
     @Test fun `juega partidas seguidas, compra, registra monedas y aprende`() = runTest {

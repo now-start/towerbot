@@ -79,7 +79,8 @@ fun HomeScreen(navigate: (Route) -> Unit) {
             if (status.running) {
                 Text(
                     stringResource(R.string.screen, status.screen) + (status.tier?.let { stringResource(R.string.tier, it) } ?: "") +
-                        stringResource(R.string.progress, status.wave, status.runPurchases),
+                        stringResource(R.string.progress, status.wave, status.runPurchases) +
+                        stringResource(R.string.purchase_attempts, status.purchaseAttempts),
                 )
                 Text(stringResource(R.string.strategy_id, status.strategyId ?: "—"))
                 Text(stringResource(R.string.session, status.sessionRuns, NumberParser.format(status.sessionCoins)))

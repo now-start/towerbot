@@ -41,7 +41,7 @@
     <string name="multiplier">"Use x5 or x10 in game to buy faster."</string>
     <string name="rewards">"Reward ads"</string>
     <string name="coin_ads">"Coin bonus ads"</string>
-    <string name="gem_ads">"Gem ads"</string>
+    <string name="gem_ads">"Gem rewards (may play ads)"</string>
     <string name="store_gems">"Check 20 free shop gems between runs"</string>
     <string name="gift_help">"Checks at start and after runs. Enable gem ads too. The game controls availability and reset times."</string>
     <string name="gift_missing">"Calibrate the free shop gift."</string>
@@ -200,7 +200,7 @@
     <string name="purchases">" · Purchases %1$s"</string>
     <string name="testing">" · Exploring"</string>
     <string name="counted">" · Counted"</string>
-    <string name="attempts">"Ads requested: %1$s"</string>
+    <string name="attempts">"Reward requests: %1$s"</string>
     <string name="used_cards">"Cards: %1$s · Metric: %2$s"</string>
     <string name="tab_attack">"Attack"</string>
     <string name="tab_defense">"Defense"</string>
@@ -285,7 +285,7 @@
     <string name="event_stuck">"Close the ad or calibrate its ending with 📷"</string>
     <string name="event_wait_reward">"Waiting for reward without pressing Back"</string>
     <string name="event_closing">"Closing %1$s"</string>
-    <string name="event_open_ad">"Opening ad: %1$s"</string>
+    <string name="event_open_ad">"Requesting reward: %1$s"</string>
     <string name="event_resume">"Resuming ad with %1$s"</string>
     <string name="event_exit_ad">"Uncalibrated close: tapping %1$s"</string>
     <string name="event_unknown">"Saving unknown screen and going back"</string>
@@ -317,4 +317,5 @@
     <string name="match_found">"Detected: %1$s\nColor %2$.3f · Shape %3$.2f"</string>
     <string name="no_screens">"No screens calibrated"</string>
     <string name="no_match">"Unknown screen. Closest: %1$s\nColor %2$.3f (max %3$.2f) · Shape %4$.2f (min %5$.2f)"</string>
+    <string name="purchase_attempts">" · Attempts %1$s"</string>
 </resources>

@@ -108,6 +108,7 @@ data class RunRecord(
     val adAttempts: Int = 0,
     val cards: List<String> = emptyList(),
     val learningMetric: String = "monedas/min",
+    val purchaseAttempts: Int? = null,
 )
 
 data class BotStatus(
@@ -117,6 +118,7 @@ data class BotStatus(
     val wave: Int = 0,
     val strategyId: String? = null,
     val runPurchases: Int = 0,
+    val purchaseAttempts: Int = 0,
     val sessionRuns: Int = 0,
     val sessionCoins: Double = 0.0,
     val message: BotMessage? = null,
@@ -170,6 +172,7 @@ class BotEngine(
         val greyStreak = mutableMapOf<Upgrade, Int>()
         val maxed = mutableSetOf<Upgrade>()
         var purchases = 0
+        var purchaseAttempts = 0
         var lastBuyAt = 0L
         var adAttempts = 0
     }
@@ -412,7 +415,7 @@ class BotEngine(
             adStartedAt = now()
             run?.let { it.adAttempts++ }
             say(BotEvent.OPEN_AD, reward)
-            trace("Anuncio solicitado: ${reward.label}; la recompensa se confirma en el juego")
+            trace("Reward button tapped: ${reward.name}; payout unverified")
             device.tap(button.box.center)
             delay(1500)
             return true
@@ -482,7 +485,10 @@ class BotEngine(
     private suspend fun readTier(shot: Shot?, box: Box?): Int? {
         shot ?: return null
         box ?: return null
-        return reader.read(shot, box)?.let(NumberParser::parseTier)
+        val raw = reader.read(shot, box)
+        val tier = raw?.let(NumberParser::parseTier)
+        trace("Tier OCR: ${raw ?: "—"} → ${tier ?: "?"}")
+        return tier
     }
 
     /** El nivel que toca según tus datos, o null si el bot no debe elegirlo. */
@@ -817,7 +823,7 @@ class BotEngine(
         if (now() - r.lastBuyAt >= settings.buyIntervalMs) {
             buyStep(r)
             r.lastBuyAt = now()
-            status.update { it.copy(runPurchases = r.purchases) }
+            status.update { it.copy(runPurchases = r.purchases, purchaseAttempts = r.purchaseAttempts) }
         }
     }
 
@@ -842,7 +848,7 @@ class BotEngine(
         preparedStrategy = null
         preparedTier = null
         cardsVerified = false
-        status.update { it.copy(strategyId = strategy.id, tier = tier, wave = 0, runPurchases = 0) }
+        status.update { it.copy(strategyId = strategy.id, tier = tier, wave = 0, runPurchases = 0, purchaseAttempts = 0) }
         if (clean) say(if (explore) BotEvent.EXPLORE_RUN else BotEvent.NEW_RUN, tier ?: "?", strategy.id)
         else say(BotEvent.JOINED, tier ?: "?")
         return ActiveRun(strategy, now(), clean, learnerTier, tier, explore, policy, learningContext(), verified)
@@ -904,6 +910,8 @@ class BotEngine(
                 continue
             }
             val look = Template.sample(spot.shot.frame, button, 40)
+            r.purchaseAttempts++
+            trace("Purchase attempt ${r.purchaseAttempts}: ${choice.name}, wave=${r.wave}")
             device.tap(button.center)
             delay(450)
             val after = device.capture() ?: return
@@ -1043,6 +1051,7 @@ class BotEngine(
                 minutes = minutes.takeIf { cpm != null },
                 explore = r.explore,
                 adAttempts = r.adAttempts,
+                purchaseAttempts = r.purchaseAttempts,
                 cards = r.strategy.cards.orEmpty().takeIf { r.preparedCards }.orEmpty(),
                 learningMetric = metric,
             ),

@@ -41,7 +41,7 @@
     <string name="multiplier">"Truco: pon el multiplicador de compra del juego en x5 o x10 cuando vayas avanzado; el bot compra igual, pero más rápido."</string>
     <string name="rewards">"Anuncios con recompensa"</string>
     <string name="coin_ads">"Anuncios de monedas"</string>
-    <string name="gem_ads">"Anuncios de gemas"</string>
+    <string name="gem_ads">"Gemas (puede mostrar anuncios)"</string>
     <string name="store_gems">"Revisar 20 gemas gratis entre partidas"</string>
     <string name="gift_help">"Revisa el regalo al terminar cada partida y al iniciar el bot. Ve el video si está disponible y vuelve a jugar. Usa también el interruptor de gemas; la disponibilidad y el reinicio los decide el juego."</string>
     <string name="gift_missing">"Falta calibrar el regalo gratuito de la Tienda."</string>
@@ -200,7 +200,7 @@
     <string name="purchases">" · %1$s compras"</string>
     <string name="testing">" · para aprender"</string>
     <string name="counted">" · cuenta en el duelo"</string>
-    <string name="attempts">"%1$s anuncios solicitados"</string>
+    <string name="attempts">"Solicitudes de premio: %1$s"</string>
     <string name="used_cards">"Cartas: %1$s · duelo en %2$s"</string>
     <string name="tab_attack">"Ataque"</string>
     <string name="tab_defense">"Defensa"</string>
@@ -285,7 +285,7 @@
     <string name="event_stuck">"Cierra el anuncio o calibra su final con 📷"</string>
     <string name="event_wait_reward">"Espero la recompensa sin pulsar Atrás"</string>
     <string name="event_closing">"Cerrando %1$s"</string>
-    <string name="event_open_ad">"Abro anuncio: %1$s"</string>
+    <string name="event_open_ad">"Solicito premio: %1$s"</string>
     <string name="event_resume">"Reanudo el anuncio con %1$s"</string>
     <string name="event_exit_ad">"Cierre sin calibrar: pulso %1$s"</string>
     <string name="event_unknown">"Guardo la pantalla desconocida y vuelvo atrás"</string>
@@ -317,4 +317,5 @@
     <string name="match_found">"Veo: %1$s\nColor %2$.3f · Forma %3$.2f"</string>
     <string name="no_screens">"No hay pantallas calibradas"</string>
     <string name="no_match">"Pantalla desconocida. Más parecida: %1$s\nColor %2$.3f (máx %3$.2f) · Forma %4$.2f (mín %5$.2f)"</string>
+    <string name="purchase_attempts">" · Intentos %1$s"</string>
 </resources>
