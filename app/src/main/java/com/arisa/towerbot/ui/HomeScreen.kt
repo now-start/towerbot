@@ -66,6 +66,14 @@ fun HomeScreen(navigate: (Route) -> Unit) {
         }
 
         Section(stringResource(R.string.calibration)) {
+            calibration.autoPreset?.let { file ->
+                val language = java.util.Locale.forLanguageTag(file.substringBeforeLast('-'))
+                Text(stringResource(R.string.auto_calibrated, language.getDisplayLanguage(context.resources.configuration.locales[0]),
+                    calibration.screenWidth, calibration.screenHeight))
+                if (!file.endsWith("-${calibration.screenWidth}x${calibration.screenHeight}.json")) {
+                    Text(stringResource(R.string.fit_warning), style = MaterialTheme.typography.bodySmall)
+                }
+            }
             val missing = calibration.missing()
             if (missing.isEmpty()) Text(stringResource(R.string.ready, calibration.slots.size, calibration.screens.size))
             else missing.forEach { Text(stringResource(R.string.missing, it.description(context))) }

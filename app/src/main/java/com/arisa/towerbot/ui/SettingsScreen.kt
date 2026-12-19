@@ -40,6 +40,10 @@ fun SettingsScreen(onBack: () -> Unit) {
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         TopBar(stringResource(R.string.settings), onBack)
+        androidx.compose.material3.OutlinedButton(onClick = { update { it.enableFeatures() } }) {
+            Text(stringResource(R.string.all_features))
+        }
+        Text(stringResource(R.string.inactive_setup), style = MaterialTheme.typography.bodySmall)
 
         Section(stringResource(R.string.schedule)) {
             Row(verticalAlignment = Alignment.CenterVertically) {

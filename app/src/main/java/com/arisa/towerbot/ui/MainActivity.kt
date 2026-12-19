@@ -2,6 +2,13 @@ package com.arisa.towerbot.ui
 
 import android.content.Intent
 import android.os.Bundle
+import androidx.lifecycle.lifecycleScope
+import com.arisa.towerbot.android.TowerBotApp
+import com.arisa.towerbot.core.preset.AutoPreset
+import com.arisa.towerbot.core.preset.PresetCodec
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
@@ -32,11 +39,34 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         handle(intent)
+        if (capture.value == null) preparePreset()
         setContent {
             MaterialTheme(colorScheme = darkColorScheme(primary = Color(0xFFFFB74D), secondary = Color(0xFF4FC3F7))) {
                 Surface(Modifier.fillMaxSize()) {
                     Box(Modifier.safeDrawingPadding()) { App() }
                 }
+            }
+        }
+    }
+
+    private fun preparePreset() {
+        val bounds = windowManager.maximumWindowMetrics.bounds
+        val width = minOf(bounds.width(), bounds.height())
+        val height = maxOf(bounds.width(), bounds.height())
+        val store = TowerBotApp.store
+        val current = store.calibration
+        val language = current.autoPreset?.substringBefore('-') ?: resources.configuration.locales[0].language
+        lifecycleScope.launch {
+            val next = withContext(Dispatchers.IO) {
+                runCatching {
+                    val files = assets.list("presets").orEmpty().toList()
+                    val name = AutoPreset.choose(files, language, width, height) ?: return@runCatching null
+                    val source = assets.open("presets/$name").use(PresetCodec::read)
+                    AutoPreset.prepare(current, name, source, width, height)
+                }.getOrNull()
+            }
+            if (next != null && !TowerBotApp.status.value.running && capture.value == null) {
+                store.installAutomaticPreset(current, next)
             }
         }
     }

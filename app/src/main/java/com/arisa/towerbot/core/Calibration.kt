@@ -84,6 +84,7 @@ data class Calibration(
     val adButtons: Map<AdReward, Template> = emptyMap(),
     val storeAd: StoreAdLayout? = null,
     val cards: CardLayout? = null,
+    val autoPreset: String? = null,
 ) {
     fun availableUpgrades(): Set<Upgrade> = slots.map { it.upgrade }.toSet()
 

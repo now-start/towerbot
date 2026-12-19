@@ -333,4 +333,7 @@
     <string name="fit_warning">"La proporción cambió. Verifica cada pantalla con 🔍 y recalibra los botones desplazados."</string>
     <string name="fit_failed">"No se puede adaptar. Revisa la orientación vertical y la resolución."</string>
     <string name="size_change">"Original %1$s×%2$s → %3$s×%4$s"</string>
+    <string name="auto_calibrated">"Ajuste automático · %1$s · %2$s×%3$s"</string>
+    <string name="all_features">"Activar todas las funciones"</string>
+    <string name="inactive_setup">"Se omiten cartas y recompensas sin calibrar."</string>
 </resources>

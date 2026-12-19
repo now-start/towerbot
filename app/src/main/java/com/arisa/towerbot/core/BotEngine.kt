@@ -81,14 +81,20 @@ data class BotSettings(
     /** Un duelo decide como pronto tras [minPairs] pares de partidas y como tarde tras [maxPairs]. */
     val minPairs: Int = 2,
     val maxPairs: Int = 4,
-    val coinAdsEnabled: Boolean = false,
-    val gemAdsEnabled: Boolean = false,
-    val storeGemAdsEnabled: Boolean = false,
-    val cardStrategiesEnabled: Boolean = false,
-    val waveLearningEnabled: Boolean = false,
-    val floatingGemsEnabled: Boolean = false,
+    val coinAdsEnabled: Boolean = true,
+    val gemAdsEnabled: Boolean = true,
+    val storeGemAdsEnabled: Boolean = true,
+    val cardStrategiesEnabled: Boolean = true,
+    val waveLearningEnabled: Boolean = true,
+    val floatingGemsEnabled: Boolean = true,
     val adaptiveGrowth: Boolean = true,
-)
+) {
+    fun enableFeatures() = copy(
+        stopAtEnabled = true, tierMode = TierMode.AUTO, adaptiveGrowth = true,
+        coinAdsEnabled = true, gemAdsEnabled = true, storeGemAdsEnabled = true,
+        cardStrategiesEnabled = true, waveLearningEnabled = true, floatingGemsEnabled = true,
+    )
+}
 
 /**
  * Una partida. [coins]: lo que dice el resumen al morir (la partida entera). [gained] y
@@ -598,7 +604,8 @@ class BotEngine(
             delay(2000)
             shot = device.capture()
             val wave = shot?.let { s -> screen.waveBox?.let { reader.read(s, it) } }
-                ?.let(NumberParser::parseInt) ?: r.wave.takeIf { it > 0 }
+                ?.let(NumberParser::parseInt)?.takeIf { it > 0 && (r.wave == 0 || it in r.wave..r.wave + 30) }
+                ?: r.wave.takeIf { it > 0 }
             val coins = shot?.let { s -> screen.coinsBox?.let { reader.read(s, it) } }
                 ?.let(NumberParser::parse)
             if (r.tier == null) r.tier = readTier(shot, screen.tierBox)
@@ -754,7 +761,8 @@ class BotEngine(
         return layout.withCapacity(n)
     }
 
-    private fun preparesCards() = settings.cardStrategiesEnabled && calibration.cards != null && now() >= cardsPausedUntil
+    private fun cardsEnabled() = settings.cardStrategiesEnabled && calibration.cards != null
+    private fun preparesCards() = cardsEnabled() && now() >= cardsPausedUntil
 
     /**
      * Cartas no se deja preparar: mejor jugar con el mazo que esté puesto que quedarse
@@ -771,8 +779,8 @@ class BotEngine(
     }
 
     private fun policy() = "${settings.coinAdsEnabled}:${settings.gemAdsEnabled}"
-    private fun learningContext() = "${settings.waveLearningEnabled}:${settings.cardStrategiesEnabled}:" +
-        if (settings.cardStrategiesEnabled) calibration.cards?.fingerprint().orEmpty() else ""
+    private fun learningContext() = "${settings.waveLearningEnabled}:${cardsEnabled()}:" +
+        if (cardsEnabled()) calibration.cards?.fingerprint().orEmpty() else ""
 
     private fun chooseStrategy(tier: Int): Strategy {
         val context = learningContext()
@@ -1091,7 +1099,7 @@ class BotEngine(
         val score = if (settings.waveLearningEnabled) wave?.takeIf { it > 0 }?.toDouble() else cpm
         val counted = r.clean && reason == "muerte" && score != null && r.tier != null && r.tier == r.learnerTier &&
             r.adPolicy == policy() && r.learningContext == learningContext() &&
-            (!settings.cardStrategiesEnabled || r.preparedCards)
+            (!cardsEnabled() || r.preparedCards)
         memory.addRun(
             RunRecord(
                 r.startedAt, end, wave, coins, cpm, r.strategy.id, counted, r.purchases, reason,

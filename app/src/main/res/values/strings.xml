@@ -333,4 +333,7 @@
     <string name="fit_warning">"Aspect ratio changed. Check each screen with 🔍 before starting. Recalibrate any shifted controls."</string>
     <string name="fit_failed">"Cannot fit this preset. Check portrait mode and resolution."</string>
     <string name="size_change">"Original %1$s×%2$s → %3$s×%4$s"</string>
+    <string name="auto_calibrated">"Automatic preset · %1$s · %2$s×%3$s"</string>
+    <string name="all_features">"Enable all features"</string>
+    <string name="inactive_setup">"Uncalibrated rewards and cards are skipped."</string>
 </resources>

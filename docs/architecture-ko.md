@@ -14,6 +14,7 @@
 | 움직이는 보석 | core/vision/FloatingGem.kt | FloatingGemTest |
 | JSON 입출력과 검증 | core/preset/PresetCodec.kt | PresetCodecTest |
 | 화면별 좌표 변환 | core/preset/PresetScaler.kt | PresetScalerTest |
+| 첫 실행 프리셋 선택과 기존 보정 보호 | core/preset/AutoPreset.kt | AutoPresetTest |
 | 프리셋 선택, 미리보기, 파일 열기 | ui/presets/CalibrationFiles.kt | 에뮬레이터에서 적용과 취소 확인 |
 | 전투 진행과 기기 제어 | core/BotEngine.kt, android/BotService.kt | BotEngineTest |
 | 전략 비교 실험과 학습 기록 | core/Learner.kt, core/Strategy.kt | CoreTest, BotEngineTest |

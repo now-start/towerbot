@@ -205,7 +205,7 @@ class BotEngineTest {
             offerAd = true
             adForeground = "com.android.vending"
         }
-        val memory = FakeMemory(adCalibration(), BotSettings(tierMode = TierMode.FIXED, coinAdsEnabled = true))
+        val memory = FakeMemory(adCalibration(), BotSettings(tierMode = TierMode.FIXED, coinAdsEnabled = true, gemAdsEnabled = false))
         memory.brain = BrainState(tiers = mapOf(1 to LearnerState(DefaultStrategy.create().copy(
             phases = listOf(Phase(Int.MAX_VALUE, mapOf(Upgrade.DEF_PCT to 1.0))),
         ))))
@@ -222,7 +222,7 @@ class BotEngineTest {
 
     @Test fun `interruptores independientes no abren anuncios de monedas al activar solo gemas`() = runTest {
         val game = FakeGame(mapOf(1 to 150), mapOf(1 to 1500.0)).apply { offerAd = true }
-        val memory = FakeMemory(adCalibration(), BotSettings(tierMode = TierMode.FIXED, gemAdsEnabled = true))
+        val memory = FakeMemory(adCalibration(), BotSettings(tierMode = TierMode.FIXED, gemAdsEnabled = true, coinAdsEnabled = false))
         memory.brain = BrainState(tiers = mapOf(1 to LearnerState(DefaultStrategy.create().copy(
             phases = listOf(Phase(Int.MAX_VALUE, mapOf(Upgrade.DEF_PCT to 1.0))),
         ))))
@@ -254,7 +254,7 @@ class BotEngineTest {
         val game = FakeGame(mapOf(1 to 400), mapOf(1 to 1500.0))
         val champion = DefaultStrategy.create().copy(id = "aprendida")
         val challenger = champion.copy(id = "prueba")
-        val memory = FakeMemory(calibration(), BotSettings(tierMode = TierMode.FIXED, coinAdsEnabled = true))
+        val memory = FakeMemory(calibration(), BotSettings(tierMode = TierMode.FIXED, coinAdsEnabled = true, waveLearningEnabled = false))
         memory.brain = BrainState(tiers = mapOf(1 to LearnerState(champion, challenger, listOf(100.0), generation = 3)))
         BotEngine(game, memory, reader(game), MutableStateFlow(BotStatus()), now = { testScheduler.currentTime })
             .runLoop(20_000L)
