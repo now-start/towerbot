@@ -159,7 +159,7 @@ class CardEquipment(
         }
 
         suspend fun allSelected(names: Collection<String>) = names.all { name ->
-            val (s, look) = find(name) ?: return false
+            val (s, look) = find(name) ?: return@all false
             selected(s.frame, look)
         }
 

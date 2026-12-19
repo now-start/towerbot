@@ -12,133 +12,8 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
-import kotlinx.serialization.Serializable
 import java.util.Calendar
 import kotlin.random.Random
-
-/** Una captura lista para mirar. */
-interface Shot {
-    val frame: Frame
-}
-
-/** Lo que el bot puede hacer con el teléfono. */
-interface Device {
-    suspend fun capture(): Shot?
-    suspend fun tap(p: Pt)
-    suspend fun swipe(from: Pt, to: Pt, durationMs: Long)
-
-    /** Arrastra despacio y se queda quieto antes de soltar, para que la lista no siga deslizándose. */
-    suspend fun drag(from: Pt, to: Pt, durationMs: Long)
-    fun back()
-    fun launchGame(packageName: String)
-    fun foregroundPackage(): String?
-    fun ownPackage(): String
-    fun batteryTempC(): Float?
-    fun setOverlayVisible(visible: Boolean) {}
-
-    /** Guarda [shot] en el teléfono para revisarla después. */
-    fun keepCapture(shot: Shot, name: String) {}
-
-    /** Botones de cerrar, saltar o reanudar que los anuncios anuncian por accesibilidad. */
-    fun adExits(): List<AdExit> = emptyList()
-}
-
-/** Lee el texto de una zona de una captura. */
-fun interface NumberReader {
-    suspend fun read(shot: Shot, box: Box): String?
-}
-
-/** Donde el bot guarda lo que necesita entre noches. */
-interface BotMemory {
-    val calibration: Calibration
-    val settings: BotSettings
-    var brain: BrainState
-    val runs: List<RunRecord>
-    fun addRun(run: RunRecord)
-    fun updateCards(cards: CardLayout) {}
-    /** Ya juegas el Nivel [tier]: pasa a ser el más alto desbloqueado si lo era uno menor. */
-    fun raiseMaxTier(tier: Int) {}
-}
-
-@Serializable
-data class BotSettings(
-    val stopAtEnabled: Boolean = true,
-    val stopHour: Int = 7,
-    val stopMinute: Int = 0,
-    val maxBatteryTempC: Float = 43f,
-    val buyIntervalMs: Long = 2500,
-    val maxBuysPerStep: Int = 4,
-    val matchThreshold: Double = 0.10,
-    val matchShape: Double = 0.6,
-    val slotSimilarity: Double = 0.8,
-    val buyChangeThreshold: Double = 0.01,
-    val unaffordableCooldownMs: Long = 10_000,
-    val tierMode: TierMode = TierMode.AUTO,
-    /** El nivel más alto que tienes desbloqueado. */
-    val maxTier: Int = 3,
-    /** Parte del tiempo que dedica a probar otros niveles. */
-    val exploreShare: Double = 0.15,
-    /** Un duelo decide como pronto tras [minPairs] pares de partidas y como tarde tras [maxPairs]. */
-    val minPairs: Int = 2,
-    val maxPairs: Int = 4,
-    val coinAdsEnabled: Boolean = true,
-    val gemAdsEnabled: Boolean = true,
-    val storeGemAdsEnabled: Boolean = true,
-    val cardStrategiesEnabled: Boolean = true,
-    val waveLearningEnabled: Boolean = true,
-    val floatingGemsEnabled: Boolean = true,
-    val adaptiveGrowth: Boolean = true,
-) {
-    fun enableFeatures() = copy(
-        stopAtEnabled = true, tierMode = TierMode.AUTO, adaptiveGrowth = true,
-        coinAdsEnabled = true, gemAdsEnabled = true, storeGemAdsEnabled = true,
-        cardStrategiesEnabled = true, waveLearningEnabled = true, floatingGemsEnabled = true,
-    )
-}
-
-/**
- * Una partida. [coins]: lo que dice el resumen al morir (la partida entera). [gained] y
- * [minutes]: las monedas que el bot vio entrar y en cuánto tiempo, de donde sale
- * [coinsPerMinute]; si el bot no vio empezar la partida, salen del contador de arriba.
- * [startWave]: la oleada en la que el bot la cogió (1 si la empezó él).
- * [explore]: el nivel se eligió para aprender, no por ser el mejor.
- */
-@Serializable
-data class RunRecord(
-    val startedAt: Long,
-    val endedAt: Long,
-    val wave: Int?,
-    val coins: Double?,
-    val coinsPerMinute: Double?,
-    val strategyId: String,
-    val counted: Boolean,
-    val purchases: Int,
-    val endReason: String,
-    val tier: Int? = null,
-    val startWave: Int? = null,
-    val gained: Double? = null,
-    val minutes: Double? = null,
-    val explore: Boolean = false,
-    val adAttempts: Int = 0,
-    val cards: List<String> = emptyList(),
-    val learningMetric: String = "monedas/min",
-    val purchaseAttempts: Int? = null,
-)
-
-data class BotStatus(
-    val running: Boolean = false,
-    val screen: String = "—",
-    val tier: Int? = null,
-    val wave: Int = 0,
-    val strategyId: String? = null,
-    val runPurchases: Int = 0,
-    val purchaseAttempts: Int = 0,
-    val sessionRuns: Int = 0,
-    val sessionCoins: Double = 0.0,
-    val message: BotMessage? = null,
-    val stage: GrowthStage? = null,
-    val emergency: Boolean = false,
-)
 
 /**
  * El bucle del bot: mirar la pantalla, decidir qué es y actuar.
@@ -1115,11 +990,11 @@ class BotEngine(
             ),
         )
         // Los niveles se desbloquean de uno en uno: una partida en el siguiente prueba que ya lo tienes.
-        if (reason == "muerte" && r.tier == settings.maxTier + 1) unlocked(r.tier!!)
+        r.tier?.takeIf { reason == "muerte" && it == settings.maxTier + 1 }?.let(::unlocked)
         if (counted) {
             val learner = Learner(settings.minPairs, settings.maxPairs, random = random)
             val brain = memory.brain
-            memory.brain = brain.with(r.learnerTier, learner.report(brain.learner(r.learnerTier), r.strategy.id, score!!, metric))
+            memory.brain = brain.with(r.learnerTier, learner.report(brain.learner(r.learnerTier), r.strategy.id, score, metric))
         }
         status.update {
             it.copy(

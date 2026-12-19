@@ -2,13 +2,6 @@ package com.arisa.towerbot.ui
 
 import android.content.Intent
 import android.os.Bundle
-import androidx.lifecycle.lifecycleScope
-import com.arisa.towerbot.android.TowerBotApp
-import com.arisa.towerbot.core.preset.AutoPreset
-import com.arisa.towerbot.core.preset.PresetCodec
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
@@ -26,6 +19,12 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.lifecycle.lifecycleScope
+import com.arisa.towerbot.android.BundledPresets
+import com.arisa.towerbot.android.TowerBotApp
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 enum class Route { HOME, CALIBRATION, STRATEGY, HISTORY, SETTINGS }
 
@@ -55,19 +54,12 @@ class MainActivity : ComponentActivity() {
         val height = maxOf(bounds.width(), bounds.height())
         val store = TowerBotApp.store
         val current = store.calibration
-        val language = current.autoPreset?.substringBefore('-') ?: resources.configuration.locales[0].language
+        val language = resources.configuration.locales[0].language
         lifecycleScope.launch {
             val next = withContext(Dispatchers.IO) {
                 runCatching {
-                    val files = assets.list("presets").orEmpty().toList()
-                    val match = AutoPreset.match(files, language, width, height) ?: return@runCatching null
-                    val source = assets.open("presets/${match.primary}").use(PresetCodec::read)
-                    AutoPreset.prepare(current, match.primary, source, width, height) {
-                        AutoPreset.fit(match, width, height) { file ->
-                            if (file == match.primary) source else assets.open("presets/$file").use(PresetCodec::read)
-                        }
-                    }
-                }.getOrNull()
+                    BundledPresets(assets).automatic(current, language, width, height)
+                }.onFailure { android.util.Log.w("TowerBot", "Unable to prepare preset", it) }.getOrNull()
             }
             if (next != null && !TowerBotApp.status.value.running && capture.value == null) {
                 store.installAutomaticPreset(current, next)

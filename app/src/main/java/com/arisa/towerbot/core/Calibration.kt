@@ -179,7 +179,7 @@ object ScreenClassifier {
         for (dy in -slack..slack step COARSE_STEP) probe(dy)
         val coarse = best?.first ?: return null
         for (dy in coarse - COARSE_STEP + 1 until coarse + COARSE_STEP) probe(dy)
-        return best?.first
+        return best.first
     }
 
     /**

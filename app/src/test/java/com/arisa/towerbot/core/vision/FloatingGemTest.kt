@@ -53,7 +53,6 @@ class FloatingGemTest {
             override suspend fun tap(p: Pt) { taps += p }
             override suspend fun swipe(from: Pt, to: Pt, durationMs: Long) = error("swipe")
             override suspend fun drag(from: Pt, to: Pt, durationMs: Long) = error("drag")
-            override fun back() = error("back")
             override fun launchGame(packageName: String) = error("launch")
             override fun foregroundPackage() = "game"
             override fun ownPackage() = "bot"

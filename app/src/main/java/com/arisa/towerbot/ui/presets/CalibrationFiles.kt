@@ -16,7 +16,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import com.arisa.towerbot.R
 import com.arisa.towerbot.core.Calibration
-import com.arisa.towerbot.core.preset.AutoPreset
+import com.arisa.towerbot.android.BundledPresets
 import com.arisa.towerbot.core.preset.PresetCodec
 import com.arisa.towerbot.core.preset.PresetScaler
 import com.arisa.towerbot.ui.Section
@@ -72,15 +72,13 @@ internal fun CalibrationFiles(calibration: Calibration, onImport: (Calibration) 
         TextButton(enabled = !busy && calibration.screenWidth > 0 &&
             (calibration.screenWidth != width || calibration.screenHeight != height),
             onClick = { pending = calibration.copy(autoPreset = null) }) { Text(context.getString(R.string.fit_screen)) }
-        val presets = remember { context.assets.list("presets").orEmpty().filter { it.endsWith(".json") } }
-        for (tag in presets.map { it.substringBefore('-') }.distinct()) {
-            val match = AutoPreset.match(presets, tag, width, height) ?: continue
+        val presets = remember(context) { BundledPresets(context.assets) }
+        for (tag in presets.languages) {
+            val match = presets.match(tag, width, height) ?: continue
             val language = java.util.Locale.forLanguageTag(tag).getDisplayLanguage(context.resources.configuration.locales[0])
             TextButton(enabled = !busy, onClick = {
                 transfer(R.string.fit_failed) {
-                    AutoPreset.fit(match, width, height) { file ->
-                        context.assets.open("presets/$file").use(PresetCodec::read)
-                    }.copy(autoPreset = match.primary)
+                    presets.fit(match, width, height)
                 }
             }) { Text(context.getString(R.string.auto_fit, language)) }
             match.secondary?.let { secondary ->
@@ -89,14 +87,14 @@ internal fun CalibrationFiles(calibration: Calibration, onImport: (Calibration) 
                     secondary.substringAfterLast('-').removeSuffix(".json")))
             }
         }
-        for (file in presets) {
+        for (file in presets.files) {
             val tag = file.substringBeforeLast('-')
             val size = file.substringAfterLast('-').removeSuffix(".json").replace('x', '×')
             val locale = java.util.Locale.forLanguageTag(tag)
             val language = locale.getDisplayLanguage(context.resources.configuration.locales[0])
             TextButton(enabled = !busy, onClick = {
                 transfer(R.string.invalid) {
-                    context.assets.open("presets/$file").use(PresetCodec::read)
+                    presets.read(file)
                 }
             }) { Text("$language · $size") }
         }

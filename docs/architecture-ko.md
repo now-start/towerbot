@@ -6,6 +6,9 @@
 
 | 변경하려는 부분 | 수정 위치 | 확인할 테스트 |
 |---|---|---|
+| 저장 설정, 전투 기록, 실행 상태 | core/BotModels.kt | CompatibilityTest |
+| 기기 제어와 저장소 인터페이스 | core/BotContracts.kt | BotEngineTest |
+| 내장 프리셋 목록과 파일 읽기 | android/BundledPresets.kt | 앱 첫 실행, 보정 관리 |
 | 티어별 성장 단계와 전환 기준 | core/growth/GrowthPolicy.kt | GrowthTest |
 | 구간별 구매 항목과 가중치 | core/growth/GrowthProfiles.kt | GrowthTest |
 | 가격 필터, 체력 경보, 구매 우선순위 | core/growth/PurchasePlanner.kt | GrowthTest |

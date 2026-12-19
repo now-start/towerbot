@@ -40,8 +40,3 @@ fun Section(title: String, content: @Composable ColumnScope.() -> Unit) {
 private val timeFormat = SimpleDateFormat("dd/MM HH:mm", Locale.getDefault())
 
 fun formatTime(ms: Long): String = timeFormat.format(Date(ms))
-
-fun formatDuration(ms: Long): String {
-    val min = ms / 60_000
-    return if (min >= 60) "${min / 60} h ${min % 60} min" else "$min min"
-}
