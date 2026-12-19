@@ -87,5 +87,6 @@
 - 새 언어는 `app/src/main/res/values/strings.xml`을 `values-언어코드/strings.xml`에 복사해 번역하고 `xml/locales_config.xml`에 등록합니다. 서식 인자의 번호와 타입을 유지합니다. 저장된 열거형 이름은 변경하지 않습니다.
 - 추가 프리셋은 `app/src/main/assets/presets/언어코드-너비x높이.json`으로 넣습니다. 화면 이미지는 커밋하지 않습니다.
 - `./gradlew -PallAbis testDebugUnitTest assembleRelease`로 번역 키, 서식 인자, 단위 테스트와 빌드를 검사합니다. 로컬 릴리스 빌드는 서명되지 않습니다.
-- 배포 시 `app/build.gradle.kts`의 versionCode를 올리고 versionName을 지정합니다. 같은 이름의 태그를 푸시하면 Actions에서 서명과 검증 후 APK 및 체크섬을 게시합니다. 예를 들어 `1.0.0`은 정식, `1.0.0-beta.1`은 시험판입니다. 접두사 v는 사용하지 않습니다.
+- 정식 배포 시 `app/build.gradle.kts`의 versionCode를 올리고 versionName을 `0.5.0`처럼 지정합니다. main 병합 후 Actions가 테스트와 빌드에 성공하면 해당 커밋에 태그를 만들고 서명한 APK와 SHA-256 체크섬을 게시합니다. 이미 같은 태그가 있으면 자동 게시를 건너뜁니다.
+- 시험판은 versionName과 같은 `0.5.1-beta.1` 형태의 태그를 직접 푸시합니다. 태그에는 v를 붙이지 않습니다.
 - 서명에는 저장소 Secrets의 TOWERBOT_KEYSTORE(Base64 PKCS12, 별칭 towerbot)와 TOWERBOT_STORE_PASSWORD를 사용합니다. 후속 업데이트에도 같은 키가 필요합니다.

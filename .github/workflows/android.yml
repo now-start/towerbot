@@ -11,6 +11,8 @@ permissions:
 
 jobs:
   build:
+    outputs:
+      release_version: ${{ steps.version.outputs.release_version }}
     runs-on: ubuntu-latest
     timeout-minutes: 35
     steps:
@@ -25,12 +27,24 @@ jobs:
         run: '"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.0" "build-tools;37.0.0" "build-tools;36.0.0"'
       - name: Check translations, test and build
         run: ./gradlew -PallAbis testDebugUnitTest assembleRelease
-      - name: Check release tag
-        if: startsWith(github.ref, 'refs/tags/')
+      - name: Select release version from built APK
+        id: version
         run: |
+          set -euo pipefail
           version=$(jq -r '.elements[0].versionName' app/build/outputs/apk/release/output-metadata.json)
-          [[ "$GITHUB_REF_NAME" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-[a-zA-Z0-9-]+(\.[a-zA-Z0-9-]+)*)?$ ]]
-          test "$GITHUB_REF_NAME" = "$version"
+          [[ "$version" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-[a-zA-Z0-9-]+(\.[a-zA-Z0-9-]+)*)?$ ]]
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then
+            test "$GITHUB_REF_NAME" = "$version"
+          elif [[ "$GITHUB_REF" != refs/heads/main || "$version" == *-* ]]; then
+            exit 0
+          else
+            existing=$(git ls-remote --tags origin "refs/tags/$version")
+            if [[ -n "$existing" ]]; then
+              echo "Already tagged $version"
+              exit 0
+            fi
+          fi
+          echo "release_version=$version" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: unsigned
@@ -40,7 +54,10 @@ jobs:
 
   release:
     needs: build
-    if: github.event_name == 'push' && github.ref_type == 'tag' && github.repository == 'now-start/towerbot'
+    if: github.event_name == 'push' && needs.build.outputs.release_version != '' && github.repository == 'now-start/towerbot'
+    concurrency: publish-${{ needs.build.outputs.release_version }}
+    env:
+      VERSION: ${{ needs.build.outputs.release_version }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -62,7 +79,7 @@ jobs:
           trap 'rm -f "$key"' EXIT
           printf '%s' "$KEYSTORE" | base64 --decode > "$key"
           signer="$ANDROID_HOME/build-tools/37.0.0/apksigner"
-          apk="TowerBot-$GITHUB_REF_NAME.apk"
+          apk="TowerBot-$VERSION.apk"
           "$signer" sign --ks "$key" --ks-key-alias towerbot --ks-pass env:STORE_PASSWORD --out "$apk" app-release-unsigned.apk
           "$signer" verify --verbose --print-certs "$apk"
           sha256sum "$apk" > "$apk.sha256"
@@ -70,6 +87,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          flags=()
-          if [[ "$GITHUB_REF_NAME" == *-* ]]; then flags+=(--prerelease); fi
-          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes "${flags[@]}" TowerBot-*.apk TowerBot-*.sha256
+          set -euo pipefail
+          flags=(--target "$GITHUB_SHA")
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then flags+=(--verify-tag); fi
+          if [[ "$VERSION" == *-* ]]; then flags+=(--prerelease); fi
+          gh release create "$VERSION" --repo "$GITHUB_REPOSITORY" --generate-notes "${flags[@]}" TowerBot-*.apk TowerBot-*.sha256
