@@ -136,7 +136,7 @@ class BotService : AccessibilityService() {
         val shot = DeadlineDevice(device).capture() as? BitmapShot
         withContext(Dispatchers.Main) { overlay.setVisible(true) }
         if (shot == null) {
-            notify("No pude capturar la pantalla")
+            notify(getString(R.string.capture_failed))
             return@launch
         }
         val dir = File(filesDir, "captures").apply { mkdirs() }
@@ -156,7 +156,7 @@ class BotService : AccessibilityService() {
         delay(350)
         val shot = DeadlineDevice(device).capture()
         withContext(Dispatchers.Main) { overlay.setVisible(true) }
-        if (shot == null) return@launch notify("No pude capturar la pantalla")
+        if (shot == null) return@launch notify(getString(R.string.capture_failed))
         val store = TowerBotApp.store
         val s = store.settings
         val match = ScreenClassifier.classify(shot.frame, store.calibration.screens, s.matchThreshold, s.matchShape)
@@ -167,25 +167,28 @@ class BotService : AccessibilityService() {
             listOfNotNull(
                 screen.waveBox?.let { box ->
                     val text = reader.read(shot, box)
-                    "oleada: «$text» → ${text?.let(NumberParser::parseInt)}"
+                    getString(R.string.reading, getString(R.string.wave), text ?: "—",
+                        text?.let(NumberParser::parseInt) ?: "?")
                 },
                 screen.coinsBox?.let { box ->
                     val text = reader.read(shot, box)
-                    "monedas: «$text» → ${text?.let(NumberParser::parse)?.let(NumberParser::format)}"
+                    getString(R.string.reading, getString(R.string.coins), text ?: "—",
+                        text?.let(NumberParser::parse)?.let(NumberParser::format) ?: "?")
                 },
                 screen.tierBox?.let { box ->
                     val text = reader.read(shot, box)
-                    "nivel: «$text» → ${text?.let(NumberParser::parseTier)}"
+                    getString(R.string.reading, getString(R.string.level), text ?: "—",
+                        text?.let(NumberParser::parseTier) ?: "?")
                 },
             ).joinToString("") { "\n$it" }
         }.orEmpty()
         Log.i(TAG, "Identificar: ${match?.screen?.name}$readings")
         notify(
             when {
-                match != null -> "Veo: ${match.screen.name}\n" + "color %.3f · forma %.2f".format(match.distance, match.shape) + readings
-                best == null -> "Aún no hay pantallas calibradas"
-                else -> "No la reconozco.\nLa más parecida: ${best.screen.name}\n" + "color %.3f (máx %.2f) · forma %.2f (mín %.2f)"
-                    .format(best.distance, s.matchThreshold, best.shape, s.matchShape)
+                match != null -> getString(R.string.match_found, match.screen.name, match.distance, match.shape) + readings
+                best == null -> getString(R.string.no_screens)
+                else -> getString(R.string.no_match, best.screen.name, best.distance, s.matchThreshold,
+                    best.shape, s.matchShape)
             },
         )
     }

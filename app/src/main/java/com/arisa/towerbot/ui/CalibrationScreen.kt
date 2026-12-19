@@ -11,7 +11,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import com.arisa.towerbot.core.Calibration
-import kotlinx.serialization.json.Json
+import com.arisa.towerbot.core.PresetCodec
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -112,44 +117,42 @@ fun CalibrationScreen(onBack: () -> Unit) {
     }
 }
 
-private val presetJson = Json { ignoreUnknownKeys = true; encodeDefaults = true; prettyPrint = true }
-
 @Composable
 private fun CalibrationFiles(calibration: Calibration, onImport: (Calibration) -> Unit) {
     val context = LocalContext.current
     val resolver = context.contentResolver
     var pending by remember { mutableStateOf<Calibration?>(null) }
     var message by remember { mutableStateOf<String?>(null) }
+    val scope = rememberCoroutineScope()
+    var busy by remember { mutableStateOf(false) }
+
+    fun transfer(error: Int, operation: () -> Calibration?) {
+        if (busy) return
+        busy = true
+        message = null
+        scope.launch {
+            try {
+                pending = withContext(Dispatchers.IO) { operation() }
+                if (pending == null) message = context.getString(R.string.saved)
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                message = context.getString(error)
+            } finally {
+                busy = false
+            }
+        }
+    }
+
     val importFile = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        if (uri != null) {
-            runCatching {
-                val bytes = requireNotNull(resolver.openInputStream(uri)).use {
-                    val bytes = java.io.ByteArrayOutputStream()
-                    val buffer = ByteArray(8192)
-                    val maxBytes = 4 * 1024 * 1024
-                    while (true) {
-                        val size = it.read(buffer)
-                        if (size == -1) break
-                        require(bytes.size() + size <= maxBytes)
-                        bytes.write(buffer, 0, size)
-                    }
-                    bytes.toByteArray()
-                }
-                presetJson.decodeFromString(Calibration.serializer(), bytes.toString(Charsets.UTF_8)).also {
-                    require(it.screenWidth > 0 && it.screenHeight > 0 && it.screens.isNotEmpty())
-                    require(it.gamePackage == "com.TechTreeGames.TheTower")
-                }
-            }.onSuccess { pending = it }.onFailure { message = context.getString(R.string.invalid) }
+        if (uri != null) transfer(R.string.invalid) {
+            requireNotNull(resolver.openInputStream(uri)).use(PresetCodec::read)
         }
     }
     val exportFile = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
-        if (uri != null) {
-            runCatching {
-                requireNotNull(resolver.openOutputStream(uri)).bufferedWriter().use {
-                    it.write(presetJson.encodeToString(Calibration.serializer(), calibration))
-                }
-            }.onSuccess { message = context.getString(R.string.saved) }
-                .onFailure { message = context.getString(R.string.save_error) }
+        if (uri != null) transfer(R.string.save_error) {
+            requireNotNull(resolver.openOutputStream(uri, "wt")).use { PresetCodec.write(calibration, it) }
+            null
         }
     }
     Section(context.getString(R.string.files)) {
@@ -159,18 +162,16 @@ private fun CalibrationFiles(calibration: Calibration, onImport: (Calibration) -
             val size = file.substringAfterLast('-').removeSuffix(".json").replace('x', '×')
             val locale = java.util.Locale.forLanguageTag(tag)
             val language = locale.getDisplayLanguage(context.resources.configuration.locales[0])
-            TextButton(onClick = {
-                runCatching {
-                    context.assets.open("presets/$file").bufferedReader().use {
-                        presetJson.decodeFromString(Calibration.serializer(), it.readText())
-                    }
-                }.onSuccess { pending = it }.onFailure { message = context.getString(R.string.invalid) }
+            TextButton(enabled = !busy, onClick = {
+                transfer(R.string.invalid) {
+                    context.assets.open("presets/$file").use(PresetCodec::read)
+                }
             }) { Text("$language · $size") }
         }
         Row {
-            TextButton(onClick = { importFile.launch(arrayOf("application/json", "text/plain")) }) { Text(context.getString(R.string.load)) }
+            TextButton(enabled = !busy, onClick = { importFile.launch(arrayOf("application/json", "text/plain")) }) { Text(context.getString(R.string.load)) }
             TextButton(
-                enabled = calibration.screens.isNotEmpty(),
+                enabled = !busy && (calibration.screens.isNotEmpty() || calibration.slots.isNotEmpty()),
                 onClick = { exportFile.launch("towerbot-${calibration.screenWidth}x${calibration.screenHeight}.json") },
             ) { Text(context.getString(R.string.export_file)) }
         }

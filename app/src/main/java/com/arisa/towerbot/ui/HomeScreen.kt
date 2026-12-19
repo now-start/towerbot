@@ -75,7 +75,7 @@ fun HomeScreen(navigate: (Route) -> Unit) {
 
         Section(stringResource(R.string.bot)) {
             if (!status.running) Text(stringResource(R.string.stopped))
-            if (status.message.isNotBlank()) Text(status.message)
+            status.message?.let { Text(it.render(context)) }
             if (status.running) {
                 Text(
                     stringResource(R.string.screen, status.screen) + (status.tier?.let { stringResource(R.string.tier, it) } ?: "") +

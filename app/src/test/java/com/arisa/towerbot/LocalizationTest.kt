@@ -43,7 +43,7 @@ class LocalizationTest {
             val name = it.getAttribute("name")
             val value = it.textContent.trim('"')
             assertTrue("$folder/$name", value.isNotBlank())
-            name to Regex("""%\d+[$]0?\d*[dsf]""").findAll(value).map { m -> m.value }.sorted().toList()
+            name to Regex("""%\d+[$]0?\d*(?:\.\d+)?[dsf]""").findAll(value).map { m -> m.value }.sorted().toList()
         }.also { assertEquals("Duplicate keys: $folder", entries.size, it.size) }
     }
 

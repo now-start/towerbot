@@ -104,7 +104,7 @@ class Overlay(
         val now = SystemClock.elapsedRealtime()
         if (now - closeArmedAt < CLOSE_CONFIRM_MS) return onClose()
         closeArmedAt = now
-        showMessage("Toca ✕ otra vez para cerrar TowerBot del todo")
+        showMessage(context.getString(com.arisa.towerbot.R.string.confirm_close))
     }
 
     fun setVisible(visible: Boolean) {

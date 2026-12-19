@@ -119,7 +119,7 @@ data class BotStatus(
     val runPurchases: Int = 0,
     val sessionRuns: Int = 0,
     val sessionCoins: Double = 0.0,
-    val message: String = "",
+    val message: BotMessage? = null,
 )
 
 /**
@@ -217,16 +217,16 @@ class BotEngine(
     private val calibration get() = memory.calibration
 
     suspend fun runLoop(stopAt: Long?) {
-        status.update { it.copy(running = true, message = "En marcha", sessionRuns = 0, sessionCoins = 0.0) }
+        status.update { it.copy(running = true, message = BotMessage(BotEvent.RUNNING), sessionRuns = 0, sessionCoins = 0.0) }
         try {
             while (currentCoroutineContext().isActive) {
                 if (stopAt != null && now() >= stopAt) {
-                    say("Hora de parar alcanzada")
+                    say(BotEvent.DEADLINE)
                     break
                 }
                 val temp = device.batteryTempC()
                 if (temp != null && temp >= settings.maxBatteryTempC) {
-                    say("Batería a %.1f °C: pausa de 5 min para que se enfríe".format(temp))
+                    say(BotEvent.HOT, temp)
                     delay(5 * 60_000L)
                     continue
                 }
@@ -246,7 +246,7 @@ class BotEngine(
                     throw e
                 } catch (e: Exception) {
                     trace("Error en un paso, sigo: $e")
-                    say("Error en un paso (sigo jugando): ${e.javaClass.simpleName}")
+                    say(BotEvent.ERROR, e.javaClass.simpleName)
                 }
                 delay(TICK_MS)
                 stats.spent(status.value.screen, now() - stepStart)
@@ -263,7 +263,9 @@ class BotEngine(
         }
     }
 
-    private fun say(message: String) = status.update { it.copy(message = message) }
+    private fun say(event: BotEvent, vararg args: Any?) = status.update {
+        it.copy(message = BotMessage(event, args.toList()))
+    }
 
     private fun gameInFront(): Boolean {
         val fg = device.foregroundPackage()
@@ -274,17 +276,17 @@ class BotEngine(
         }
         // Tu propia app o la cortina de notificaciones: esperar sin molestar.
         if (fg == device.ownPackage() || fg == "com.android.systemui") {
-            say("Pausado: el juego no está en pantalla")
+            say(BotEvent.PAUSED)
             notInGameSince = null
             return false
         }
         if (adStartedAt != null) {
-            say("Anuncio en otra app: espero o busco su cierre calibrado")
+            say(BotEvent.OUTSIDE)
             return true
         }
         val since = notInGameSince ?: now().also { notInGameSince = it }
         if (now() - since > 15_000) {
-            say("El juego se cerró: lo vuelvo a abrir")
+            say(BotEvent.REOPEN)
             device.launchGame(game)
             notInGameSince = now()
         }
@@ -310,15 +312,15 @@ class BotEngine(
                 if (!enabled || !available || (adStartedAt != null && lastAdCloseAt != null)) {
                     screen.homeTap?.let { device.tap(it); delay(1000) }
                     endAd()
-                    say(if (enabled) "Vuelvo al juego con el bonus actual" else "Anuncios de esta recompensa desactivados")
+                    say(if (enabled) BotEvent.RETURN_BONUS else BotEvent.DISABLED)
                 } else if (screen.tap != null &&
                     (lastAdConfirmAt == null || now() - lastAdConfirmAt!! >= AD_RETRY_GAP_MS)) {
                     if (adStartedAt == null) { adStartedAt = now(); run?.let { it.adAttempts++ } }
                     lastAdConfirmAt = now()
-                    say("Confirmo el anuncio con recompensa")
+                    say(BotEvent.CONFIRM_AD)
                     device.tap(screen.tap)
                     delay(1500)
-                } else say("Esperando a que cargue el anuncio con recompensa")
+                } else say(BotEvent.LOADING_AD)
                 return
             }
             if (adStartedAt == null) adStartedAt = now()
@@ -330,7 +332,7 @@ class BotEngine(
                 // se ve durante todo el video), hay que ver la X antes de pulsar.
                 if (screen.role == ScreenRole.AD_CLAIM || screen.anchors.any { it.box.covers(tap, ANCHOR_TAP_MARGIN) } ||
                     CloseMark.findNear(shot.frame, tap) != null) {
-                    say(if (screen.role == ScreenRole.AD_CLAIM) "Reclamo el premio del anuncio" else "Anuncio terminado: cierro y vuelvo al juego")
+                    say(if (screen.role == ScreenRole.AD_CLAIM) BotEvent.CLAIM else BotEvent.CLOSE_AD)
                     lastAdCloseAt = now()
                     device.tap(tap)
                     delay(1000)
@@ -339,23 +341,21 @@ class BotEngine(
                 if (!xMissingNoted) trace("«${screen.name}»: aún no hay X donde se calibró; no pulso hasta verla")
                 xMissingNoted = true
             }
-            if (!exitAd(shot)) say("Esperando a que termine el anuncio")
+            if (!exitAd(shot)) say(BotEvent.WAIT_AD)
             return
         }
         val foreground = device.foregroundPackage()
         if (adStartedAt != null && foreground != null && foreground != calibration.gamePackage) {
-            if (!exitAd(shot)) say("Anuncio en otra app: busco su X o espero a volver al juego")
+            if (!exitAd(shot)) say(BotEvent.EXTERNAL)
             return
         }
         val match = ScreenClassifier.classify(shot.frame, calibration.screens, settings.matchThreshold, settings.matchShape)
             ?: stretchedGameOver(shot)
-        status.update { it.copy(screen = match?.screen?.name ?: "Desconocida") }
+        status.update { it.copy(screen = match?.screen?.name ?: "—") }
         if (match == null) {
             if (adStartedAt != null) {
                 if (exitAd(shot)) return
-                say(if (now() - adStartedAt!! >= AD_WAIT_NOTICE_MS)
-                    "El anuncio sigue abierto: cierra su X o calibra «Anuncio terminado» con 📷"
-                else "Esperando al anuncio; no pulso Atrás para conservar la recompensa")
+                say(if (now() - adStartedAt!! >= AD_WAIT_NOTICE_MS) BotEvent.STUCK else BotEvent.WAIT_REWARD)
                 return
             }
             onUnknown(shot)
@@ -373,7 +373,7 @@ class BotEngine(
             ScreenRole.IN_RUN -> onInRun(screen, shot)
             ScreenRole.GAME_OVER -> onGameOver(screen)
             ScreenRole.POPUP -> screen.tap?.let {
-                say("Cerrando «${screen.name}»")
+                say(BotEvent.CLOSING, screen.name)
                 device.tap(it)
                 delay(800)
             }
@@ -411,7 +411,7 @@ class BotEngine(
             lastAdAttempt[reward] = now()
             adStartedAt = now()
             run?.let { it.adAttempts++ }
-            say("Abro anuncio: ${reward.label}")
+            say(BotEvent.OPEN_AD, reward)
             trace("Anuncio solicitado: ${reward.label}; la recompensa se confirma en el juego")
             device.tap(button.box.center)
             delay(1500)
@@ -455,12 +455,11 @@ class BotEngine(
                 return false
             }
             pendingMark = null
-            mark to "la X"
+            mark to "X"
         }
         // Al pulsar Cerrar durante un video, algunos preguntan si quieres perder el premio.
         if (exit?.kind == AdExit.Kind.RESUME) noExitUntil = t + AD_RESUME_PAUSE_MS
-        say(if (exit?.kind == AdExit.Kind.RESUME) "El anuncio quiere cerrarse antes de tiempo: pulso $what"
-            else "Anuncio sin cierre calibrado: pulso $what")
+        say(if (exit?.kind == AdExit.Kind.RESUME) BotEvent.RESUME else BotEvent.EXIT_AD, what)
         trace("Salida de anuncio sin calibrar: $what en $at")
         exitTaps += at
         lastAdCloseAt = t
@@ -474,7 +473,7 @@ class BotEngine(
         if (now() - since > 25_000 && now() - lastBackAt > 60_000) {
             // Se guarda para poder calibrarla: suele ser una variante de una pantalla conocida.
             device.keepCapture(shot, "desconocida")
-            say("Pantalla desconocida hace rato: la guardo y pulso Atrás")
+            say(BotEvent.UNKNOWN)
             device.back()
             lastBackAt = now()
         }
@@ -506,7 +505,7 @@ class BotEngine(
         run?.let { finishRun(it, it.wave.takeIf { w -> w > 0 }, null, "abandonada") }
         run = null
         stats.runOver()
-        val tap = screen.tap ?: return say("Falta calibrar el punto de BATALLA")
+        val tap = screen.tap ?: return say(BotEvent.BATTLE)
         val current = readTier(device.capture(), screen.tierBox)
         status.update { it.copy(tier = current) }
         // Las flechas no pasan del nivel más alto que tienes: si se ve el siguiente, ya es tuyo.
@@ -517,7 +516,7 @@ class BotEngine(
         if (wanted != null && current != null && wanted != current && prev != null && next != null) {
             if (tierTries < MAX_TIER_TAPS) {
                 tierTries++
-                say("Cambio al Nivel $wanted (estoy en el $current)")
+                say(BotEvent.SWITCH, wanted, current)
                 device.tap(if (wanted > current) next else prev)
                 delay(900)
                 return
@@ -532,14 +531,14 @@ class BotEngine(
         // Sólo se apunta el nivel si se ha leído: si no, lo leerá ya en partida.
         plan = if (current == null) null else plan?.takeIf { it.tier == current } ?: TierChoice(current, false, "")
         if (settings.gemAdsEnabled && settings.storeGemAdsEnabled && calibration.storeAd != null && !storeChecked) {
-            say("Reviso las 20 gemas gratis de la Tienda")
+            say(BotEvent.GIFT)
             device.tap(calibration.storeAd!!.tab)
             storeSearching = false
             delay(1000)
             return
         }
         if (preparesCards()) {
-            if (current == null) return say("Necesito leer el nivel antes de preparar las cartas")
+            if (current == null) return say(BotEvent.READ_TIER)
             if (preparedTier != current || preparedStrategy == null) {
                 preparedStrategy = chooseStrategy(current)
                 preparedTier = current
@@ -548,13 +547,13 @@ class BotEngine(
             if (!cardsVerified) {
                 // Si Cartas no llega a comprobarse (pantalla que no reconoce, Atrás), no insiste sin fin.
                 if (++cardAttempts > MAX_CARD_ATTEMPTS) return pauseCards()
-                say("Preparo y compruebo las cartas del Nivel $current")
+                say(BotEvent.CARDS, current)
                 device.tap(calibration.cards!!.tab)
                 delay(1000)
                 return
             }
         }
-        say("Empiezo partida" + (current?.let { " en el Nivel $it" } ?: ""))
+        say(BotEvent.START, current ?: "?")
         device.tap(tap)
         delay(3000)
     }
@@ -595,14 +594,14 @@ class BotEngine(
             // Para cambiar de nivel hay que ir al inicio; allí se mueven las flechas.
             plan = choice
             tierTries = 0
-            say("Voy al inicio para preparar la siguiente partida")
+            say(BotEvent.HOME)
             delay(1000)
             device.tap(home)
             delay(3000)
             return
         }
         plan = current?.let { t -> choice?.takeIf { it.tier == t } ?: TierChoice(t, false, "") }
-        val tap = screen.tap ?: return say("Falta calibrar el punto de REINTENTAR")
+        val tap = screen.tap ?: return say(BotEvent.RETRY)
         delay(1000)
         device.tap(tap)
         delay(3000)
@@ -626,7 +625,7 @@ class BotEngine(
     }
 
     private suspend fun onStore(shot: Shot) {
-        val layout = calibration.storeAd ?: return say("Falta calibrar la Tienda")
+        val layout = calibration.storeAd ?: return say(BotEvent.SHOP)
         if (!settings.gemAdsEnabled || !settings.storeGemAdsEnabled || storeChecked) {
             device.tap(layout.battleTab)
             delay(1000)
@@ -651,12 +650,12 @@ class BotEngine(
             if (video.box.top >= layout.area.top && video.box.bottom <= layout.area.bottom &&
                 video.distance(shot.frame) <= settings.matchThreshold && video.similarity(shot.frame) >= 0.85) {
                 adStartedAt = now()
-                say("Veo el anuncio gratuito de 20 gemas de la Tienda")
+                say(BotEvent.SHOP_AD)
                 trace("Tienda: anuncio gratuito de 20 gemas solicitado")
                 device.tap(video.box.center)
                 delay(1500)
             } else {
-                say("Las 20 gemas aún no están disponibles; continúo")
+                say(BotEvent.COOLDOWN)
                 device.tap(layout.battleTab)
                 delay(1000)
             }
@@ -665,20 +664,20 @@ class BotEngine(
         if (++storePages >= 8) {
             storeChecked = true
             storeNextCheckAt = now() + STORE_RECHECK_MS
-            say("No aparece el anuncio gratuito de la Tienda; continúo")
+            say(BotEvent.NO_GIFT)
             device.tap(layout.battleTab)
             delay(1000)
         } else BetweenRuns.down(device, layout.area)
     }
 
     private suspend fun onCards() {
-        var layout = calibration.cards ?: return say("Falta revisar el inventario de cartas")
+        var layout = calibration.cards ?: return say(BotEvent.INVENTORY)
         val strategy = preparedStrategy.takeIf { preparesCards() } ?: run {
             device.tap(layout.battleTab)
             delay(1000)
             return
         }
-        var problem = "No pude comprobar el mazo"
+        var problem = BotEvent.DECK_RETRY
         device.setOverlayVisible(false)
         val equipped = try {
             delay(350)
@@ -688,7 +687,7 @@ class BotEngine(
             val fresh = cardsReviewed && now() - layout.reviewedAt < CARD_REVIEW_MS
             val reviewed = if (fresh) layout else equipment.review(layout, now())?.let { withCapacity(it, equipment) }
             if (reviewed == null) {
-                problem = "No pude leer todo el inventario de cartas"
+                problem = BotEvent.INVENTORY_RETRY
                 false
             } else {
                 // Se vuelve a elegir si cambiaron los espacios o el mazo usa una carta que no aparece.
@@ -708,7 +707,7 @@ class BotEngine(
             // Se guarda para ver qué había en pantalla: suele ser algo que cambió en el juego.
             device.capture()?.let { device.keepCapture(it, "cartas") }
             if (++cardAttempts > MAX_CARD_ATTEMPTS) return pauseCards()
-            say("$problem: lo vuelvo a intentar")
+            say(problem)
             delay(3000)
             return
         }
@@ -737,7 +736,7 @@ class BotEngine(
         cardsReviewed = false
         cardsPausedUntil = now() + CARD_PAUSE_MS
         memory.brain = memory.brain.withLog("${clock(now())} ⚠ No pude preparar las cartas: juego ${CARD_PAUSE_MS / 60_000} min con el mazo puesto, sin aprender con ellas")
-        say("No pude preparar las cartas: juego con el mazo puesto y lo reintento en ${CARD_PAUSE_MS / 60_000} min")
+        say(BotEvent.CARDS_FAILED, CARD_PAUSE_MS / 60_000)
         calibration.cards?.let { device.tap(it.battleTab) }
         delay(1000)
     }
@@ -844,11 +843,8 @@ class BotEngine(
         preparedTier = null
         cardsVerified = false
         status.update { it.copy(strategyId = strategy.id, tier = tier, wave = 0, runPurchases = 0) }
-        val where = tier?.let { " en el Nivel $it" } ?: ""
-        say(
-            if (clean) "Partida nueva$where con ${strategy.id}" + if (explore) " (para aprender)" else ""
-            else "Partida ya empezada$where: juego, pero no cuenta para aprender",
-        )
+        if (clean) say(if (explore) BotEvent.EXPLORE_RUN else BotEvent.NEW_RUN, tier ?: "?", strategy.id)
+        else say(BotEvent.JOINED, tier ?: "?")
         return ActiveRun(strategy, now(), clean, learnerTier, tier, explore, policy, learningContext(), verified)
     }
 
@@ -1062,9 +1058,11 @@ class BotEngine(
             it.copy(
                 sessionRuns = it.sessionRuns + 1,
                 sessionCoins = it.sessionCoins + (gained ?: 0.0),
-                message = "Partida terminada ($reason): ${r.tier?.let { t -> "Nivel $t, " } ?: ""}oleada ${wave ?: "?"}, " +
-                    "${coins?.let(NumberParser::format) ?: "?"} monedas" +
-                    (cpm?.let { c -> " · ${NumberParser.format(c)}/min" } ?: ""),
+                message = BotMessage(
+                    BotEvent.FINISHED,
+                    listOf(reason, r.tier ?: "?", wave ?: "?", coins?.let(NumberParser::format) ?: "?",
+                        cpm?.let(NumberParser::format) ?: "?"),
+                ),
             )
         }
     }

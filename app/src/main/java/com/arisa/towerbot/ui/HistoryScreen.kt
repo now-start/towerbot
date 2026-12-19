@@ -38,6 +38,7 @@ fun tierSummary(s: TierStats): String {
 
 @Composable
 fun HistoryScreen(onBack: () -> Unit) {
+    val context = androidx.compose.ui.platform.LocalContext.current
     val store = TowerBotApp.store
     val runs by store.runsFlow.collectAsState()
     val settings by store.settingsFlow.collectAsState()
@@ -66,7 +67,7 @@ fun HistoryScreen(onBack: () -> Unit) {
                         style = MaterialTheme.typography.bodySmall,
                     )
                     Text(
-                        "${r.strategyId} · ${r.endReason}" +
+                        "${r.strategyId} · ${context.endReason(r.endReason)}" +
                             (if (r.explore) stringResource(R.string.testing) else "") +
                             (if (r.counted) stringResource(R.string.counted) else ""),
                         style = MaterialTheme.typography.bodySmall,
