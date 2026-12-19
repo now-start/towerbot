@@ -288,7 +288,7 @@
     <string name="event_open_ad">"Requesting reward: %1$s"</string>
     <string name="event_resume">"Resuming ad with %1$s"</string>
     <string name="event_exit_ad">"Uncalibrated close: tapping %1$s"</string>
-    <string name="event_unknown">"Saving unknown screen and going back"</string>
+    <string name="event_unknown">"Screen not recognized. Waiting for a calibrated screen."</string>
     <string name="event_battle">"Calibrate Battle"</string>
     <string name="event_switch">"Switching to tier %1$s from %2$s"</string>
     <string name="event_gift">"Checking the 20 free shop gems"</string>

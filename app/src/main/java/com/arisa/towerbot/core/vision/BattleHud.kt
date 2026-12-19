@@ -11,18 +11,19 @@ internal interface BattleHud {
     companion object {
         fun resolve(frame: Frame, wave: Box?): BattleHud? {
             if (frame.width < 320 || frame.height <= frame.width || wave == null) return null
-            val hud = PortraitHud(frame.width, frame.height)
-            return hud.takeIf { wave.top in hud.y(1490)..hud.y(1530) }
+            return listOf(1080, 1200).map { PortraitHud(frame.width, frame.height, it) }
+                .firstOrNull { wave.top in it.y(1490)..it.y(1530) }
         }
     }
 }
 
-private class PortraitHud(val width: Int, val height: Int) : BattleHud {
-    private fun x(value: Int) = (width * (value / 1080.0)).roundToInt()
-    fun y(value: Int) = height - x(2400 - value)
+private class PortraitHud(val width: Int, val height: Int, val referenceWidth: Int) : BattleHud {
+    private fun scale(value: Int) = (width * (value.toDouble() / referenceWidth)).roundToInt()
+    private fun x(value: Int) = scale(value + (referenceWidth - 1080) / 2)
+    fun y(value: Int) = height - scale(2400 - value)
 
     override fun priceBox(button: Box): Box? {
-        if (button.height < x(115) || button.left < 0 || button.right > width || button.top < 0 || button.bottom > height) return null
+        if (button.height < scale(115) || button.left < 0 || button.right > width || button.top < 0 || button.bottom > height) return null
         return button.copy(top = button.bottom - button.height / 3)
     }
 

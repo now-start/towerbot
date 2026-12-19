@@ -16,6 +16,23 @@ class AutoPresetTest {
         assertNull(AutoPreset.choose(files, "es", 1080, 2400))
     }
 
+    @Test fun picksNativeTabletProfileAndKeepsPhonePreset() {
+        val directory = File("src/main/assets/presets")
+        val tabletName = "ko-1200x1920.json"
+        val files = requireNotNull(directory.list()).toList()
+        assertEquals(tabletName, AutoPreset.choose(files, "ko", 1200, 1920))
+        assertEquals(name, AutoPreset.choose(files, "ko", 1080, 2400))
+        val tablet = File(directory, tabletName).inputStream().use(PresetCodec::read)
+        val old = requireNotNull(AutoPreset.prepare(Calibration(), name, source, 1200, 1920))
+        val updated = requireNotNull(AutoPreset.prepare(old, tabletName, tablet, 1200, 1920))
+        assertEquals(tabletName, updated.autoPreset)
+        assertEquals(27, updated.availableUpgrades().size)
+        assertTrue(updated.missing().isEmpty())
+        assertTrue(updated.screensOf(ScreenRole.GAME_OVER).any { it.homeTap == it.tap })
+        assertEquals(850, updated.tabs.getValue(Tab.UTILITY).x)
+        assertNull(updated.storeAd)
+    }
+
     @Test fun autoFitsFromOriginalAndPreservesManualEdits() {
         val tablet = requireNotNull(AutoPreset.prepare(Calibration(), name, source, 1200, 1920))
         assertEquals(name, tablet.autoPreset)

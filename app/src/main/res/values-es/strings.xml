@@ -288,7 +288,7 @@
     <string name="event_open_ad">"Solicito premio: %1$s"</string>
     <string name="event_resume">"Reanudo el anuncio con %1$s"</string>
     <string name="event_exit_ad">"Cierre sin calibrar: pulso %1$s"</string>
-    <string name="event_unknown">"Guardo la pantalla desconocida y vuelvo atrás"</string>
+    <string name="event_unknown">"Pantalla desconocida. Espero una pantalla calibrada."</string>
     <string name="event_battle">"Falta calibrar BATALLA"</string>
     <string name="event_switch">"Cambio al nivel %1$s desde el %2$s"</string>
     <string name="event_gift">"Reviso las 20 gemas gratis"</string>

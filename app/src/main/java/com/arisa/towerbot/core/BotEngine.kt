@@ -197,7 +197,7 @@ class BotEngine(
     private var lastExitRole: ScreenRole? = null
     private var lastExitRoleAt = 0L
     private var unknownSince: Long? = null
-    private var lastBackAt = 0L
+    private var unknownNotified = false
     private var notInGameSince: Long? = null
     private var adStartedAt: Long? = null
     private val lastAdAttempt = mutableMapOf<AdReward, Long>()
@@ -389,6 +389,7 @@ class BotEngine(
             return
         }
         unknownSince = null
+        unknownNotified = false
         val screen = match.screen
         if (adStartedAt != null && screen.role != ScreenRole.POPUP) {
             trace("De vuelta al juego después del anuncio (recompensa a cargo del juego)")
@@ -498,12 +499,11 @@ class BotEngine(
 
     private fun onUnknown(shot: Shot) {
         val since = unknownSince ?: now().also { unknownSince = it }
-        if (now() - since > 25_000 && now() - lastBackAt > 60_000) {
+        if (now() - since > 25_000 && !unknownNotified) {
             // Se guarda para poder calibrarla: suele ser una variante de una pantalla conocida.
             device.keepCapture(shot, "desconocida")
             say(BotEvent.UNKNOWN)
-            device.back()
-            lastBackAt = now()
+            unknownNotified = true
         }
     }
 
