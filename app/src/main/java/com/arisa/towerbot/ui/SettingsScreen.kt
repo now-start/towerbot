@@ -1,5 +1,8 @@
 package com.arisa.towerbot.ui
 
+import com.arisa.towerbot.R
+import androidx.compose.ui.res.stringResource
+
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -29,92 +32,93 @@ import kotlin.math.roundToInt
 
 @Composable
 fun SettingsScreen(onBack: () -> Unit) {
+    val context = androidx.compose.ui.platform.LocalContext.current
     val store = TowerBotApp.store
     val settings by store.settingsFlow.collectAsState()
     val calibration by store.calibrationFlow.collectAsState()
     val update: ((BotSettings) -> BotSettings) -> Unit = store::updateSettings
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-        TopBar("Ajustes", onBack)
+        TopBar(stringResource(R.string.settings), onBack)
 
-        Section("Horario") {
+        Section(stringResource(R.string.schedule)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("Parar a una hora", Modifier.weight(1f))
+                Text(stringResource(R.string.scheduled_stop), Modifier.weight(1f))
                 Switch(settings.stopAtEnabled, { on -> update { it.copy(stopAtEnabled = on) } })
             }
             if (settings.stopAtEnabled) {
-                NumberField("Hora (0-23)", settings.stopHour.toString()) { v ->
+                NumberField(stringResource(R.string.hour), settings.stopHour.toString()) { v ->
                     v.toIntOrNull()?.takeIf { it in 0..23 }?.let { h -> update { it.copy(stopHour = h) } }
                 }
-                NumberField("Minuto (0-59)", settings.stopMinute.toString()) { v ->
+                NumberField(stringResource(R.string.minute), settings.stopMinute.toString()) { v ->
                     v.toIntOrNull()?.takeIf { it in 0..59 }?.let { m -> update { it.copy(stopMinute = m) } }
                 }
             }
         }
 
-        Section("Seguridad") {
-            NumberField("Pausar si la batería pasa de (°C)", settings.maxBatteryTempC.toString()) { v ->
+        Section(stringResource(R.string.temperature)) {
+            NumberField(stringResource(R.string.battery), settings.maxBatteryTempC.toString()) { v ->
                 v.toFloatOrNull()?.takeIf { it in 30f..60f }?.let { t -> update { it.copy(maxBatteryTempC = t) } }
             }
         }
 
-        Section("Compras") {
-            NumberField("Cada cuántos ms intenta comprar", settings.buyIntervalMs.toString()) { v ->
+        Section(stringResource(R.string.buy)) {
+            NumberField(stringResource(R.string.interval), settings.buyIntervalMs.toString()) { v ->
                 v.toLongOrNull()?.takeIf { it >= 500 }?.let { ms -> update { it.copy(buyIntervalMs = ms) } }
             }
-            NumberField("Compras máximas por intento", settings.maxBuysPerStep.toString()) { v ->
+            NumberField(stringResource(R.string.max_buys), settings.maxBuysPerStep.toString()) { v ->
                 v.toIntOrNull()?.takeIf { it in 1..20 }?.let { n -> update { it.copy(maxBuysPerStep = n) } }
             }
             Text(
-                "Truco: pon el multiplicador de compra del juego en x5 o x10 cuando vayas avanzado; el bot compra igual, pero más rápido.",
+                stringResource(R.string.multiplier),
                 style = MaterialTheme.typography.bodySmall,
             )
         }
 
-        Section("Anuncios con recompensa") {
+        Section(stringResource(R.string.rewards)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("Anuncios para aumentar monedas", Modifier.weight(1f))
+                Text(stringResource(R.string.coin_ads), Modifier.weight(1f))
                 Switch(settings.coinAdsEnabled, { on -> update { it.copy(coinAdsEnabled = on) } })
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("Anuncios para conseguir gemas", Modifier.weight(1f))
+                Text(stringResource(R.string.gem_ads), Modifier.weight(1f))
                 Switch(settings.gemAdsEnabled, { on -> update { it.copy(gemAdsEnabled = on) } })
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("Revisar 20 gemas en Tienda entre partidas", Modifier.weight(1f))
+                Text(stringResource(R.string.store_gems), Modifier.weight(1f))
                 Switch(settings.storeGemAdsEnabled, { on -> update { it.copy(storeGemAdsEnabled = on) } })
             }
-            Text("Revisa el regalo al terminar cada partida y al iniciar el bot. Ve el video si está disponible y vuelve a jugar. Usa también el interruptor de gemas; la disponibilidad y el reinicio los decide el juego.", style = MaterialTheme.typography.bodySmall)
-            if (calibration.storeAd == null) Text("Falta calibrar el regalo gratuito de la Tienda.", style = MaterialTheme.typography.bodySmall)
-            Text("Abre los anuncios disponibles, espera al video y cierra sólo las pantallas de final que hayas calibrado. El juego concede la recompensa; TowerBot no compra paquetes.", style = MaterialTheme.typography.bodySmall)
+            Text(stringResource(R.string.gift_help), style = MaterialTheme.typography.bodySmall)
+            if (calibration.storeAd == null) Text(stringResource(R.string.gift_missing), style = MaterialTheme.typography.bodySmall)
+            Text(stringResource(R.string.ads_help), style = MaterialTheme.typography.bodySmall)
             AdReward.entries.forEach { reward ->
-                Text("${reward.label}: " + if (reward in calibration.adButtons) "botón calibrado ✅" else "falta marcar el botón disponible con 📷", style = MaterialTheme.typography.bodySmall)
+                Text("${reward.displayName(context)}: " + if (reward in calibration.adButtons) stringResource(R.string.ad_ready) else stringResource(R.string.ad_missing), style = MaterialTheme.typography.bodySmall)
             }
             if (calibration.screensOf(ScreenRole.AD_CLOSE).none { it.tap != null }) {
-                Text("Falta calibrar «Anuncio terminado»: ancla en el botón de cierre listo y Toque en su X. Si cambia el anuncio, añade otra captura.", style = MaterialTheme.typography.bodySmall)
+                Text(stringResource(R.string.ad_close), style = MaterialTheme.typography.bodySmall)
             }
-            Text("El tiempo de anuncios cuenta en monedas/min: refleja lo que ganas por tiempo real. Al cambiar estos interruptores se reinician los pares del duelo, conservando las estrategias aprendidas.", style = MaterialTheme.typography.bodySmall)
+            Text(stringResource(R.string.ad_time), style = MaterialTheme.typography.bodySmall)
         }
 
-        Section("Nivel") {
+        Section(stringResource(R.string.tiers)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("Elegir el nivel según los datos", Modifier.weight(1f))
+                Text(stringResource(R.string.auto_tier), Modifier.weight(1f))
                 Switch(
                     settings.tierMode == TierMode.AUTO,
                     { on -> update { it.copy(tierMode = if (on) TierMode.AUTO else TierMode.FIXED) } },
                 )
             }
-            Text(settings.tierMode.label, style = MaterialTheme.typography.bodySmall)
+            Text(settings.tierMode.displayName(context), style = MaterialTheme.typography.bodySmall)
             if (settings.tierMode == TierMode.AUTO) {
-                NumberField("Nivel más alto desbloqueado", settings.maxTier.toString()) { v ->
+                NumberField(stringResource(R.string.max_tier), settings.maxTier.toString()) { v ->
                     v.toIntOrNull()?.takeIf { it in 1..30 }?.let { n -> update { it.copy(maxTier = n) } }
                 }
-                NumberField("% del tiempo para probar otros niveles (0-50)", (settings.exploreShare * 100).roundToInt().toString()) { v ->
+                NumberField(stringResource(R.string.explore), (settings.exploreShare * 100).roundToInt().toString()) { v ->
                     v.toIntOrNull()?.takeIf { it in 0..50 }?.let { n -> update { it.copy(exploreShare = n / 100.0) } }
                 }
                 if (!calibration.canChooseTier()) {
                     Text(
-                        "Falta calibrar INICIO (fin de partida) y «Nivel N» con sus flechas (inicio).",
+                        stringResource(R.string.tier_missing),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.error,
                     )
@@ -122,38 +126,38 @@ fun SettingsScreen(onBack: () -> Unit) {
             }
         }
 
-        Section("Aprendizaje") {
+        Section(stringResource(R.string.learning)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("Probar estrategias con mis cartas", Modifier.weight(1f))
+                Text(stringResource(R.string.cards_test), Modifier.weight(1f))
                 Switch(settings.cardStrategiesEnabled, { on -> update { it.copy(cardStrategiesEnabled = on) } })
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("Aprender para alcanzar más oleadas", Modifier.weight(1f))
+                Text(stringResource(R.string.waves_test), Modifier.weight(1f))
                 Switch(settings.waveLearningEnabled, { on -> update { it.copy(waveLearningEnabled = on) } })
             }
-            Text("${calibration.cards?.owned?.size ?: 0} cartas registradas · ${calibration.cards?.slots ?: 0} espacios. Equipará y verificará el mazo entre partidas. Cambia una carta o las compras en cada retadora y compara por nivel. Al cambiar objetivo o inventario inicia nuevos pares.", style = MaterialTheme.typography.bodySmall)
-            NumberField("Pares de partidas como mínimo en un duelo", settings.minPairs.toString()) { v ->
+            Text(stringResource(R.string.deck_help, calibration.cards?.owned?.size ?: 0, calibration.cards?.slots ?: 0), style = MaterialTheme.typography.bodySmall)
+            NumberField(stringResource(R.string.min_pairs), settings.minPairs.toString()) { v ->
                 v.toIntOrNull()?.takeIf { it in 1..settings.maxPairs }?.let { n -> update { it.copy(minPairs = n) } }
             }
-            NumberField("Pares de partidas como máximo en un duelo", settings.maxPairs.toString()) { v ->
+            NumberField(stringResource(R.string.max_pairs), settings.maxPairs.toString()) { v ->
                 v.toIntOrNull()?.takeIf { it in settings.minPairs..10 }?.let { n -> update { it.copy(maxPairs = n) } }
             }
         }
 
-        Section("Visión (avanzado)") {
-            NumberField("Umbral para reconocer pantallas (0.02-0.30)", settings.matchThreshold.toString()) { v ->
+        Section(stringResource(R.string.advanced)) {
+            NumberField(stringResource(R.string.threshold), settings.matchThreshold.toString()) { v ->
                 v.toDoubleOrNull()?.takeIf { it in 0.02..0.30 }?.let { t -> update { it.copy(matchThreshold = t) } }
             }
-            NumberField("Parecido de forma mínimo de una pantalla (0-1)", settings.matchShape.toString()) { v ->
+            NumberField(stringResource(R.string.shape), settings.matchShape.toString()) { v ->
                 v.toDoubleOrNull()?.takeIf { it in 0.0..1.0 }?.let { t -> update { it.copy(matchShape = t) } }
             }
-            NumberField("Parecido mínimo de un botón de mejora (0-1)", settings.slotSimilarity.toString()) { v ->
+            NumberField(stringResource(R.string.similarity), settings.slotSimilarity.toString()) { v ->
                 v.toDoubleOrNull()?.takeIf { it in 0.0..1.0 }?.let { t -> update { it.copy(slotSimilarity = t) } }
             }
-            NumberField("Cambio que cuenta como compra (0.005-0.1)", settings.buyChangeThreshold.toString()) { v ->
+            NumberField(stringResource(R.string.change), settings.buyChangeThreshold.toString()) { v ->
                 v.toDoubleOrNull()?.takeIf { it in 0.005..0.1 }?.let { t -> update { it.copy(buyChangeThreshold = t) } }
             }
-            Text("Paquete del juego: ${calibration.gamePackage}", style = MaterialTheme.typography.bodySmall)
+            Text(stringResource(R.string.game_package, calibration.gamePackage), style = MaterialTheme.typography.bodySmall)
         }
     }
 }

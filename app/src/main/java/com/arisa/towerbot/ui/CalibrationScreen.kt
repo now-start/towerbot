@@ -1,6 +1,17 @@
 package com.arisa.towerbot.ui
 
+import com.arisa.towerbot.R
+
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Column
+import androidx.compose.material3.AlertDialog
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
+import com.arisa.towerbot.core.Calibration
+import kotlinx.serialization.json.Json
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -20,81 +31,166 @@ import com.arisa.towerbot.core.AdReward
 
 @Composable
 fun CalibrationScreen(onBack: () -> Unit) {
+    val context = LocalContext.current
     val store = TowerBotApp.store
     val calibration by store.calibrationFlow.collectAsState()
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-        TopBar("Calibración", onBack)
+        TopBar(context.getString(R.string.calibration), onBack)
+        CalibrationFiles(calibration, onImport = { imported -> store.updateCalibration { imported } })
 
-        Section("Cómo se calibra") {
+        Section(context.getString(R.string.guide)) {
             listOf(
-                "Abre The Tower con la burbuja visible. Cada vez que pulses 📷 se captura lo que hay debajo y se abre aquí para marcarlo.",
-                "Inicio: captura la pantalla con el botón BATALLA (con tu nivel ya elegido). Marca con «Ancla» una zona que sólo salga ahí, y con «Toque» el botón BATALLA.",
-                "En partida: captura una partida. Ancla = algo fijo que siempre se vea jugando (la barra de pestañas de abajo). Marca también «Oleada» sobre el número de oleada.",
-                "Mejoras: para cada pestaña (Ataque, Defensa, Utilidad) abre la pestaña, sube la lista del todo y captura. Marca «Pestaña» sobre su botón, «Título» sobre el título de color del panel y «Mejora» sobre cada botón que quieras que el bot compre. Si alguna sólo se ve bajando la lista, baja del todo, captura y márcala como «abajo».",
-                "Fin de partida: deja que la torre muera, captura. Ancla = el título o el botón de reintentar, Toque = REINTENTAR, y «Monedas» sobre las monedas ganadas.",
-                "Ventanas emergentes (ofertas, avisos): captura, Ancla en la ventana y Toque en su X.",
-                "Anuncios: con el bonus o las gemas disponibles, captura y elige «Sólo mejoras». Marca «Anuncio monedas» o «Anuncio gemas» sobre su botón. Al terminar un video, captura como «Anuncio terminado»: Ancla sobre el cierre disponible y Toque en su X. Puedes añadir distintos finales de anuncios.",
-                "Si el botón de bonus abre una confirmación, captura como «Confirmación de anuncio de monedas»: Ancla en el título, Toque en «+20 min» e «INICIO / Cerrar oferta» en la X. No marques el botón del paquete de pago.",
-                "Premio de gemas: captura como «Reclamar premio del anuncio», Ancla en «RECLAMAR» y Toque en ese botón. Así cobra las gemas y vuelve a jugar.",
-                "Comprueba con 🔍 en la burbuja que el bot reconoce cada pantalla.",
+                context.getString(R.string.capture),
+                context.getString(R.string.home_guide),
+                context.getString(R.string.run_guide),
+                context.getString(R.string.buy_guide),
+                context.getString(R.string.end_guide),
+                context.getString(R.string.popup_guide),
+                context.getString(R.string.ads_guide),
+                context.getString(R.string.offer_guide),
+                context.getString(R.string.claim_guide),
+                context.getString(R.string.check_guide),
             ).forEachIndexed { i, s -> Text("${i + 1}. $s", style = MaterialTheme.typography.bodySmall) }
-            Text("Juego: ${calibration.gamePackage}", style = MaterialTheme.typography.bodySmall)
+            Text(context.getString(R.string.game, calibration.gamePackage), style = MaterialTheme.typography.bodySmall)
         }
 
-        Section("Pantallas") {
-            if (calibration.screens.isEmpty()) Text("Ninguna todavía.")
+        Section(context.getString(R.string.screens)) {
+            if (calibration.screens.isEmpty()) Text(context.getString(R.string.empty))
             calibration.screens.forEach { s ->
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        Text(if (s.name == s.role.label) s.name else "${s.name} — ${s.role.label}")
+                        Text(if (s.name == s.role.label) s.role.displayName(context) else "${s.name} — ${s.role.displayName(context)}")
                         val extras = listOfNotNull(
-                            "${s.anchors.size} anclas",
-                            s.tap?.let { "toque" },
-                            s.waveBox?.let { "oleada" },
-                            s.coinsBox?.let { "monedas" },
-                            s.tierBox?.let { "nivel" },
-                            s.homeTap?.let { "INICIO" },
-                            s.tierNext?.let { "flechas" },
+                            context.getString(R.string.anchors, s.anchors.size),
+                            s.tap?.let { context.getString(R.string.tap) },
+                            s.waveBox?.let { context.getString(R.string.wave) },
+                            s.coinsBox?.let { context.getString(R.string.coins) },
+                            s.tierBox?.let { context.getString(R.string.level) },
+                            s.homeTap?.let { context.getString(R.string.home) },
+                            s.tierNext?.let { context.getString(R.string.arrows) },
                         )
                         Text(extras.joinToString(" · "), style = MaterialTheme.typography.bodySmall)
                     }
-                    TextButton(onClick = { store.updateCalibration { c -> c.copy(screens = c.screens - s) } }) { Text("Borrar") }
+                    TextButton(onClick = { store.updateCalibration { c -> c.copy(screens = c.screens - s) } }) { Text(context.getString(R.string.delete)) }
                 }
             }
         }
 
-        Section("Botones de anuncios") {
+        Section(context.getString(R.string.ad_buttons)) {
             AdReward.entries.forEach { reward ->
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Text("${reward.label}: " + if (reward in calibration.adButtons) "calibrado" else "sin calibrar", Modifier.weight(1f))
+                    Text("${reward.displayName(context)}: " + if (reward in calibration.adButtons) context.getString(R.string.done) else context.getString(R.string.pending), Modifier.weight(1f))
                     if (reward in calibration.adButtons) TextButton(onClick = {
                         store.updateCalibration { it.copy(adButtons = it.adButtons - reward) }
-                    }) { Text("Borrar") }
+                    }) { Text(context.getString(R.string.delete)) }
                 }
             }
         }
 
-        Section("Pestañas") {
+        Section(context.getString(R.string.tabs)) {
             Tab.entries.forEach { t ->
-                val point = calibration.tabs[t]?.let { "botón ✅" } ?: "botón —"
-                val header = if (t in calibration.tabHeaders) "título ✅" else "título —"
-                Text("${t.label}: $point · $header")
+                val point = calibration.tabs[t]?.let { context.getString(R.string.button_ok) } ?: context.getString(R.string.button_no)
+                val header = if (t in calibration.tabHeaders) context.getString(R.string.title_ok) else context.getString(R.string.title_no)
+                Text("${t.displayName(context)}: $point · $header")
             }
         }
 
-        Section("Mejoras que puede comprar") {
-            if (calibration.slots.isEmpty()) Text("Ninguna todavía.")
+        Section(context.getString(R.string.available)) {
+            if (calibration.slots.isEmpty()) Text(context.getString(R.string.empty))
             Tab.entries.forEach { t ->
                 val inTab = calibration.slots.filter { it.tab == t }
-                if (inTab.isNotEmpty()) Text(t.label, style = MaterialTheme.typography.labelLarge)
+                if (inTab.isNotEmpty()) Text(t.displayName(context), style = MaterialTheme.typography.labelLarge)
                 inTab.forEach { slot ->
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                        Text("${slot.upgrade.label} · ${slot.pos.label}", Modifier.weight(1f))
-                        TextButton(onClick = { store.updateCalibration { c -> c.copy(slots = c.slots - slot) } }) { Text("Borrar") }
+                        Text("${slot.upgrade.displayName(context)} · ${slot.pos.displayName(context)}", Modifier.weight(1f))
+                        TextButton(onClick = { store.updateCalibration { c -> c.copy(slots = c.slots - slot) } }) { Text(context.getString(R.string.delete)) }
                     }
                 }
             }
         }
+    }
+}
+
+private val presetJson = Json { ignoreUnknownKeys = true; encodeDefaults = true; prettyPrint = true }
+
+@Composable
+private fun CalibrationFiles(calibration: Calibration, onImport: (Calibration) -> Unit) {
+    val context = LocalContext.current
+    val resolver = context.contentResolver
+    var pending by remember { mutableStateOf<Calibration?>(null) }
+    var message by remember { mutableStateOf<String?>(null) }
+    val importFile = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) {
+            runCatching {
+                val bytes = requireNotNull(resolver.openInputStream(uri)).use {
+                    val bytes = java.io.ByteArrayOutputStream()
+                    val buffer = ByteArray(8192)
+                    val maxBytes = 4 * 1024 * 1024
+                    while (true) {
+                        val size = it.read(buffer)
+                        if (size == -1) break
+                        require(bytes.size() + size <= maxBytes)
+                        bytes.write(buffer, 0, size)
+                    }
+                    bytes.toByteArray()
+                }
+                presetJson.decodeFromString(Calibration.serializer(), bytes.toString(Charsets.UTF_8)).also {
+                    require(it.screenWidth > 0 && it.screenHeight > 0 && it.screens.isNotEmpty())
+                    require(it.gamePackage == "com.TechTreeGames.TheTower")
+                }
+            }.onSuccess { pending = it }.onFailure { message = context.getString(R.string.invalid) }
+        }
+    }
+    val exportFile = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
+        if (uri != null) {
+            runCatching {
+                requireNotNull(resolver.openOutputStream(uri)).bufferedWriter().use {
+                    it.write(presetJson.encodeToString(Calibration.serializer(), calibration))
+                }
+            }.onSuccess { message = context.getString(R.string.saved) }
+                .onFailure { message = context.getString(R.string.save_error) }
+        }
+    }
+    Section(context.getString(R.string.files)) {
+        val presets = remember { context.assets.list("presets").orEmpty().filter { it.endsWith(".json") } }
+        for (file in presets) {
+            val tag = file.substringBeforeLast('-')
+            val size = file.substringAfterLast('-').removeSuffix(".json").replace('x', '×')
+            val locale = java.util.Locale.forLanguageTag(tag)
+            val language = locale.getDisplayLanguage(context.resources.configuration.locales[0])
+            TextButton(onClick = {
+                runCatching {
+                    context.assets.open("presets/$file").bufferedReader().use {
+                        presetJson.decodeFromString(Calibration.serializer(), it.readText())
+                    }
+                }.onSuccess { pending = it }.onFailure { message = context.getString(R.string.invalid) }
+            }) { Text("$language · $size") }
+        }
+        Row {
+            TextButton(onClick = { importFile.launch(arrayOf("application/json", "text/plain")) }) { Text(context.getString(R.string.load)) }
+            TextButton(
+                enabled = calibration.screens.isNotEmpty(),
+                onClick = { exportFile.launch("towerbot-${calibration.screenWidth}x${calibration.screenHeight}.json") },
+            ) { Text(context.getString(R.string.export_file)) }
+        }
+        message?.let { Text(it) }
+    }
+    pending?.let { imported ->
+        AlertDialog(
+            onDismissRequest = { pending = null },
+            title = { Text(context.getString(R.string.apply_title)) },
+            text = {
+                Text(context.getString(R.string.confirm, imported.screenWidth, imported.screenHeight, imported.screens.size, imported.slots.size))
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    onImport(imported)
+                    pending = null
+                    message = context.getString(R.string.applied)
+                }) { Text(context.getString(R.string.apply_preset)) }
+            },
+            dismissButton = { TextButton(onClick = { pending = null }) { Text(context.getString(R.string.cancel)) } },
+        )
     }
 }

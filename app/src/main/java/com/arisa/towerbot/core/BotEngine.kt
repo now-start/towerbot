@@ -119,7 +119,7 @@ data class BotStatus(
     val runPurchases: Int = 0,
     val sessionRuns: Int = 0,
     val sessionCoins: Double = 0.0,
-    val message: String = "Detenido",
+    val message: String = "",
 )
 
 /**
@@ -259,7 +259,7 @@ class BotEngine(
             trace(stats.summary())
             run?.let { finishRun(it, it.wave.takeIf { w -> w > 0 }, null, "bot detenido") }
             run = null
-            status.update { it.copy(running = false, message = "Detenido · ${it.message}") }
+            status.update { it.copy(running = false) }
         }
     }
 

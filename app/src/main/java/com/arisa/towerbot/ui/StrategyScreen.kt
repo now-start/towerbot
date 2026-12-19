@@ -1,5 +1,8 @@
 package com.arisa.towerbot.ui
 
+import com.arisa.towerbot.R
+import androidx.compose.ui.res.stringResource
+
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.rememberScrollState
@@ -31,91 +34,87 @@ fun StrategyScreen(onBack: () -> Unit) {
     val available = calibration.availableUpgrades()
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-        TopBar("Estrategia", onBack)
+        TopBar(stringResource(R.string.strategy), onBack)
 
-        Section("Cómo aprende") {
-            Text("Objetivo actual: " + if (settings.waveLearningEnabled) "más oleadas por partida" else "más monedas por minuto", style = MaterialTheme.typography.labelLarge)
+        Section(stringResource(R.string.how)) {
+            Text(stringResource(R.string.goal) + if (settings.waveLearningEnabled) stringResource(R.string.more_waves) else stringResource(R.string.more_coins), style = MaterialTheme.typography.labelLarge)
             Text(
-                "Cada nivel aprende por separado. En cada uno juega la estrategia campeona y una retadora " +
-                    "(la campeona con un cambio pequeño), alternándolas. Si sabe dónde suele morir la torre, " +
-                    "la mayoría de los cambios van a eso: acabar antes la fase de economía o meter defensa ahí.",
+                stringResource(R.string.how_test),
                 style = MaterialTheme.typography.bodySmall,
             )
             Text(
-                "Compara cada partida de la retadora con la de la campeona justo anterior y decide en cuanto la " +
-                    "diferencia es clara (como pronto a los ${settings.minPairs} pares, como tarde a los ${settings.maxPairs}). " +
-                    "Sólo cuentan las partidas que el bot vio enteras.",
+                stringResource(R.string.how_compare, settings.minPairs, settings.maxPairs),
                 style = MaterialTheme.typography.bodySmall,
             )
         }
 
         calibration.cards?.let { cards ->
-            Section("Mis cartas · ${cards.slots} espacios") {
-                Text("Mazo inicial: ${cards.initialDeck.joinToString()}", style = MaterialTheme.typography.bodySmall)
+            Section(stringResource(R.string.cards, cards.slots)) {
+                Text(stringResource(R.string.deck, cards.initialDeck.joinToString()), style = MaterialTheme.typography.bodySmall)
                 cards.owned.forEach { Text("${it.name} · ${it.stars} ★", style = MaterialTheme.typography.bodySmall) }
-                Text("Inventario revisado: ${formatTime(cards.reviewedAt)}. Lee cartas nuevas, estrellas y espacios desbloqueados entre partidas.", style = MaterialTheme.typography.bodySmall)
+                Text(stringResource(R.string.checked, formatTime(cards.reviewedAt)), style = MaterialTheme.typography.bodySmall)
             }
         }
 
-        Section("Niveles") {
+        Section(stringResource(R.string.tiers)) {
             val mode = if (settings.tierMode == TierMode.AUTO && calibration.canChooseTier()) {
-                "Elige el nivel él solo: el que más paga, y un ${(settings.exploreShare * 100).roundToInt()} % del tiempo prueba los demás."
+                stringResource(R.string.test_time, (settings.exploreShare * 100).roundToInt())
             } else if (settings.tierMode == TierMode.AUTO) {
-                "Querría elegir el nivel, pero falta calibrar INICIO y las flechas de nivel: juega el que tengas elegido."
+                stringResource(R.string.fallback)
             } else {
-                "Juega el nivel que tengas elegido en el juego."
+                stringResource(R.string.fixed)
             }
             Text(mode, style = MaterialTheme.typography.bodySmall)
             TierPlanner.stats(runs, 1..settings.maxTier, System.currentTimeMillis()).forEach { Text(tierSummary(it)) }
-            if (brain.log.isNotEmpty()) Text("Decisiones", style = MaterialTheme.typography.labelLarge)
+            if (brain.log.isNotEmpty()) Text(stringResource(R.string.decisions), style = MaterialTheme.typography.labelLarge)
             brain.log.takeLast(12).reversed().forEach { Text(it, style = MaterialTheme.typography.bodySmall) }
         }
 
         if (brain.tiers.isEmpty()) {
-            Section("Campeona") { Text("Todavía no ha jugado ninguna partida: empieza con el plan de los PDF.") }
+            Section(stringResource(R.string.champion)) { Text(stringResource(R.string.first_run)) }
         }
         brain.tiers.toSortedMap().forEach { (tier, learner) ->
-            TierLearner(tier, learner, available, settings.minPairs, settings.maxPairs, if (settings.waveLearningEnabled) "oleadas" else "monedas/min")
+            TierLearner(tier, learner, available, settings.minPairs, settings.maxPairs, if (settings.waveLearningEnabled) stringResource(R.string.waves) else stringResource(R.string.rate))
         }
 
-        Section("Empezar de cero") {
+        Section(stringResource(R.string.reset_learning)) {
             Text(
-                "Olvida las estrategias aprendidas y vuelve al plan de los PDF en todos los niveles. El historial se queda.",
+                stringResource(R.string.reset_info),
                 style = MaterialTheme.typography.bodySmall,
             )
-            OutlinedButton(onClick = store::resetLearner) { Text("Volver al plan de los PDF") }
+            OutlinedButton(onClick = store::resetLearner) { Text(stringResource(R.string.reset_plan)) }
         }
     }
 }
 
 @Composable
 private fun TierLearner(tier: Int, learner: LearnerState, available: Set<Upgrade>, minPairs: Int, maxPairs: Int, unit: String) {
-    Section("Nivel $tier · campeona ${learner.champion.id} (generación ${learner.generation})") {
+    Section(stringResource(R.string.champ, tier, learner.champion.id, learner.generation)) {
         PhaseTable(learner.champion, available)
-        learner.champion.cards?.let { Text("Cartas campeonas: ${it.joinToString()}", style = MaterialTheme.typography.bodySmall) }
+        learner.champion.cards?.let { Text(stringResource(R.string.champ_cards, it.joinToString()), style = MaterialTheme.typography.bodySmall) }
         learner.challenger?.let { ch ->
-            Text("Retadora ${ch.id}", style = MaterialTheme.typography.labelLarge)
-            Text("Cambio: ${ch.note}", style = MaterialTheme.typography.bodySmall)
-            ch.cards?.let { Text("Cartas retadoras: ${it.joinToString()}", style = MaterialTheme.typography.bodySmall) }
+            Text(stringResource(R.string.challenger, ch.id), style = MaterialTheme.typography.labelLarge)
+            Text(stringResource(R.string.note, ch.note), style = MaterialTheme.typography.bodySmall)
+            ch.cards?.let { Text(stringResource(R.string.candidate_cards, it.joinToString()), style = MaterialTheme.typography.bodySmall) }
             val pairs = learner.championScores.zip(learner.challengerScores)
             if (pairs.isEmpty()) {
-                Text("Aún sin pares completos.", style = MaterialTheme.typography.bodySmall)
+                Text(stringResource(R.string.no_pairs), style = MaterialTheme.typography.bodySmall)
             } else {
                 pairs.forEachIndexed { i, (a, b) ->
                     Text(
-                        "Par ${i + 1}: campeona ${NumberParser.format(a)} · retadora ${NumberParser.format(b)} $unit",
+                        stringResource(R.string.pair, i + 1, NumberParser.format(a), NumberParser.format(b), unit),
                         style = MaterialTheme.typography.bodySmall,
                     )
                 }
                 val r = Duel.judge(learner.championScores, learner.challengerScores, minPairs, maxPairs, 0.03)
                 Text(
-                    "Por ahora la retadora va ${pct(r.gain)}" +
-                        if (r.pairs >= 2) " (entre ${pct(r.low)} y ${pct(r.high)})" else "",
+                    stringResource(R.string.gain, pct(r.gain)) +
+                        if (r.pairs >= 2) stringResource(R.string.range, pct(r.low), pct(r.high)) else "",
                     style = MaterialTheme.typography.bodySmall,
                 )
             }
         }
-        if (learner.log.isNotEmpty()) Text("Diario", style = MaterialTheme.typography.labelLarge)
+        if (learner.log.isNotEmpty()) Text(stringResource(R.string.journal), style = MaterialTheme.typography.labelLarge)
         learner.log.takeLast(15).reversed().forEach { Text(it, style = MaterialTheme.typography.bodySmall) }
     }
 }
@@ -125,22 +124,23 @@ private fun pct(g: Double) =
 
 @Composable
 private fun PhaseTable(strategy: Strategy, available: Set<Upgrade>) {
+    val context = androidx.compose.ui.platform.LocalContext.current
     strategy.phases.forEachIndexed { i, phase ->
         val from = if (i == 0) 1 else strategy.phases[i - 1].untilWave + 1
         val to = if (phase.untilWave == Int.MAX_VALUE) "∞" else phase.untilWave.toString()
         val usable = phase.weights.filter { (u, w) -> w > 0 && u in available }
         val total = usable.values.sum()
-        Text("Oleadas $from–$to", style = MaterialTheme.typography.labelLarge)
+        Text(stringResource(R.string.phase, from, to), style = MaterialTheme.typography.labelLarge)
         if (usable.isEmpty()) {
-            Text("  (ninguna de sus mejoras está calibrada)", style = MaterialTheme.typography.bodySmall)
+            Text(stringResource(R.string.none_ready), style = MaterialTheme.typography.bodySmall)
         }
         usable.entries.sortedByDescending { it.value }.forEach { (u, w) ->
-            Text("  ${(w / total * 100).roundToInt()} %  ${u.label}", style = MaterialTheme.typography.bodySmall)
+            Text("  ${(w / total * 100).roundToInt()} %  ${u.displayName(context)}", style = MaterialTheme.typography.bodySmall)
         }
         val missing = phase.weights.keys.filter { it !in available }
         if (missing.isNotEmpty()) {
             Text(
-                "  sin calibrar: ${missing.joinToString { it.label }}",
+                stringResource(R.string.uncalibrated, missing.joinToString { it.displayName(context) }),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.error,
             )

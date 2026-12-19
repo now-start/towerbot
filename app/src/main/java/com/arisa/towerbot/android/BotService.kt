@@ -1,5 +1,8 @@
 package com.arisa.towerbot.android
 
+import com.arisa.towerbot.ui.description
+import com.arisa.towerbot.R
+
 import android.accessibilityservice.AccessibilityService
 import android.content.Intent
 import android.graphics.Bitmap
@@ -101,7 +104,7 @@ class BotService : AccessibilityService() {
         val store = TowerBotApp.store
         val missing = store.calibration.missing()
         if (missing.isNotEmpty()) {
-            notify("Falta calibrar: ${missing.first()}")
+            notify(getString(R.string.missing, missing.first().description(this)))
             return
         }
         val engine = BotEngine(device, store, TextReader, TowerBotApp.status, trace = { Log.d(TAG, it) })

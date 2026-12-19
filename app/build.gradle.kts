@@ -9,12 +9,12 @@ android {
     compileSdk = 37
 
     defaultConfig {
-        applicationId = "com.arisa.towerbot"
+        applicationId = "com.nowstart.towerbot"
         // takeScreenshot() del servicio de accesibilidad existe desde Android 11.
         minSdk = 30
         targetSdk = 36
-        versionCode = 5
-        versionName = "0.4.1"
+        versionCode = 6
+        versionName = "0.4.1-kr.1"
         // Sólo procesadores de teléfono: el lector de números pesa mucho por cada tipo.
         if (!project.hasProperty("allAbis")) ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
     }
@@ -22,7 +22,6 @@ android {
     buildTypes {
         release {
             isMinifyEnabled = false
-            signingConfig = signingConfigs.getByName("debug")
         }
     }
 

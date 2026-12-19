@@ -24,7 +24,7 @@ object NumberParser {
      * Sin la palabra, acepta un número suelto pequeño.
      */
     fun parseTier(text: String): Int? {
-        Regex("""(?:nivel|tier)\s*([0-9lI|]{1,2})""", RegexOption.IGNORE_CASE).find(text)?.let { m ->
+        Regex("""(?:nivel|tier|티어)\s*([0-9lI|]{1,2})""", RegexOption.IGNORE_CASE).find(text)?.let { m ->
             return m.groupValues[1].map { if (it.isDigit()) it else '1' }.joinToString("").toIntOrNull()
         }
         return parseInt(text)?.takeIf { it in 1..30 }

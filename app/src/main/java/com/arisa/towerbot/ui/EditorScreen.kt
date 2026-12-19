@@ -1,5 +1,7 @@
 package com.arisa.towerbot.ui
 
+import com.arisa.towerbot.R
+
 import android.graphics.BitmapFactory
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
@@ -68,21 +70,21 @@ import kotlinx.coroutines.launch
 import java.io.File
 import java.util.UUID
 
-private enum class Tool(val label: String, val isRect: Boolean, val hint: String) {
-    ANCHOR("Ancla", true, "Arrastra un rectángulo sobre algo que SÓLO salga en esta pantalla y no se mueva."),
-    TAP("Toque", false, "Toca el botón que el bot debe pulsar aquí (BATALLA, REINTENTAR, la X…)."),
-    WAVE("Oleada", true, "Arrastra un rectángulo justo sobre el número de oleada."),
-    COINS("Monedas", true, "Fin de partida: las monedas ganadas. En partida: el contador de monedas de arriba, sin el icono."),
-    TIER("Nivel", true, "Arrastra un rectángulo sobre «Nivel N» (en el inicio, en partida o en el fin de partida)."),
-    HOME("INICIO / Cerrar oferta", false, "Fin de partida: INICIO. Confirmación de anuncio: su X, para cerrarla después del anuncio o si esa recompensa está desactivada."),
-    TIER_PREV("Nivel ‹", false, "Inicio: toca la flecha que baja de nivel."),
-    TIER_NEXT("Nivel ›", false, "Inicio: toca la flecha que sube de nivel."),
-    TAB("Pestaña", false, "Elige la pestaña y toca su botón."),
-    HEADER("Título", true, "Con esa pestaña abierta, arrastra un rectángulo sobre su título («MEJORAS DE ATAQUE»…)."),
-    UPGRADE("Mejora", true, "Elige pestaña y posición de la lista, y arrastra un rectángulo sobre el botón de compra."),
-    COIN_AD("Anuncio monedas", true, "Marca sólo el botón del anuncio de monedas cuando está disponible, sin incluir un contador cambiante."),
-    GEM_AD("Anuncio gemas", true, "Marca sólo el botón del anuncio de gemas cuando está disponible, sin incluir un contador cambiante."),
-    AD_AVAILABLE("Bonus inactivo", true, "En la confirmación de monedas, marca el texto «Inactiva». Así cierra la oferta cuando el bonus ya está activo."),
+private enum class Tool(val label: Int, val isRect: Boolean, val hint: Int) {
+    ANCHOR(R.string.anchor, true, R.string.hint_anchor),
+    TAP(R.string.tap, false, R.string.hint_tap),
+    WAVE(R.string.wave, true, R.string.hint_wave),
+    COINS(R.string.coins, true, R.string.hint_coins),
+    TIER(R.string.level, true, R.string.hint_tier),
+    HOME(R.string.close_offer, false, R.string.hint_home),
+    TIER_PREV(R.string.prev, false, R.string.hint_prev),
+    TIER_NEXT(R.string.next_tier, false, R.string.hint_next),
+    TAB(R.string.tab, false, R.string.hint_tab),
+    HEADER(R.string.header, true, R.string.hint_header),
+    UPGRADE(R.string.upgrade, true, R.string.hint_upgrade),
+    COIN_AD(R.string.coin_ad, true, R.string.hint_coin),
+    GEM_AD(R.string.gem_ad, true, R.string.hint_gem),
+    AD_AVAILABLE(R.string.inactive, true, R.string.hint_inactive),
 }
 
 private data class SlotDraft(val upgrade: Upgrade, val tab: Tab, val pos: ListPos, val box: ScreenBox)
@@ -110,8 +112,8 @@ fun EditorScreen(request: CaptureRequest, onDone: () -> Unit) {
     val bitmap = remember(request.path) { BitmapFactory.decodeFile(request.path) }
     if (bitmap == null) {
         Column(Modifier.padding(16.dp)) {
-            Text("No pude abrir la captura.")
-            Button(onClick = onDone) { Text("Volver") }
+            Text(context.getString(R.string.open_error))
+            Button(onClick = onDone) { Text(context.getString(R.string.back)) }
         }
         return
     }
@@ -150,7 +152,7 @@ fun EditorScreen(request: CaptureRequest, onDone: () -> Unit) {
         scope.launch {
             val text = TextReader.read(bitmap, box)
             val number = text?.let(NumberParser::parse)
-            readout = "$label: «${text ?: "nada"}» → ${number?.let(NumberParser::format) ?: "no es un número"}"
+            readout = "$label: «${text ?: "—"}» → ${number?.let(NumberParser::format) ?: "?"}"
         }
     }
 
@@ -158,13 +160,13 @@ fun EditorScreen(request: CaptureRequest, onDone: () -> Unit) {
         if (box.width < 8 || box.height < 8) return
         when (tool) {
             Tool.ANCHOR -> anchors += box
-            Tool.WAVE -> { waveBox = box; readBox(box, "Oleada") }
-            Tool.COINS -> { coinsBox = box; readBox(box, "Monedas") }
+            Tool.WAVE -> { waveBox = box; readBox(box, context.getString(R.string.wave)) }
+            Tool.COINS -> { coinsBox = box; readBox(box, context.getString(R.string.coins)) }
             Tool.TIER -> {
                 tierBox = box
                 scope.launch {
                     val text = TextReader.read(bitmap, box)
-                    readout = "Nivel: «${text ?: "nada"}» → ${text?.let(NumberParser::parseTier) ?: "no lo entiendo"}"
+                    readout = context.getString(R.string.tier_result, text ?: "—", text?.let(NumberParser::parseTier) ?: "?")
                 }
             }
             Tool.UPGRADE -> pendingSlot = box
@@ -214,15 +216,15 @@ fun EditorScreen(request: CaptureRequest, onDone: () -> Unit) {
     fun save() {
         val r = role
         if (r != null && anchors.isEmpty()) {
-            error = "Marca al menos un Ancla para que el bot reconozca esta pantalla."
+            error = context.getString(R.string.need_anchor)
             return
         }
         if (r in listOf(ScreenRole.AD_CLOSE, ScreenRole.AD_CLAIM, ScreenRole.COIN_AD_OFFER, ScreenRole.GEM_AD_OFFER) && tap == null) {
-            error = "Marca «Toque» en el cierre disponible o en el botón de ver el anuncio."
+            error = context.getString(R.string.need_tap)
             return
         }
         if (r == null && slots.isEmpty() && tabs.isEmpty() && headers.isEmpty() && adButtons.isEmpty()) {
-            error = "No has marcado nada. Elige qué pantalla es o marca pestañas y mejoras."
+            error = context.getString(R.string.need_marks)
             return
         }
         val frame = BitmapShot(bitmap).frame
@@ -263,37 +265,37 @@ fun EditorScreen(request: CaptureRequest, onDone: () -> Unit) {
 
     Column(Modifier.fillMaxSize()) {
         Row(Modifier.fillMaxWidth().padding(4.dp), verticalAlignment = Alignment.CenterVertically) {
-            TextButton(onClick = ::discard) { Text("Descartar") }
-            Text("Marcar captura", Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
-            Button(onClick = ::save) { Text("Guardar") }
+            TextButton(onClick = ::discard) { Text(context.getString(R.string.discard)) }
+            Text(context.getString(R.string.edit), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+            Button(onClick = ::save) { Text(context.getString(R.string.save)) }
         }
 
         ChipRow {
-            FilterChip(role == null, onClick = { role = null }, label = { Text("Sólo mejoras") })
+            FilterChip(role == null, onClick = { role = null }, label = { Text(context.getString(R.string.only)) })
             ScreenRole.entries.forEach { r ->
-                FilterChip(role == r, onClick = { role = r }, label = { Text(r.label) })
+                FilterChip(role == r, onClick = { role = r }, label = { Text(r.displayName(context)) })
             }
         }
         if (role == ScreenRole.POPUP || role == ScreenRole.AD_CLOSE || role == ScreenRole.AD_PLAYING) {
             OutlinedTextField(
-                name, { name = it }, label = { Text("Nombre (p. ej. «Oferta»)") },
+                name, { name = it }, label = { Text(context.getString(R.string.name_hint)) },
                 singleLine = true, modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp),
             )
         }
         ChipRow {
-            Tool.entries.forEach { t -> FilterChip(tool == t, onClick = { tool = t }, label = { Text(t.label) }) }
+            Tool.entries.forEach { t -> FilterChip(tool == t, onClick = { tool = t }, label = { Text(context.getString(t.label)) }) }
         }
         if (tool == Tool.TAB || tool == Tool.HEADER || tool == Tool.UPGRADE) {
             ChipRow {
-                Tab.entries.forEach { t -> FilterChip(currentTab == t, onClick = { currentTab = t }, label = { Text(t.label) }) }
+                Tab.entries.forEach { t -> FilterChip(currentTab == t, onClick = { currentTab = t }, label = { Text(t.displayName(context)) }) }
                 if (tool == Tool.UPGRADE) {
                     ListPos.entries.forEach { p ->
-                        FilterChip(currentPos == p, onClick = { currentPos = p }, label = { Text(if (p == ListPos.TOP) "Arriba" else "Abajo") })
+                        FilterChip(currentPos == p, onClick = { currentPos = p }, label = { Text(if (p == ListPos.TOP) context.getString(R.string.top) else context.getString(R.string.bottom)) })
                     }
                 }
             }
         }
-        Text(tool.hint, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(horizontal = 12.dp))
+        Text(context.getString(tool.hint), style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(horizontal = 12.dp))
 
         Box(Modifier.weight(1f).fillMaxWidth().padding(4.dp)) {
             Canvas(
@@ -324,19 +326,19 @@ fun EditorScreen(request: CaptureRequest, onDone: () -> Unit) {
                     dstOffset = IntOffset(fit.ox.toInt(), fit.oy.toInt()),
                     dstSize = IntSize((iw * fit.scale).toInt(), (ih * fit.scale).toInt()),
                 )
-                anchors.forEach { mark(fit, measurer, it, Color.Green, "ancla") }
-                adButtons.forEach { (reward, box) -> mark(fit, measurer, box, Color.Magenta, reward.label) }
-                adAvailable?.let { mark(fit, measurer, it, Color.Magenta, "bonus inactivo") }
-                waveBox?.let { mark(fit, measurer, it, Color.Cyan, "oleada") }
-                coinsBox?.let { mark(fit, measurer, it, Color.Yellow, "monedas") }
-                tierBox?.let { mark(fit, measurer, it, Color.Cyan, "nivel") }
-                homeTap?.let { dot(fit, measurer, it, Color.Red, "INICIO") }
+                anchors.forEach { mark(fit, measurer, it, Color.Green, context.getString(R.string.anchor)) }
+                adButtons.forEach { (reward, box) -> mark(fit, measurer, box, Color.Magenta, reward.displayName(context)) }
+                adAvailable?.let { mark(fit, measurer, it, Color.Magenta, context.getString(R.string.inactive)) }
+                waveBox?.let { mark(fit, measurer, it, Color.Cyan, context.getString(R.string.wave)) }
+                coinsBox?.let { mark(fit, measurer, it, Color.Yellow, context.getString(R.string.coins)) }
+                tierBox?.let { mark(fit, measurer, it, Color.Cyan, context.getString(R.string.level)) }
+                homeTap?.let { dot(fit, measurer, it, Color.Red, context.getString(R.string.home)) }
                 tierPrev?.let { dot(fit, measurer, it, Color.Red, "‹") }
                 tierNext?.let { dot(fit, measurer, it, Color.Red, "›") }
-                slots.forEach { mark(fit, measurer, it.box, Color(0xFFFF9800), it.upgrade.label) }
-                tap?.let { dot(fit, measurer, it, Color.Red, "toque") }
-                tabs.forEach { (t, p) -> dot(fit, measurer, p, Color.Magenta, t.label) }
-                headers.forEach { (t, b) -> mark(fit, measurer, b, Color.Magenta, "título ${t.label}") }
+                slots.forEach { mark(fit, measurer, it.box, Color(0xFFFF9800), it.upgrade.displayName(context)) }
+                tap?.let { dot(fit, measurer, it, Color.Red, context.getString(R.string.tap)) }
+                tabs.forEach { (t, p) -> dot(fit, measurer, p, Color.Magenta, t.displayName(context)) }
+                headers.forEach { (t, b) -> mark(fit, measurer, b, Color.Magenta, context.getString(R.string.tab_title, t.displayName(context))) }
                 val a = dragFrom
                 val b = dragTo
                 if (a != null && b != null) mark(fit, measurer, ScreenBox.of(a, b), Color.White, "")
@@ -346,9 +348,9 @@ fun EditorScreen(request: CaptureRequest, onDone: () -> Unit) {
         readout?.let { Text(it, Modifier.padding(horizontal = 12.dp), style = MaterialTheme.typography.bodySmall) }
         error?.let { Text(it, Modifier.padding(horizontal = 12.dp), color = MaterialTheme.colorScheme.error) }
         Row(Modifier.fillMaxWidth().padding(4.dp), verticalAlignment = Alignment.CenterVertically) {
-            TextButton(onClick = ::undo) { Text("Deshacer «${tool.label}»") }
+            TextButton(onClick = ::undo) { Text(context.getString(R.string.undo, context.getString(tool.label))) }
             Text(
-                "${anchors.size} anclas · ${tabs.size} pestañas · ${slots.size} mejoras",
+                context.getString(R.string.marks, anchors.size, tabs.size, slots.size),
                 style = MaterialTheme.typography.bodySmall,
             )
         }
@@ -357,12 +359,12 @@ fun EditorScreen(request: CaptureRequest, onDone: () -> Unit) {
     pendingSlot?.let { box ->
         AlertDialog(
             onDismissRequest = { pendingSlot = null },
-            title = { Text("¿Qué mejora es? (${currentTab.label})") },
+            title = { Text(context.getString(R.string.which, currentTab.displayName(context))) },
             text = {
                 LazyColumn(Modifier.heightIn(max = 420.dp)) {
                     items(Upgrade.entries.sortedBy { if (it.tab == currentTab) 0 else 1 }) { u ->
                         Text(
-                            u.label,
+                            u.displayName(context),
                             Modifier.fillMaxWidth()
                                 .clickable {
                                     slots.removeAll { it.upgrade == u }
@@ -374,7 +376,7 @@ fun EditorScreen(request: CaptureRequest, onDone: () -> Unit) {
                     }
                 }
             },
-            confirmButton = { TextButton(onClick = { pendingSlot = null }) { Text("Cancelar") } },
+            confirmButton = { TextButton(onClick = { pendingSlot = null }) { Text(context.getString(R.string.cancel)) } },
         )
     }
 }
