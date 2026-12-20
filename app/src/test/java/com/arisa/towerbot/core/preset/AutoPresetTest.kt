@@ -9,6 +9,18 @@ class AutoPresetTest {
     private val name = "ko-1080x2400.json"
     private val source = File("src/main/assets/presets/$name").inputStream().use(PresetCodec::read)
 
+    @Test fun bundledDialogRequiresIndependentCloseTarget() {
+        val name = "ko-1200x1920.json"
+        val tablet = File("src/main/assets/presets/$name").inputStream().use(PresetCodec::read)
+        val popup = tablet.screensOf(ScreenRole.POPUP).single()
+        fun fit(screen: ScreenDef) = AutoPreset.fit(AutoPreset.Match(name), 1200, 1920) {
+            tablet.copy(screens = tablet.screens.map { if (it == popup) screen else it })
+        }
+        assertEquals(popup, fit(popup).screensOf(ScreenRole.POPUP).single())
+        assertTrue(fit(popup.copy(tap = Pt(600, 960))).screensOf(ScreenRole.POPUP).isEmpty())
+        assertTrue(fit(popup.copy(anchors = popup.anchors.take(1))).screensOf(ScreenRole.POPUP).isEmpty())
+    }
+
     @Test fun matchesLanguageAndResolution() {
         val files = listOf(name, "ko-1200x1920.json", "en-720x1600.json")
         assertEquals("ko-1200x1920.json", AutoPreset.choose(files, "ko", 1200, 1920))

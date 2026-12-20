@@ -152,7 +152,10 @@ object TierPlanner {
             return TierChoice(t, explore = false, awaitingData = true)
         }
         val share = exploreShare(runs, now)
-        val others = all.filter { it.tier != best.tier }
+        // Revisit proven lower earners after a day, not repeatedly within the same session.
+        val others = all.filter {
+            it.tier != best.tier && (!it.known || it.lastPlayedAt?.let { last -> now - last >= SHARE_WINDOW_MS } == true)
+        }
         if (others.isNotEmpty() && share < exploreShare) {
             // Primero lo que no se conoce; luego lo que hace más tiempo que no se prueba.
             val pick = others.minWith(compareBy<TierStats>({ it.known }, { it.lastPlayedAt ?: 0L }))

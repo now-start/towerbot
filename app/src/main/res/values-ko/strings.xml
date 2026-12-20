@@ -292,7 +292,7 @@
     <string name="event_battle">"전투 버튼을 보정하세요"</string>
     <string name="event_switch">"티어 %2$s에서 %1$s로 변경 중"</string>
     <string name="event_gift">"상점 무료 보석 20개 확인 중"</string>
-    <string name="event_read_tier">"카드 준비 전 티어 확인 중"</string>
+    <string name="event_read_tier">"전투 시작 전 티어 확인 중입니다. 계속되면 티어 영역을 확인하세요."</string>
     <string name="event_cards">"티어 %1$s 카드 확인 중"</string>
     <string name="event_start">"전투 시작 · 티어 %1$s"</string>
     <string name="event_home">"다음 전투를 위해 홈으로 복귀 중"</string>

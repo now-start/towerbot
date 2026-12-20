@@ -57,6 +57,7 @@ class PresetScaler(private val source: Calibration, val width: Int, val height: 
                 }
                 it.at(edge)
             },
+            tierDigits = s.tierDigits.mapValues { it.value.at(hud) },
             tap = s.tap?.at(anchor), homeTap = s.homeTap?.at(anchor),
             tierPrev = s.tierPrev?.at(anchor), tierNext = s.tierNext?.at(anchor),
             waveBox = s.waveBox?.at(hud), tierBox = s.tierBox?.at(hud),

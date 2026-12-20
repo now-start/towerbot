@@ -32,13 +32,30 @@ class ReleaseChecksTest {
         assertEquals(StoreAction.CLAIM, store.action(frame, dy, 0.1))
         assertEquals(StoreAction.WAIT, store.action(render(offer), dy, 0.1))
         assertEquals(StoreAction.SCROLL, store.action(frame, 0, 0.1))
-        assertNull(BetweenRuns.locate(render(text), store.offer, store.area))
+        val buttonOnly = render(text)
+        assertNull(BetweenRuns.locate(buttonOnly, store.offer, store.area))
+        assertEquals(StoreAction.WAIT, store.action(buttonOnly, dy, 0.1))
+        assertEquals(StoreAction.WAIT, store.action(render(store.video.shifted(dy)), dy, 0.1))
+        val clipped = store.copy(area = store.area.copy(top = offer.box.top + 1))
+        assertEquals(StoreAction.WAIT, clipped.action(frame, dy, 0.1))
+        val adjacent = store.video.shifted(dy).movedTo(Box(700, 1556, 937, 1690))
+        val wrongColumn = store.copy(video = adjacent.shifted(-dy))
+        assertEquals(StoreAction.WAIT, wrongColumn.action(render(offer, adjacent), dy, 0.1))
         assertEquals(StoreAction.VIDEO, store.action(render(offer, store.video.shifted(dy)), dy, 0.1))
     }
 
     @Test fun onlyExactGemIncreaseConfirmsReward() {
         assertTrue(verifiedStoreReward(1207, 1227))
         for (value in listOf(null, 1207, 1209, 1213, 1228)) assertFalse(verifiedStoreReward(1207, value))
+    }
+
+    @Test fun distinguishesTabletTierDigitsWithoutGuessing() {
+        val home = tablet.screensOf(ScreenRole.HOME).single()
+        assertEquals(setOf(1, 2), home.tierDigits.keys)
+        for ((tier, digit) in home.tierDigits) assertEquals(tier, home.visualTier(render(digit)))
+        assertNull(home.visualTier(render()))
+        val one = home.tierDigits.getValue(1)
+        assertNull(home.copy(tierDigits = mapOf(1 to one, 2 to one)).visualTier(render(one)))
     }
 
     @Test fun welcomeNeedsTitleAndCloseIcon() {

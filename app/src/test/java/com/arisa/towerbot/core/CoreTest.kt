@@ -250,6 +250,16 @@ class TierTest {
         assertFalse(second.explore)
     }
 
+    @Test fun avoidsRepeatingKnownLowerYieldUntilNextDay() {
+        val one = run(1, 25.0, 55_430.0)
+        val two = List(3) { run(2, 1.0, 1_410.0) }
+        val plan = TierPlanner.choose(two + one, now, 2, 0.15, current = 2)
+        assertEquals(1, plan.tier)
+        assertFalse(plan.explore)
+        assertEquals(2, TierPlanner.choose(two + one, now + TierPlanner.SHARE_WINDOW_MS, 2, 0.15, 1).tier)
+        assertEquals(2, TierPlanner.choose(two + run(1, 25.0, 1000.0), now, 2, 0.15, 1).tier)
+    }
+
     @Test fun `lo reciente pesa mas que lo viejo`() {
         val runs = listOf(
             run(1, 100.0, 100_000.0, hoursAgo = 150.0), // hace casi una semana: 1000/min

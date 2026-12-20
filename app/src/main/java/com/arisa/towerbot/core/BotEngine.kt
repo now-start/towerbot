@@ -104,6 +104,7 @@ class BotEngine(
     /** El nivel de la próxima partida, ya comprobado en pantalla. */
     private var plan: TierChoice? = null
     private var tierTries = 0
+    private var lastHomeTier: Int? = null
     private var lastChoice: TierChoice? = null
 
     /** Si las flechas no pasan de un nivel, es el más alto desbloqueado. */
@@ -425,7 +426,18 @@ class BotEngine(
         run = null
         stats.runOver()
         val tap = screen.tap ?: return say(BotEvent.BATTLE)
-        val current = readTier(device.capture(), screen.tierBox)
+        val shot = device.capture() ?: return
+        val visual = screen.visualTier(shot.frame)
+        val current = visual ?: readTier(shot, screen.tierBox)
+        if (visual != null) trace("Home tier confirmed visually: $visual")
+        if (current == null && settings.tierMode == TierMode.AUTO && calibration.canChooseTier()) {
+            status.update { it.copy(tier = null) }
+            say(BotEvent.READ_TIER)
+            delay(900)
+            return
+        }
+        if (current != lastHomeTier) tierTries = 0
+        lastHomeTier = current
         status.update { it.copy(tier = current) }
         // Las flechas no pasan del nivel más alto que tienes: si se ve el siguiente, ya es tuyo.
         if (current == settings.maxTier + 1) unlocked(current)
@@ -441,9 +453,18 @@ class BotEngine(
                 return
             }
             // Las flechas no llegan: ese nivel no está desbloqueado.
-            if (wanted > current) tierCeiling = current
-            memory.brain = memory.brain.withLog(Journal.FALLBACK.line(wanted, current, time = clock(now())))
-            plan = TierChoice(current, explore = false)
+            tierTries = 0
+            // If the next tier is locked, re-evaluate the reachable tiers before starting.
+            if (wanted > current) {
+                tierCeiling = current
+                memory.brain = memory.brain.withLog(Journal.FALLBACK.line(wanted, current, time = clock(now())))
+                plan = decideTier(current)
+                if (plan?.tier != current) return
+            } else {
+                say(BotEvent.READ_TIER)
+                delay(15_000)
+                return
+            }
         }
         tierTries = 0
         // Sólo se apunta el nivel si se ha leído: si no, lo leerá ya en partida.
@@ -511,7 +532,7 @@ class BotEngine(
         val current = readTier(shot ?: device.capture(), screen.tierBox)
         val choice = decideTier(current)
         val home = screen.homeTap
-        val sameTier = choice == null || current == null || choice.tier == current
+        val sameTier = choice == null || choice.tier == current
         val checkStore = settings.gemAdsEnabled && settings.storeGemAdsEnabled && calibration.storeAd != null && !storeChecked
         val prepareCards = preparesCards() && !(sameTier && deckAlreadyOn(current))
         if (home != null && shouldReturnHome(sameTier, checkStore, prepareCards)) {

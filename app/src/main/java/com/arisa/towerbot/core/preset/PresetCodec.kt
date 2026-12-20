@@ -48,6 +48,10 @@ object PresetCodec {
         screens.forEach { s ->
             require(s.anchors.isNotEmpty())
             s.anchors.forEach(::template)
+            s.tierDigits.forEach { (tier, digit) ->
+                require(s.role == ScreenRole.HOME && tier in 1..30)
+                template(digit)
+            }
             s.adAvailable?.let(::template)
             listOfNotNull(s.tap, s.homeTap, s.tierPrev, s.tierNext).forEach(::point)
             listOfNotNull(s.waveBox, s.coinsBox, s.tierBox).forEach(::box)

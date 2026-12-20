@@ -292,7 +292,7 @@
     <string name="event_battle">"Calibrate Battle"</string>
     <string name="event_switch">"Switching to tier %1$s from %2$s"</string>
     <string name="event_gift">"Checking the 20 free shop gems"</string>
-    <string name="event_read_tier">"Reading tier before preparing cards"</string>
+    <string name="event_read_tier">"Checking tier before starting. Check calibration if this persists."</string>
     <string name="event_cards">"Checking tier %1$s cards"</string>
     <string name="event_start">"Starting battle · Tier %1$s"</string>
     <string name="event_home">"Returning home for next battle"</string>

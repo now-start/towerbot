@@ -292,7 +292,7 @@
     <string name="event_battle">"Falta calibrar BATALLA"</string>
     <string name="event_switch">"Cambio al nivel %1$s desde el %2$s"</string>
     <string name="event_gift">"Reviso las 20 gemas gratis"</string>
-    <string name="event_read_tier">"Leo el nivel antes de preparar cartas"</string>
+    <string name="event_read_tier">"Verificando el nivel antes de iniciar. Revisa la calibración si persiste."</string>
     <string name="event_cards">"Compruebo cartas del nivel %1$s"</string>
     <string name="event_start">"Empiezo partida · Nivel %1$s"</string>
     <string name="event_home">"Vuelvo al inicio para la próxima partida"</string>
