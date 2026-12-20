@@ -162,6 +162,36 @@ private class FakeMemory(override val calibration: Calibration, override val set
 
 @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
 class BotEngineTest {
+    @Test fun welcomeClosesOnceThenWaitsForHomeBeforeStarting() = runTest {
+        val game = FakeGame(mapOf(1 to 100), mapOf(1 to 1500.0))
+        val original = calibration()
+        val close = Pt(80, 10)
+        val popup = ScreenDef("daily-welcome-ko", "Welcome", ScreenRole.POPUP,
+            listOf(Template.sample(solidFrame(MAGENTA, W, H), anchorBox)), tap = close)
+        val memory = FakeMemory(original.copy(screens = original.screens + popup), BotSettings())
+        val taps = mutableListOf<Pt>()
+        var captures = 0
+        val device = object : Device by game {
+            override suspend fun capture(): Shot {
+                val color = when (++captures) {
+                    1, 2 -> MAGENTA
+                    3 -> 0
+                    else -> return game.capture()
+                }
+                return object : Shot { override val frame = solidFrame(color, W, H) }
+            }
+            override suspend fun tap(p: Pt) {
+                taps += p
+                if (p != close) game.tap(p)
+            }
+        }
+        BotEngine(device, memory, reader(game), MutableStateFlow(BotStatus()), now = { testScheduler.currentTime })
+            .runLoop(10_000L)
+        assertEquals(listOf(close, battle), taps.take(2))
+        assertEquals(1, taps.count { it == close })
+        assertEquals(listOf(1), game.played)
+    }
+
     @Test fun unchangedPopupDoesNotReceiveRepeatedTaps() = runTest {
         val game = FakeGame(mapOf(1 to 45), mapOf(1 to 1500.0))
         val home = calibration().screensOf(ScreenRole.HOME).single()
@@ -181,6 +211,30 @@ class BotEngineTest {
         bot.join()
         assertEquals(listOf(popup.tap), taps)
         assertEquals(BotEvent.DEADLINE, status.value.message?.event)
+    }
+
+    @Test fun recognizedBattleClearsStaleUnknownNotice() = runTest {
+        val game = FakeGame(mapOf(1 to 1000), mapOf(1 to 1500.0))
+        val memory = FakeMemory(calibration(), BotSettings(tierMode = TierMode.FIXED))
+        val status = MutableStateFlow(BotStatus())
+        val device = object : Device by game {
+            override suspend fun capture(): Shot {
+                if (testScheduler.currentTime in 10_000L..50_000L) {
+                    return object : Shot { override val frame = solidFrame(0, W, H) }
+                }
+                return game.capture()
+            }
+        }
+        val bot = launch {
+            BotEngine(device, memory, reader(game), status, now = { testScheduler.currentTime })
+                .runLoop(80_000L)
+        }
+        testScheduler.advanceTimeBy(45_000L)
+        assertEquals(BotEvent.UNKNOWN, status.value.message?.event)
+        testScheduler.advanceTimeBy(20_000L)
+        assertEquals(BotEvent.RUNNING, status.value.message?.event)
+        assertEquals(listOf(1), game.played)
+        bot.join()
     }
 
     @Test fun unknownScreenWaitsWithoutTouchingTheGame() = runTest {
