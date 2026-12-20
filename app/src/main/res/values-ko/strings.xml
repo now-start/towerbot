@@ -338,4 +338,22 @@
     <string name="inactive_setup">"보정되지 않은 보상과 카드는 자동으로 건너뜁니다."</string>
     <string name="auto_fit">"화면 비율 자동 맞춤 · %1$s"</string>
     <string name="blend_info">"%1$s와 %2$s 위치를 함께 사용합니다. 시작 전에 버튼을 확인하세요."</string>
+    <string name="event_unknown_detail">"%1$s초간 미인식 · 직전 %5$s · 후보 %2$s · 색상 오차 %3$s%% · 형태 일치 %4$s%%. 보정 관리에서 화면을 확인하거나 자동 맞춤을 다시 적용하세요."</string>
+    <string name="reward_pending">"보석 20개 수령 요청 · 지급 미확인"</string>
+    <string name="journal_wait">"비교할 데이터가 부족해 티어 %1$s에서 계속합니다."</string>
+    <string name="journal_best">"수익이 가장 높은 티어 %1$s을 선택했습니다."</string>
+    <string name="journal_try">"티어 %1$s을 시험합니다."</string>
+    <string name="journal_fallback">"티어 %1$s에 진입할 수 없어 티어 %2$s에서 진행합니다."</string>
+    <string name="journal_unlock">"티어 %1$s 잠금 해제"</string>
+    <string name="journal_slots">"카드 슬롯이 %1$s개로 늘었습니다."</string>
+    <string name="journal_cards">"%1$s분간 현재 덱을 유지하고 카드 학습을 쉽니다."</string>
+    <string name="journal_reset">"기본 전략을 복원했습니다."</string>
+    <string name="journal_pairs">"설정이 바뀌어 비교를 다시 시작합니다."</string>
+    <string name="journal_missing">"%1$s에 필요한 카드가 없어 다른 전략을 시험합니다."</string>
+    <string name="journal_trial">"후보 전략 %1$s 시험 중"</string>
+    <string name="journal_win">"%1$s 채택 · %3$s쌍 평균 변화 %2$s · %4$s"</string>
+    <string name="journal_loss">"%1$s 제외 · %3$s쌍 평균 변화 %2$s · %4$s"</string>
+    <string name="journal_changes">"비교 대상 전략 %1$s"</string>
+    <string name="reward_received">"상점 보석 20개 수령 확인"</string>
+    <string name="journal_rate">"코인/분"</string>
 </resources>

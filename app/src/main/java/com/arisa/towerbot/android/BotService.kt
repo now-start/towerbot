@@ -110,6 +110,23 @@ class BotService : AccessibilityService() {
         val engine = BotEngine(device, store, TextReader, TowerBotApp.status, trace = { Log.d(TAG, it) })
         val job = scope.launch {
             try {
+                // The overlay can start before MainActivity has prepared the new bundled data.
+                val current = store.calibration
+                if (current.autoPreset != null) {
+                    val bounds = getSystemService(android.view.WindowManager::class.java).maximumWindowMetrics.bounds
+                    val next = withContext(Dispatchers.IO) {
+                        try {
+                            BundledPresets(assets).automatic(current, resources.configuration.locales[0].language,
+                                minOf(bounds.width(), bounds.height()), maxOf(bounds.width(), bounds.height()))
+                        } catch (e: kotlinx.coroutines.CancellationException) {
+                            throw e
+                        } catch (e: Exception) {
+                            Log.w(TAG, "Preset refresh failed, keeping current calibration", e)
+                            null
+                        }
+                    }
+                    if (next != null) store.installAutomaticPreset(current, next)
+                }
                 engine.runLoop(store.nextStopAt(), oneBattle)
             } catch (e: kotlinx.coroutines.CancellationException) {
                 throw e

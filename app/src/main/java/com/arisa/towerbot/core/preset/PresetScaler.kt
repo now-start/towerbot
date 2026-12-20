@@ -91,7 +91,8 @@ class PresetScaler(private val source: Calibration, val width: Int, val height: 
                 require(pair.height <= area.height)
                 val dy = 0.coerceIn(area.top - pair.top, area.bottom - pair.bottom)
                 store.copy(tab = store.tab.at(bottom), battleTab = store.battleTab.at(bottom),
-                    area = area, offer = offer.shifted(dy), video = video.shifted(dy))
+                    area = area, offer = offer.shifted(dy), video = video.shifted(dy),
+                    claim = store.claim?.at(top)?.shifted(dy), gemBalance = store.gemBalance?.at(top))
             },
             cards = source.cards?.let { layout ->
                 layout.copy(tab = layout.tab.at(bottom), battleTab = layout.battleTab.at(bottom),

@@ -91,7 +91,7 @@ fun StrategyScreen(onBack: () -> Unit) {
             Text(mode, style = MaterialTheme.typography.bodySmall)
             TierPlanner.stats(runs, 1..settings.maxTier, System.currentTimeMillis()).forEach { Text(tierSummary(it)) }
             if (brain.log.isNotEmpty()) Text(stringResource(R.string.decisions), style = MaterialTheme.typography.labelLarge)
-            brain.log.takeLast(12).reversed().forEach { Text(it, style = MaterialTheme.typography.bodySmall) }
+            brain.log.takeLast(12).reversed().forEach { Text(journalText(it), style = MaterialTheme.typography.bodySmall) }
         }
 
         if (brain.tiers.isEmpty() && !settings.adaptiveGrowth) {
@@ -118,7 +118,8 @@ private fun TierLearner(tier: Int, learner: LearnerState, available: Set<Upgrade
         learner.champion.cards?.let { Text(stringResource(R.string.champ_cards, it.joinToString()), style = MaterialTheme.typography.bodySmall) }
         learner.challenger?.let { ch ->
             Text(stringResource(R.string.challenger, ch.id), style = MaterialTheme.typography.labelLarge)
-            Text(stringResource(R.string.note, ch.note), style = MaterialTheme.typography.bodySmall)
+            Text(stringResource(R.string.journal_changes, ch.parentId ?: learner.champion.id), style = MaterialTheme.typography.bodySmall)
+            PhaseTable(ch, available)
             ch.cards?.let { Text(stringResource(R.string.candidate_cards, it.joinToString()), style = MaterialTheme.typography.bodySmall) }
             val pairs = learner.championScores.zip(learner.challengerScores)
             if (pairs.isEmpty()) {
@@ -139,7 +140,7 @@ private fun TierLearner(tier: Int, learner: LearnerState, available: Set<Upgrade
             }
         }
         if (learner.log.isNotEmpty()) Text(stringResource(R.string.journal), style = MaterialTheme.typography.labelLarge)
-        learner.log.takeLast(15).reversed().forEach { Text(it, style = MaterialTheme.typography.bodySmall) }
+        learner.log.takeLast(15).reversed().forEach { Text(journalText(it), style = MaterialTheme.typography.bodySmall) }
     }
 }
 

@@ -67,6 +67,8 @@ object PresetCodec {
             box(it.area)
             template(it.offer)
             template(it.video)
+            it.claim?.let(::template)
+            it.gemBalance?.let(::box)
         }
         cards?.let {
             point(it.tab)

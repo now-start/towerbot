@@ -1,6 +1,8 @@
 # TowerBot
 
-[한국어 안내 및 자동 배포](docs/ko.md) · [TowerBot APK](https://github.com/now-start/towerbot/releases)
+[한국어 프로젝트 안내](docs/project-ko.md) · [설치와 사용법](docs/ko.md) · [개발 안내](docs/architecture-ko.md) · [정식 APK](https://github.com/now-start/towerbot/releases/latest) · [1.0.0 마일스톤](https://github.com/now-start/towerbot/milestone/1)
+
+TowerBot은 Android에서 게임 화면을 인식해 전투 시작, 업그레이드 구매, 무료 보상 확인과 다음 전투 진행을 돕습니다. 이 포크의 한국어 안내는 위 링크에서 확인하세요. 아래는 원본 프로젝트의 스페인어 설명입니다.
 
 App Android que juega a **The Tower – Idle Tower Defense** mientras duermes. Empieza
 partidas, compra mejoras con el dinero de la partida, al morir vuelve a empezar y apunta lo

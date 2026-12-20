@@ -36,6 +36,7 @@ enum class BotEvent {
     RETRY,
     SHOP,
     SHOP_AD,
+    STORE_RECEIVED,
     COOLDOWN,
     NO_GIFT,
     INVENTORY,

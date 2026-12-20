@@ -294,7 +294,7 @@ class BotEngineTest {
         assertTrue("sin mazo comprobado no cuenta para aprender", deaths.isNotEmpty() && deaths.none { it.counted })
         // Lo intenta al arrancar y otra vez pasada la hora de pausa, no en cada muerte.
         assertEquals("visitas a Cartas", 2, game.cardsVisits)
-        assertEquals(2, memory.brain.log.count { "No pude preparar las cartas" in it })
+        assertEquals(2, memory.brain.log.count { Journal.decode(it)?.second == Journal.CARDS })
     }
 
     @Test fun `al jugar el siguiente nivel lo suma a los niveles que elige`() = runTest {
@@ -311,7 +311,7 @@ class BotEngineTest {
         BotEngine(game, memory, reader(game), MutableStateFlow(BotStatus()), now = { testScheduler.currentTime })
             .runLoop(5 * 60_000L)
         assertEquals(4, raised)
-        assertTrue(memory.brain.log.any { "Nivel 4" in it })
+        assertTrue(memory.brain.log.any { Journal.decode(it)?.third?.firstOrNull() == "4" })
     }
 
     private fun calibration(): Calibration {
@@ -427,7 +427,7 @@ class BotEngineTest {
         assertTrue("debería pasar casi todo el tiempo en el Nivel 2: $minutes", share2 > 0.6)
         val exploring = runs.filter { it.explore }.sumOf { it.minutes ?: 0.0 } / total
         assertTrue("exploró el ${(exploring * 100).toInt()} % del tiempo", exploring < 0.3)
-        assertTrue(memory.brain.log.any { it.contains("Pruebo el Nivel 3") })
+        assertTrue(memory.brain.log.any { it.endsWith("|TRY|3") })
     }
 
     @Test fun `si el siguiente nivel no esta desbloqueado lo intenta una vez y sigue jugando`() = runTest {
@@ -435,7 +435,7 @@ class BotEngineTest {
         val memory = FakeMemory(calibration(), BotSettings(maxTier = 1))
         BotEngine(game, memory, reader(game), MutableStateFlow(BotStatus()), now = { testScheduler.currentTime }, random = Random(3))
             .runLoop(stopAt = 60 * 60_000L)
-        assertEquals(1, memory.brain.log.count { it.contains("Aún no tienes el Nivel 2") })
+        assertEquals(1, memory.brain.log.count { it.contains("|FALLBACK|2|") })
         assertTrue(game.played.size >= 3 && game.played.all { it == 1 })
     }
 

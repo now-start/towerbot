@@ -1,7 +1,6 @@
 package com.arisa.towerbot.core
 
 import kotlin.math.pow
-import kotlin.math.roundToInt
 
 enum class TierMode(val label: String) {
     AUTO("Automático: juega el nivel que más paga según tus datos"),
@@ -96,7 +95,7 @@ data class TierStats(
 }
 
 /** El nivel de la próxima partida y por qué. [explore]: se juega para aprender, no porque sea el mejor. */
-data class TierChoice(val tier: Int, val explore: Boolean, val reason: String)
+data class TierChoice(val tier: Int, val explore: Boolean, val awaitingData: Boolean = false)
 
 /**
  * Decide en qué nivel jugar con tus datos, sin IA.
@@ -150,30 +149,15 @@ object TierPlanner {
         val best = all.filter { it.known }.maxByOrNull { it.rate!! }
         if (best == null) {
             val t = (current ?: 1).coerceIn(1, maxTier.coerceAtLeast(1))
-            return TierChoice(t, explore = false, reason = "Aún no hay datos para comparar: sigo en el Nivel $t hasta tenerlos")
-        }
-        val summary = all.joinToString(" · ") { s ->
-            "N${s.tier} " + if (s.known) "${NumberParser.format(s.rate!!)}/min" else "sin datos"
+            return TierChoice(t, explore = false, awaitingData = true)
         }
         val share = exploreShare(runs, now)
         val others = all.filter { it.tier != best.tier }
         if (others.isNotEmpty() && share < exploreShare) {
             // Primero lo que no se conoce; luego lo que hace más tiempo que no se prueba.
             val pick = others.minWith(compareBy<TierStats>({ it.known }, { it.lastPlayedAt ?: 0L }))
-            val why = if (!pick.known) "aún no tiene datos suficientes"
-            else "su último dato es de hace ${hoursAgo(pick.lastPlayedAt, now)}"
-            return TierChoice(
-                pick.tier, explore = true,
-                reason = "Pruebo el Nivel ${pick.tier}: $why. Exploro el ${pct(share)} del tiempo (tope ${pct(exploreShare)}). $summary",
-            )
+            return TierChoice(pick.tier, explore = true)
         }
-        return TierChoice(best.tier, explore = false, reason = "Nivel ${best.tier}, el que más paga. $summary")
-    }
-
-    private fun pct(v: Double) = "${(v * 100).roundToInt()} %"
-
-    private fun hoursAgo(t: Long?, now: Long): String {
-        val h = ((now - (t ?: now)) / 3_600_000.0)
-        return if (h < 1) "${(h * 60).roundToInt()} min" else "${h.roundToInt()} h"
+        return TierChoice(best.tier, explore = false)
     }
 }

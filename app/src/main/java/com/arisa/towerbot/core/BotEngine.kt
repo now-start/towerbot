@@ -72,7 +72,8 @@ class BotEngine(
     private var lastExitRole: ScreenRole? = null
     private var lastExitRoleAt = 0L
     private var unknownSince: Long? = null
-    private var unknownNotified = false
+    private var lastUnknownUpdate: Long? = null
+    private var lastKnownRole: ScreenRole? = null
     private var notInGameSince: Long? = null
     private var adStartedAt: Long? = null
     private val lastAdAttempt = mutableMapOf<AdReward, Long>()
@@ -89,6 +90,7 @@ class BotEngine(
     private var storeNextCheckAt = 0L
     private var storeSearching = false
     private var storePages = 0
+    private var pendingGemBalance: Int? = null
     private var preparedStrategy: Strategy? = null
     private var preparedTier: Int? = null
     private var cardsVerified = false
@@ -227,6 +229,7 @@ class BotEngine(
             }
             if (adStartedAt == null) adStartedAt = now()
             unknownSince = null
+            lastUnknownUpdate = null
             val tap = screen.tap
             if ((screen.role == ScreenRole.AD_CLOSE || screen.role == ScreenRole.AD_CLAIM) && tap != null &&
                 (lastAdCloseAt == null || now() - lastAdCloseAt!! >= AD_CLOSE_GAP_MS)) {
@@ -264,8 +267,9 @@ class BotEngine(
             return
         }
         unknownSince = null
-        unknownNotified = false
+        lastUnknownUpdate = null
         val screen = match.screen
+        lastKnownRole = screen.role
         if (adStartedAt != null && screen.role != ScreenRole.POPUP) {
             trace("De vuelta al juego después del anuncio (recompensa a cargo del juego)")
             endAd()
@@ -374,11 +378,15 @@ class BotEngine(
 
     private fun onUnknown(shot: Shot) {
         val since = unknownSince ?: now().also { unknownSince = it }
-        if (now() - since > 25_000 && !unknownNotified) {
+        val last = lastUnknownUpdate
+        if (now() - since > 25_000 && (last == null || now() - last >= 30_000)) {
             // Se guarda para poder calibrarla: suele ser una variante de una pantalla conocida.
-            device.keepCapture(shot, "desconocida")
-            say(BotEvent.UNKNOWN)
-            unknownNotified = true
+            if (last == null) device.keepCapture(shot, "desconocida")
+            val best = ScreenClassifier.rank(shot.frame, calibration.screens).firstOrNull()
+            say(BotEvent.UNKNOWN, (now() - since) / 1000, best?.screen?.role ?: "—",
+                best?.let { (it.distance * 100).toInt() } ?: 100,
+                best?.let { (it.shape * 100).toInt() } ?: 0, lastKnownRole ?: "—")
+            lastUnknownUpdate = now()
         }
     }
 
@@ -401,7 +409,12 @@ class BotEngine(
         )
         // Al diario sólo va cuando cambia lo que decide, no en cada partida.
         if (choice.tier != lastChoice?.tier || choice.explore != lastChoice?.explore) {
-            memory.brain = memory.brain.withLog("${clock(now())} ${choice.reason}")
+            val event = when {
+                choice.awaitingData -> Journal.WAIT
+                choice.explore -> Journal.TRY
+                else -> Journal.BEST
+            }
+            memory.brain = memory.brain.withLog(event.line(choice.tier, time = clock(now())))
         }
         lastChoice = choice
         return choice
@@ -429,16 +442,16 @@ class BotEngine(
             }
             // Las flechas no llegan: ese nivel no está desbloqueado.
             if (wanted > current) tierCeiling = current
-            memory.brain = memory.brain.withLog("${clock(now())} " +
-                if (wanted > settings.maxTier) "Aún no tienes el Nivel $wanted: juego el $current" else "⚠ No llego al Nivel $wanted: juego el $current")
-            plan = TierChoice(current, explore = false, reason = "no se pudo cambiar")
+            memory.brain = memory.brain.withLog(Journal.FALLBACK.line(wanted, current, time = clock(now())))
+            plan = TierChoice(current, explore = false)
         }
         tierTries = 0
         // Sólo se apunta el nivel si se ha leído: si no, lo leerá ya en partida.
-        plan = if (current == null) null else plan?.takeIf { it.tier == current } ?: TierChoice(current, false, "")
+        plan = if (current == null) null else plan?.takeIf { it.tier == current } ?: TierChoice(current, false)
         if (settings.gemAdsEnabled && settings.storeGemAdsEnabled && calibration.storeAd != null && !storeChecked) {
             say(BotEvent.GIFT)
             device.tap(calibration.storeAd!!.tab)
+            pendingGemBalance = null
             storeSearching = false
             delay(1000)
             return
@@ -467,7 +480,7 @@ class BotEngine(
     private fun unlocked(tier: Int) {
         memory.raiseMaxTier(tier)
         tierCeiling = Int.MAX_VALUE
-        memory.brain = memory.brain.withLog("${clock(now())} 🔓 Ya tienes el Nivel $tier: lo añado a los niveles que elijo")
+        memory.brain = memory.brain.withLog(Journal.UNLOCK.line(tier, time = clock(now())))
     }
 
     private suspend fun onGameOver(screen: ScreenDef) {
@@ -499,9 +512,9 @@ class BotEngine(
         val choice = decideTier(current)
         val home = screen.homeTap
         val sameTier = choice == null || current == null || choice.tier == current
-        val betweenRuns = (settings.gemAdsEnabled && settings.storeGemAdsEnabled && calibration.storeAd != null && !storeChecked) ||
-            (preparesCards() && !(sameTier && deckAlreadyOn(current)))
-        if (home != null && (betweenRuns || (choice != null && current != null && choice.tier != current))) {
+        val checkStore = settings.gemAdsEnabled && settings.storeGemAdsEnabled && calibration.storeAd != null && !storeChecked
+        val prepareCards = preparesCards() && !(sameTier && deckAlreadyOn(current))
+        if (home != null && shouldReturnHome(sameTier, checkStore, prepareCards)) {
             // Para cambiar de nivel hay que ir al inicio; allí se mueven las flechas.
             plan = choice
             tierTries = 0
@@ -511,7 +524,7 @@ class BotEngine(
             delay(3000)
             return
         }
-        plan = current?.let { t -> choice?.takeIf { it.tier == t } ?: TierChoice(t, false, "") }
+        plan = current?.let { t -> choice?.takeIf { it.tier == t } ?: TierChoice(t, false) }
         val tap = screen.tap ?: return say(BotEvent.RETRY)
         delay(1000)
         device.tap(tap)
@@ -537,6 +550,15 @@ class BotEngine(
 
     private suspend fun onStore(shot: Shot) {
         val layout = calibration.storeAd ?: return say(BotEvent.SHOP)
+        val previous = pendingGemBalance
+        pendingGemBalance = null
+        if (previous != null && layout.gemBalance != null) {
+            val after = reader.read(shot, layout.gemBalance)?.let(NumberParser::parseInt)
+            if (verifiedStoreReward(previous, after)) {
+                trace("Free store reward confirmed: $previous -> $after")
+                say(BotEvent.STORE_RECEIVED)
+            } else trace("Free store reward not confirmed: $previous -> $after")
+        }
         if (!settings.gemAdsEnabled || !settings.storeGemAdsEnabled || storeChecked) {
             device.tap(layout.battleTab)
             delay(1000)
@@ -551,18 +573,19 @@ class BotEngine(
         val dy = BetweenRuns.locate(shot.frame, layout.offer, layout.area)
         if (dy != null) {
             val video = layout.video.shifted(dy)
-            if (video.box.bottom > layout.area.bottom && ++storePages < 8) {
+            val action = layout.action(shot.frame, dy, settings.matchThreshold)
+            if (action == StoreAction.SCROLL && ++storePages < 8) {
                 BetweenRuns.down(device, layout.area)
                 return
             }
             // El anuncio no siempre está disponible; un contador o botón distinto no sirve.
             storeChecked = true
             storeNextCheckAt = now() + STORE_RECHECK_MS
-            if (video.box.top >= layout.area.top && video.box.bottom <= layout.area.bottom &&
-                video.distance(shot.frame) <= settings.matchThreshold && video.similarity(shot.frame) >= 0.85) {
+            if (action == StoreAction.VIDEO || action == StoreAction.CLAIM) {
                 adStartedAt = now()
                 say(BotEvent.SHOP_AD)
-                trace("Tienda: anuncio gratuito de 20 gemas solicitado")
+                pendingGemBalance = layout.gemBalance?.let { reader.read(shot, it)?.let(NumberParser::parseInt) }
+                trace("Free store reward requested: $action, payout unverified")
                 device.tap(video.box.center)
                 delay(1500)
             } else {
@@ -631,7 +654,7 @@ class BotEngine(
     /** Al desbloquear un espacio el contador pasa de «4/4» a «4/5»: los mazos crecen con él. */
     private suspend fun withCapacity(layout: CardLayout, equipment: CardEquipment): CardLayout {
         val n = equipment.capacity(layout)?.takeIf { it != layout.slots } ?: return layout
-        memory.brain = memory.brain.withLog("${clock(now())} 🃏 Ahora tienes $n espacios de cartas (antes ${layout.slots})")
+        memory.brain = memory.brain.withLog(Journal.SLOTS.line(n, time = clock(now())))
         trace("Capacidad de cartas: ${layout.slots} → $n")
         return layout.withCapacity(n)
     }
@@ -647,7 +670,7 @@ class BotEngine(
         cardAttempts = 0
         cardsReviewed = false
         cardsPausedUntil = now() + CARD_PAUSE_MS
-        memory.brain = memory.brain.withLog("${clock(now())} ⚠ No pude preparar las cartas: juego ${CARD_PAUSE_MS / 60_000} min con el mazo puesto, sin aprender con ellas")
+        memory.brain = memory.brain.withLog(Journal.CARDS.line(CARD_PAUSE_MS / 60_000, time = clock(now())))
         say(BotEvent.CARDS_FAILED, CARD_PAUSE_MS / 60_000)
         calibration.cards?.let { device.tap(it.battleTab) }
         delay(1000)
@@ -668,7 +691,7 @@ class BotEngine(
                 s.copy(champion = s.champion.copy(cards = layout?.fit(s.champion.cards)),
                     challenger = if (brain.learningContext != context) null else s.challenger,
                     championScores = emptyList(), challengerScores = emptyList())
-                    .withLog("↺ Cambió el objetivo, los espacios de cartas o los anuncios: nuevos pares, conservo las compras aprendidas")
+                    .withLog(Journal.PAIRS.line())
             })
         }
         val stage = if (settings.adaptiveGrowth) GrowthPolicy.default.select(tier, memory.runs, calibration.availableUpgrades()) else null
@@ -683,7 +706,7 @@ class BotEngine(
             val challenger = current.challenger
             if (challenger != null && layout.fit(challenger.cards) != challenger.cards) {
                 current = current.copy(challenger = null, championScores = emptyList(), challengerScores = emptyList())
-                    .withLog("↺ ${challenger.id} usaba una carta que no encuentro: pruebo otra retadora")
+                    .withLog(Journal.MISSING.line(challenger.id))
             }
         }
         val (state, strategy) = Learner(settings.minPairs, settings.maxPairs, random = random).next(
