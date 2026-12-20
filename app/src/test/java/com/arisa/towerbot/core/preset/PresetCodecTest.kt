@@ -11,6 +11,19 @@ class PresetCodecTest {
     private val korean = File("src/main/assets/presets/ko-1080x2400.json")
     private val preset get() = korean.inputStream().use(PresetCodec::read)
 
+    @Test fun tabletSeparatesRetryAndHomeOnlyResults() {
+        val tablet = File(korean.parentFile, "ko-1200x1920.json").inputStream().use(PresetCodec::read)
+        val results = tablet.screensOf(ScreenRole.GAME_OVER)
+        val retry = results.single { it.tap != it.homeTap }
+        val home = results.single { it.tap == it.homeTap }
+        assertEquals(Pt(600, 1418), home.tap)
+        assertEquals(Pt(365, 1418), retry.tap)
+        assertEquals(Pt(833, 1418), retry.homeTap)
+        val label = retry.anchors.last().box
+        assertTrue(label.left >= 146 && label.right <= 580 && label.top >= 1346 && label.bottom <= 1484)
+        assertTrue(retry.waveBox!!.bottom < retry.tierBox!!.top)
+    }
+
     @Test fun koreanRewardsUseSeparateTargets() {
         val c = preset
         val store = requireNotNull(c.storeAd)
