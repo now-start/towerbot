@@ -135,7 +135,7 @@ class Learner(
                 base.copy(id = id, parentId = base.id, cards = nextDeck, note = "Cartas: $removed → $added")
             } else Mutator.mutate(base, available, random, id, deathWaves)
             mutation.also {
-                s = s.copy(challenger = it).withLog("🧪 Pruebo ${it.id}: ${it.note}")
+                s = s.copy(challenger = it).withLog(Journal.TRIAL.line(it.id))
             }
         }
         val strategy = if (s.challengerScores.size < s.championScores.size) challenger else s.champion
@@ -152,13 +152,12 @@ class Learner(
         if (s.championScores.size != s.challengerScores.size) return s
 
         val r = Duel.judge(s.championScores, s.challengerScores, minPairs, maxPairs, minGain)
-        val detail = "${pct(r.gain)} en $unit de media en ${r.pairs} ${if (r.pairs == 1) "par" else "pares"}" +
-            if (r.pairs >= 2) " (entre ${pct(r.low)} y ${pct(r.high)})" else ""
+        val detail = pct(r.gain) + if (r.pairs >= 2) " (${pct(r.low)} … ${pct(r.high)})" else ""
         s = when (r.verdict) {
             Duel.Verdict.CONTINUE -> return s
             Duel.Verdict.ACCEPT -> s.copy(champion = challenger, generation = s.generation + 1)
-                .withLog("✅ ${challenger.id} gana: $detail. ${challenger.note}")
-            Duel.Verdict.REJECT -> s.withLog("❌ ${challenger.id} descartada: $detail")
+                .withLog(Journal.WIN.line(challenger.id, detail, r.pairs, unit))
+            Duel.Verdict.REJECT -> s.withLog(Journal.LOSS.line(challenger.id, detail, r.pairs, unit))
         }
         return s.copy(challenger = null, championScores = emptyList(), challengerScores = emptyList())
     }

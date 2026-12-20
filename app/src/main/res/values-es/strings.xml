@@ -292,7 +292,7 @@
     <string name="event_battle">"Falta calibrar BATALLA"</string>
     <string name="event_switch">"Cambio al nivel %1$s desde el %2$s"</string>
     <string name="event_gift">"Reviso las 20 gemas gratis"</string>
-    <string name="event_read_tier">"Leo el nivel antes de preparar cartas"</string>
+    <string name="event_read_tier">"Verificando el nivel antes de iniciar. Revisa la calibración si persiste."</string>
     <string name="event_cards">"Compruebo cartas del nivel %1$s"</string>
     <string name="event_start">"Empiezo partida · Nivel %1$s"</string>
     <string name="event_home">"Vuelvo al inicio para la próxima partida"</string>
@@ -338,4 +338,22 @@
     <string name="inactive_setup">"Se omiten cartas y recompensas sin calibrar."</string>
     <string name="auto_fit">"Ajuste automático · %1$s"</string>
     <string name="blend_info">"Se usan %1$s y %2$s. Verifica los controles antes de iniciar."</string>
+    <string name="event_unknown_detail">"Sin identificar durante %1$s s. Última %5$s · candidata %2$s · error de color %3$s%% · forma %4$s%%. Revisa la calibración o vuelve a ajustarla."</string>
+    <string name="reward_pending">"20 gemas solicitadas · abono sin verificar"</string>
+    <string name="journal_wait">"Sin datos suficientes. Sigo en el nivel %1$s."</string>
+    <string name="journal_best">"El nivel %1$s ofrece el mejor rendimiento."</string>
+    <string name="journal_try">"Pruebo el nivel %1$s"</string>
+    <string name="journal_fallback">"Nivel %1$s no disponible. Juego el nivel %2$s."</string>
+    <string name="journal_unlock">"Nivel %1$s desbloqueado"</string>
+    <string name="journal_slots">"Ahora hay %1$s espacios de cartas"</string>
+    <string name="journal_cards">"Uso las cartas equipadas durante %1$s min sin aprender."</string>
+    <string name="journal_reset">"Estrategias iniciales restauradas"</string>
+    <string name="journal_pairs">"Cambios de ajustes. Reinicio las comparaciones."</string>
+    <string name="journal_missing">"Falta una carta en %1$s. Pruebo otra estrategia."</string>
+    <string name="journal_trial">"Probando %1$s"</string>
+    <string name="journal_win">"Elegida %1$s · %2$s en %3$s pares · %4$s"</string>
+    <string name="journal_loss">"Descartada %1$s · %2$s en %3$s pares · %4$s"</string>
+    <string name="journal_changes">"Comparación con %1$s"</string>
+    <string name="reward_received">"20 gemas de la tienda recibidas"</string>
+    <string name="journal_rate">"Monedas/min"</string>
 </resources>

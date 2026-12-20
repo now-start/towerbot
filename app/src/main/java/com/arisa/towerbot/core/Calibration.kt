@@ -51,7 +51,16 @@ data class ScreenDef(
     val tierNext: Pt? = null,
     /** Confirmación de monedas: aspecto de «Inactiva», para salir si ya hay bonus. */
     val adAvailable: Template? = null,
+    val tierDigits: Map<Int, Template> = emptyMap(),
 )
+
+/** Accept only a unique strong digit match in the calibrated home screen. */
+internal fun ScreenDef.visualTier(frame: Frame): Int? {
+    if (role != ScreenRole.HOME) return null
+    return tierDigits.entries.singleOrNull { (_, digit) ->
+        digit.distance(frame) <= 0.06 && digit.similarity(frame) >= 0.90
+    }?.key
+}
 
 /**
  * Una mejora de la lista. [look] es cómo se ve [box] (su nombre, que nunca cambia):

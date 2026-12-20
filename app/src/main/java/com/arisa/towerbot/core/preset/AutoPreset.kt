@@ -32,11 +32,23 @@ object AutoPreset {
         return if (t <= 0.5) Match(low.name, high.name, t) else Match(high.name, low.name, 1 - t)
     }
 
+    // A transformed welcome dialog must retain distinct title and close targets.
+    private fun safeDialogs(preset: Calibration): Calibration {
+        val screens = preset.screens.filter { screen ->
+            if (screen.id != "daily-welcome-ko") return@filter true
+            val tap = screen.tap ?: return@filter false
+            if (screen.role != ScreenRole.POPUP || screen.anchors.size != 2) return@filter false
+            val (title, close) = screen.anchors.map { it.box }
+            !title.overlaps(close) && close.covers(tap) && title.right < close.left
+        }
+        return if (screens.size == preset.screens.size) preset else preset.copy(screens = screens)
+    }
+
     fun fit(match: Match, w: Int, h: Int, load: (String) -> Calibration): Calibration {
         val main = PresetScaler(load(match.primary), w, h).fit()
-        val alternate = match.secondary ?: return main
+        val alternate = match.secondary ?: return safeDialogs(main)
         val other = PresetScaler(load(alternate), w, h).fit()
-        return PresetBlend(match.fraction).combine(main, other)
+        return safeDialogs(PresetBlend(match.fraction).combine(main, other))
     }
 
     fun prepare(

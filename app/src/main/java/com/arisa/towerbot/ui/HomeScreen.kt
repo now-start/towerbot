@@ -139,7 +139,7 @@ fun HomeScreen(navigate: (Route) -> Unit) {
                 Text(stringResource(R.string.generation, t, l.generation, l.champion.id), style = MaterialTheme.typography.bodySmall)
             }
             Text(stringResource(R.string.valid, runs.count { it.counted }, runs.size), style = MaterialTheme.typography.bodySmall)
-            brain.log.lastOrNull()?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
+            brain.log.lastOrNull()?.let { Text(journalText(it), style = MaterialTheme.typography.bodySmall) }
         }
 
         Row(

@@ -1,6 +1,7 @@
 package com.arisa.towerbot.core
 
 import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -161,6 +162,27 @@ private class FakeMemory(override val calibration: Calibration, override val set
 
 @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
 class BotEngineTest {
+    @Test fun unchangedPopupDoesNotReceiveRepeatedTaps() = runTest {
+        val game = FakeGame(mapOf(1 to 45), mapOf(1 to 1500.0))
+        val home = calibration().screensOf(ScreenRole.HOME).single()
+        val popup = home.copy(role = ScreenRole.POPUP, id = "welcome", tap = Pt(80, 10))
+        val memory = FakeMemory(calibration().copy(screens = listOf(popup)), BotSettings())
+        val taps = mutableListOf<Pt>()
+        val guarded = object : Device by game {
+            override suspend fun tap(p: Pt) { taps += p }
+        }
+        val status = MutableStateFlow(BotStatus())
+        val bot = launch {
+            BotEngine(guarded, memory, reader(game), status, now = { testScheduler.currentTime })
+                .runLoop(60_000L)
+        }
+        testScheduler.advanceTimeBy(40_000L)
+        assertEquals(BotEvent.UNKNOWN, status.value.message?.event)
+        bot.join()
+        assertEquals(listOf(popup.tap), taps)
+        assertEquals(BotEvent.DEADLINE, status.value.message?.event)
+    }
+
     @Test fun unknownScreenWaitsWithoutTouchingTheGame() = runTest {
         val game = FakeGame(mapOf(1 to 45), mapOf(1 to 1500.0))
         val memory = FakeMemory(calibration().copy(screens = emptyList()), BotSettings())
@@ -294,7 +316,7 @@ class BotEngineTest {
         assertTrue("sin mazo comprobado no cuenta para aprender", deaths.isNotEmpty() && deaths.none { it.counted })
         // Lo intenta al arrancar y otra vez pasada la hora de pausa, no en cada muerte.
         assertEquals("visitas a Cartas", 2, game.cardsVisits)
-        assertEquals(2, memory.brain.log.count { "No pude preparar las cartas" in it })
+        assertEquals(2, memory.brain.log.count { Journal.decode(it)?.second == Journal.CARDS })
     }
 
     @Test fun `al jugar el siguiente nivel lo suma a los niveles que elige`() = runTest {
@@ -311,7 +333,7 @@ class BotEngineTest {
         BotEngine(game, memory, reader(game), MutableStateFlow(BotStatus()), now = { testScheduler.currentTime })
             .runLoop(5 * 60_000L)
         assertEquals(4, raised)
-        assertTrue(memory.brain.log.any { "Nivel 4" in it })
+        assertTrue(memory.brain.log.any { Journal.decode(it)?.third?.firstOrNull() == "4" })
     }
 
     private fun calibration(): Calibration {
@@ -366,6 +388,26 @@ class BotEngineTest {
         assertTrue(game.purchases > 0)
         assertTrue(memory.runs.any { requireNotNull(it.purchaseAttempts) > it.purchases })
         assertEquals(game.purchases + game.brokeTaps, memory.runs.sumOf { requireNotNull(it.purchaseAttempts) })
+    }
+
+    @Test fun unreadableHomeTierWaitsForConfirmationBeforeSwitching() = runTest {
+        val game = FakeGame(mapOf(1 to 100, 2 to 100), mapOf(1 to 1500.0, 2 to 500.0), tier = 2)
+        val memory = FakeMemory(calibration(), BotSettings(exploreShare = 0.0))
+        memory.addRun(RunRecord(-1_500_000L, 0L, 130, 55430.0, 2217.2, "starter", true, 269,
+            "muerte", tier = 1, gained = 55430.0, minutes = 25.0))
+        val honest = reader(game)
+        var misses = 0
+        val unreliable = NumberReader { shot, box ->
+            if (box == tierBox && game.state == "home" && misses++ < 4) null else honest.read(shot, box)
+        }
+        BotEngine(game, memory, unreliable, MutableStateFlow(BotStatus()), now = { testScheduler.currentTime })
+            .runLoop(4_000L)
+        assertTrue(game.played.isEmpty())
+        assertEquals(2, game.tier)
+        BotEngine(game, memory, unreliable, MutableStateFlow(BotStatus()), now = { testScheduler.currentTime })
+            .runLoop(30_000L)
+        assertTrue(misses > 4)
+        assertEquals(1, game.played.first())
     }
 
     @Test fun singleBattleStopsOnFirstDefeat() = runTest {
@@ -427,7 +469,7 @@ class BotEngineTest {
         assertTrue("debería pasar casi todo el tiempo en el Nivel 2: $minutes", share2 > 0.6)
         val exploring = runs.filter { it.explore }.sumOf { it.minutes ?: 0.0 } / total
         assertTrue("exploró el ${(exploring * 100).toInt()} % del tiempo", exploring < 0.3)
-        assertTrue(memory.brain.log.any { it.contains("Pruebo el Nivel 3") })
+        assertTrue(memory.brain.log.any { it.endsWith("|TRY|3") })
     }
 
     @Test fun `si el siguiente nivel no esta desbloqueado lo intenta una vez y sigue jugando`() = runTest {
@@ -435,7 +477,7 @@ class BotEngineTest {
         val memory = FakeMemory(calibration(), BotSettings(maxTier = 1))
         BotEngine(game, memory, reader(game), MutableStateFlow(BotStatus()), now = { testScheduler.currentTime }, random = Random(3))
             .runLoop(stopAt = 60 * 60_000L)
-        assertEquals(1, memory.brain.log.count { it.contains("Aún no tienes el Nivel 2") })
+        assertEquals(1, memory.brain.log.count { it.contains("|FALLBACK|2|") })
         assertTrue(game.played.size >= 3 && game.played.all { it == 1 })
     }
 

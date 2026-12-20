@@ -37,7 +37,7 @@ internal fun BotMessage.render(context: Context): String {
         BotEvent.OPEN_AD -> R.string.event_open_ad
         BotEvent.RESUME -> R.string.event_resume
         BotEvent.EXIT_AD -> R.string.event_exit_ad
-        BotEvent.UNKNOWN -> R.string.event_unknown
+        BotEvent.UNKNOWN -> if (arguments.size == 5) R.string.event_unknown_detail else R.string.event_unknown
         BotEvent.BATTLE -> R.string.event_battle
         BotEvent.SWITCH -> R.string.event_switch
         BotEvent.GIFT -> R.string.event_gift
@@ -47,7 +47,8 @@ internal fun BotMessage.render(context: Context): String {
         BotEvent.HOME -> R.string.event_home
         BotEvent.RETRY -> R.string.event_retry
         BotEvent.SHOP -> R.string.event_shop
-        BotEvent.SHOP_AD -> R.string.event_shop_ad
+        BotEvent.SHOP_AD -> R.string.reward_pending
+        BotEvent.STORE_RECEIVED -> R.string.reward_received
         BotEvent.COOLDOWN -> R.string.event_cooldown
         BotEvent.NO_GIFT -> R.string.event_no_gift
         BotEvent.INVENTORY -> R.string.event_inventory
@@ -63,6 +64,7 @@ internal fun BotMessage.render(context: Context): String {
     val args = arguments.mapIndexed { index, value ->
         when {
             value is AdReward -> value.displayName(context)
+            value is com.arisa.towerbot.core.ScreenRole -> value.displayName(context)
             event == BotEvent.FINISHED && index == 0 -> context.endReason(value.toString())
             else -> value ?: "?"
         }

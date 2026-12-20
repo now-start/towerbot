@@ -102,14 +102,35 @@ class BotService : AccessibilityService() {
     fun startBot(oneBattle: Boolean = false) {
         if (isRunning) return
         val store = TowerBotApp.store
-        val missing = store.calibration.missing()
-        if (missing.isNotEmpty()) {
-            notify(getString(R.string.missing, missing.first().description(this)))
-            return
-        }
-        val engine = BotEngine(device, store, TextReader, TowerBotApp.status, trace = { Log.d(TAG, it) })
         val job = scope.launch {
             try {
+                // The overlay can start before MainActivity has prepared the new bundled data.
+                val current = store.calibration
+                if (current.autoPreset != null || current == com.arisa.towerbot.core.Calibration()) {
+                    val next = withContext(Dispatchers.IO) {
+                        try {
+                            val bounds = getSystemService(android.view.WindowManager::class.java).maximumWindowMetrics.bounds
+                            BundledPresets(assets).automatic(current, resources.configuration.locales[0].language,
+                                minOf(bounds.width(), bounds.height()), maxOf(bounds.width(), bounds.height()))
+                        } catch (e: kotlinx.coroutines.CancellationException) {
+                            throw e
+                        } catch (e: Exception) {
+                            Log.w(TAG, "Preset refresh failed, keeping current calibration", e)
+                            null
+                        }
+                    }
+                    if (next != null) store.installAutomaticPreset(current, next)
+                }
+                val calibration = store.calibration
+                val missing = calibration.missing().firstOrNull()
+                if (missing != null) {
+                    notify(getString(R.string.missing, missing.description(this@BotService)))
+                    return@launch
+                }
+                withContext(Dispatchers.Main) {
+                    if (device.foregroundPackage() != calibration.gamePackage) device.launchGame(calibration.gamePackage)
+                }
+                val engine = BotEngine(device, store, TextReader, TowerBotApp.status, trace = { Log.d(TAG, it) })
                 engine.runLoop(store.nextStopAt(), oneBattle)
             } catch (e: kotlinx.coroutines.CancellationException) {
                 throw e
@@ -128,7 +149,6 @@ class BotService : AccessibilityService() {
                 }
             }
         }
-        if (device.foregroundPackage() != store.calibration.gamePackage) device.launchGame(store.calibration.gamePackage)
     }
 
     fun stopBot() {

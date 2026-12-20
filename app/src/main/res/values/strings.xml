@@ -292,7 +292,7 @@
     <string name="event_battle">"Calibrate Battle"</string>
     <string name="event_switch">"Switching to tier %1$s from %2$s"</string>
     <string name="event_gift">"Checking the 20 free shop gems"</string>
-    <string name="event_read_tier">"Reading tier before preparing cards"</string>
+    <string name="event_read_tier">"Checking tier before starting. Check calibration if this persists."</string>
     <string name="event_cards">"Checking tier %1$s cards"</string>
     <string name="event_start">"Starting battle · Tier %1$s"</string>
     <string name="event_home">"Returning home for next battle"</string>
@@ -338,4 +338,22 @@
     <string name="inactive_setup">"Uncalibrated rewards and cards are skipped."</string>
     <string name="auto_fit">"Automatic fit · %1$s"</string>
     <string name="blend_info">"Using %1$s and %2$s. Verify the controls before starting."</string>
+    <string name="event_unknown_detail">"Unknown for %1$s s. Last %5$s · closest %2$s · color error %3$s%% · shape %4$s%%. Check calibration or reapply automatic fit."</string>
+    <string name="reward_pending">"20 gems requested · payout unverified"</string>
+    <string name="journal_wait">"Not enough data. Continuing on tier %1$s."</string>
+    <string name="journal_best">"Tier %1$s has the best return."</string>
+    <string name="journal_try">"Trying tier %1$s"</string>
+    <string name="journal_fallback">"Tier %1$s unavailable. Playing tier %2$s."</string>
+    <string name="journal_unlock">"Tier %1$s unlocked"</string>
+    <string name="journal_slots">"Card slots increased to %1$s"</string>
+    <string name="journal_cards">"Using equipped cards for %1$s min. Card learning paused."</string>
+    <string name="journal_reset">"Restored default strategies"</string>
+    <string name="journal_pairs">"Settings changed. Restarting comparisons."</string>
+    <string name="journal_missing">"Card missing in %1$s. Trying another strategy."</string>
+    <string name="journal_trial">"Testing %1$s"</string>
+    <string name="journal_win">"Selected %1$s · %2$s over %3$s pairs · %4$s"</string>
+    <string name="journal_loss">"Rejected %1$s · %2$s over %3$s pairs · %4$s"</string>
+    <string name="journal_changes">"Compared with %1$s"</string>
+    <string name="reward_received">"Received 20 store gems"</string>
+    <string name="journal_rate">"Coins/min"</string>
 </resources>

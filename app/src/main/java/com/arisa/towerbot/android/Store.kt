@@ -50,11 +50,13 @@ class Store(private val dir: File) : BotMemory {
         save("runs.json", ListSerializer(RunRecord.serializer()), _runs.value)
     }
 
+    @Synchronized
     fun updateCalibration(change: (Calibration) -> Calibration) {
         _calibration.update { change(it).copy(autoPreset = null) }
         save("calibration.json", Calibration.serializer(), _calibration.value)
     }
 
+    @Synchronized
     fun installAutomaticPreset(original: Calibration, fitted: Calibration) {
         if (original == Calibration() && File(dir, "calibration.json").exists()) return
         if (_calibration.compareAndSet(original, fitted)) {
@@ -71,7 +73,7 @@ class Store(private val dir: File) : BotMemory {
 
     /** Olvida lo aprendido de las estrategias (el historial de partidas se queda). */
     fun resetLearner() {
-        brain = BrainState().withLog("↺ Vuelvo al plan de los PDF en todos los niveles")
+        brain = BrainState().withLog(com.arisa.towerbot.core.Journal.RESET.line())
     }
 
     /** El próximo momento en que toca la hora de parar, o null si no hay hora de parar. */

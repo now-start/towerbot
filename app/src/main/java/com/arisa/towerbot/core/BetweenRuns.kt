@@ -11,6 +11,8 @@ data class StoreAdLayout(
     /** Sólo el recuadro gratuito de 20 gemas, separado del botón del video. */
     val offer: Template,
     val video: Template,
+    val claim: Template? = null,
+    val gemBalance: Box? = null,
 )
 
 @Serializable

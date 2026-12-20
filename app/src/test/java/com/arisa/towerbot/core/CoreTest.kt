@@ -203,6 +203,9 @@ class TierTest {
         assertEquals(12, NumberParser.parseTier("Tier 12"))
         assertEquals(2, NumberParser.parseTier("2"))
         assertNull(NumberParser.parseTier("Oleada 358"))
+        for (invalid in listOf("티어 0", "Tier 31", "Nivel 125", "웨이브 2", "x1.8", "2 / 30")) {
+            assertNull(invalid, NumberParser.parseTier(invalid))
+        }
     }
 
     @Test fun `el contador de monedas ignora lecturas imposibles`() {
@@ -248,6 +251,16 @@ class TierTest {
         val second = TierPlanner.choose(explored, now, 3, 0.15, current = 3)
         assertEquals(1, second.tier)
         assertFalse(second.explore)
+    }
+
+    @Test fun avoidsRepeatingKnownLowerYieldUntilNextDay() {
+        val one = run(1, 25.0, 55_430.0)
+        val two = List(3) { run(2, 1.0, 1_410.0) }
+        val plan = TierPlanner.choose(two + one, now, 2, 0.15, current = 2)
+        assertEquals(1, plan.tier)
+        assertFalse(plan.explore)
+        assertEquals(2, TierPlanner.choose(two + one, now + TierPlanner.SHARE_WINDOW_MS, 2, 0.15, 1).tier)
+        assertEquals(2, TierPlanner.choose(two + run(1, 25.0, 1000.0), now, 2, 0.15, 1).tier)
     }
 
     @Test fun `lo reciente pesa mas que lo viejo`() {
