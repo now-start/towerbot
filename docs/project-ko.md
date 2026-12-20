@@ -1,6 +1,6 @@
 # TowerBot 프로젝트 안내
 
-이 문서는 [0.5.3 후보](https://github.com/now-start/towerbot/milestone/2)를 기준으로 합니다. 설치할 수 있는 최신 정식 버전과 변경 내용은 [Releases](https://github.com/now-start/towerbot/releases/latest)에서 확인하세요.
+이 문서는 [0.5.3 정식판](https://github.com/now-start/towerbot/milestone/2)를 기준으로 합니다. 설치할 수 있는 최신 정식 버전과 변경 내용은 [Releases](https://github.com/now-start/towerbot/releases/latest)에서 확인하세요.
 
 | 필요한 작업 | 먼저 볼 문서 |
 |---|---|
@@ -43,4 +43,4 @@ CI는 JDK 21과 Android SDK 37을 사용합니다. Windows에서는 저장소 �
 
 출시 전에는 태그가 병합 커밋을 가리키는지 확인하고 다운로드한 APK의 SHA-256을 배포 체크섬과 비교합니다. 이전 버전이 설치된 기기에서 업데이트 후 설정과 기록 보존, 자동 프리셋 갱신, 한 판 정지와 연속 재시작을 각각 검사합니다. 무료 보상은 터치 기록과 수령 전후 잔액을 구분해 기록합니다.
 
-0.5.2 태블릿에서 패배 후 홈을 거쳐 다음 전투가 시작된 것을 확인했습니다. 0.5.3 후보는 로컬 및 캡처 기반 검증 단계이며 태블릿 업데이트와 실전 검증은 남아 있습니다.
+0.5.2 태블릿에서 패배 후 홈을 거쳐 다음 전투가 시작된 것을 확인했습니다. 0.5.3의 태블릿 검증 결과와 남은 조건은 [오류 재현과 검증](verification-0.5.3-ko.md)에서 확인하세요.
