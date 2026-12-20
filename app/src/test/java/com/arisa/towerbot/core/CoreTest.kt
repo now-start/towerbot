@@ -203,6 +203,9 @@ class TierTest {
         assertEquals(12, NumberParser.parseTier("Tier 12"))
         assertEquals(2, NumberParser.parseTier("2"))
         assertNull(NumberParser.parseTier("Oleada 358"))
+        for (invalid in listOf("티어 0", "Tier 31", "Nivel 125", "웨이브 2", "x1.8", "2 / 30")) {
+            assertNull(invalid, NumberParser.parseTier(invalid))
+        }
     }
 
     @Test fun `el contador de monedas ignora lecturas imposibles`() {

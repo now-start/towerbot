@@ -23,11 +23,13 @@ object NumberParser {
      * El nivel de «Nivel 3» (o «Tier 3»). El lector a veces cambia el 1 por l, I o |.
      * Sin la palabra, acepta un número suelto pequeño.
      */
+    private val tierLabel = Regex("""(?:nivel|tier|티어)\s*([0-9lI|]{1,2})(?![\w.,])""", RegexOption.IGNORE_CASE)
+    private val tierDigits = Regex("""[0-9]{1,2}""")
+
     fun parseTier(text: String): Int? {
-        Regex("""(?:nivel|tier|티어)\s*([0-9lI|]{1,2})""", RegexOption.IGNORE_CASE).find(text)?.let { m ->
-            return m.groupValues[1].map { if (it.isDigit()) it else '1' }.joinToString("").toIntOrNull()
-        }
-        return parseInt(text)?.takeIf { it in 1..30 }
+        val label = tierLabel.find(text)
+        val digits = label?.groupValues?.get(1) ?: text.trim().takeIf { it.matches(tierDigits) } ?: return null
+        return digits.map { if (it.isDigit()) it else '1' }.joinToString("").toIntOrNull()?.takeIf { it in 1..30 }
     }
 
     /** El primer entero, para la oleada. */

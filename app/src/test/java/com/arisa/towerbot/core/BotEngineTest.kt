@@ -1,6 +1,7 @@
 package com.arisa.towerbot.core
 
 import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -161,6 +162,27 @@ private class FakeMemory(override val calibration: Calibration, override val set
 
 @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
 class BotEngineTest {
+    @Test fun unchangedPopupDoesNotReceiveRepeatedTaps() = runTest {
+        val game = FakeGame(mapOf(1 to 45), mapOf(1 to 1500.0))
+        val home = calibration().screensOf(ScreenRole.HOME).single()
+        val popup = home.copy(role = ScreenRole.POPUP, id = "welcome", tap = Pt(80, 10))
+        val memory = FakeMemory(calibration().copy(screens = listOf(popup)), BotSettings())
+        val taps = mutableListOf<Pt>()
+        val guarded = object : Device by game {
+            override suspend fun tap(p: Pt) { taps += p }
+        }
+        val status = MutableStateFlow(BotStatus())
+        val bot = launch {
+            BotEngine(guarded, memory, reader(game), status, now = { testScheduler.currentTime })
+                .runLoop(60_000L)
+        }
+        testScheduler.advanceTimeBy(40_000L)
+        assertEquals(BotEvent.UNKNOWN, status.value.message?.event)
+        bot.join()
+        assertEquals(listOf(popup.tap), taps)
+        assertEquals(BotEvent.DEADLINE, status.value.message?.event)
+    }
+
     @Test fun unknownScreenWaitsWithoutTouchingTheGame() = runTest {
         val game = FakeGame(mapOf(1 to 45), mapOf(1 to 1500.0))
         val memory = FakeMemory(calibration().copy(screens = emptyList()), BotSettings())

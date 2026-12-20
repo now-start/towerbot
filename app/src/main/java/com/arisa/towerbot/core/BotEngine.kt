@@ -105,6 +105,7 @@ class BotEngine(
     private var plan: TierChoice? = null
     private var tierTries = 0
     private var lastHomeTier: Int? = null
+    private var pendingPopup: String? = null
     private var lastChoice: TierChoice? = null
 
     /** Si las flechas no pasan de un nivel, es el más alto desbloqueado. */
@@ -267,9 +268,14 @@ class BotEngine(
             onUnknown(shot)
             return
         }
+        val screen = match.screen
+        if (screen.role == ScreenRole.POPUP && pendingPopup == screen.id) {
+            onUnknown(shot)
+            return
+        }
+        if (screen.role != ScreenRole.POPUP) pendingPopup = null
         unknownSince = null
         lastUnknownUpdate = null
-        val screen = match.screen
         lastKnownRole = screen.role
         if (adStartedAt != null && screen.role != ScreenRole.POPUP) {
             trace("De vuelta al juego después del anuncio (recompensa a cargo del juego)")
@@ -278,10 +284,11 @@ class BotEngine(
         }
         if (screen.role in setOf(ScreenRole.HOME, ScreenRole.GAME_OVER) && tryAd(shot)) return
         when (screen.role) {
-            ScreenRole.HOME -> onHome(screen)
+            ScreenRole.HOME -> onHome(screen, shot)
             ScreenRole.IN_RUN -> onInRun(screen, shot)
             ScreenRole.GAME_OVER -> onGameOver(screen)
             ScreenRole.POPUP -> screen.tap?.let {
+                pendingPopup = screen.id
                 say(BotEvent.CLOSING, screen.name)
                 device.tap(it)
                 delay(800)
@@ -421,12 +428,12 @@ class BotEngine(
         return choice
     }
 
-    private suspend fun onHome(screen: ScreenDef) {
+    private suspend fun onHome(screen: ScreenDef, shot: Shot) {
         run?.let { finishRun(it, it.wave.takeIf { w -> w > 0 }, null, "abandonada") }
         run = null
         stats.runOver()
         val tap = screen.tap ?: return say(BotEvent.BATTLE)
-        val shot = device.capture() ?: return
+        // Use the frame that matched HOME so a new dialog cannot supply the tier.
         val visual = screen.visualTier(shot.frame)
         val current = visual ?: readTier(shot, screen.tierBox)
         if (visual != null) trace("Home tier confirmed visually: $visual")
