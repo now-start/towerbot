@@ -91,6 +91,7 @@ class BotEngine(
     private var storeSearching = false
     private var storePages = 0
     private var awaitingReceipt = false
+    private var expectedStoreGems = 20
     private var pendingGemBalance: Int? = null
     private var preparedStrategy: Strategy? = null
     private var preparedTier: Int? = null
@@ -262,9 +263,9 @@ class BotEngine(
             val button = StoreReceipt.button(shot.frame)
             if (button != null) {
                 val amount = reader.read(shot, StoreReceipt.amount(shot.frame))
-                if (amount?.trim() == "20" && device.foregroundPackage() == foreground) {
+                if (amount?.trim() == expectedStoreGems.toString() && device.foregroundPackage() == foreground) {
                     awaitingReceipt = false
-                    trace("Free store receipt: 20, confirming once")
+                    trace("Free store receipt: $expectedStoreGems, confirming once")
                     device.tap(button)
                     delay(1500)
                 } else say(BotEvent.WAIT_REWARD)
@@ -599,7 +600,7 @@ class BotEngine(
         pendingGemBalance = null
         if (previous != null && layout.gemBalance != null) {
             val after = reader.read(shot, layout.gemBalance.balanceDigits())?.let(NumberParser::parseInt)
-            if (verifiedStoreReward(previous, after)) {
+            if (verifiedStoreReward(previous, after, expectedStoreGems)) {
                 trace("Free store reward confirmed: $previous -> $after")
                 say(BotEvent.STORE_RECEIVED)
             } else trace("Free store reward not confirmed: $previous -> $after")
@@ -615,10 +616,12 @@ class BotEngine(
             BetweenRuns.top(device, layout.area)
             return
         }
-        val dy = BetweenRuns.locate(shot.frame, layout.offer, layout.area)
-        if (dy != null) {
+        val found = layout.locateOffer(shot.frame)
+        if (found != null) {
+            val dy = found.dy
             val video = layout.video.shifted(dy)
-            val action = layout.action(shot.frame, dy, settings.matchThreshold)
+            val action = found.layout.action(shot.frame, dy, settings.matchThreshold)
+            trace("Free store card: ${found.amount}, action=$action")
             if (action == StoreAction.SCROLL && ++storePages < 8) {
                 BetweenRuns.down(device, layout.area)
                 return
@@ -629,6 +632,7 @@ class BotEngine(
             if (action == StoreAction.VIDEO || action == StoreAction.CLAIM) {
                 adStartedAt = now()
                 say(BotEvent.SHOP_AD)
+                expectedStoreGems = found.amount
                 awaitingReceipt = action == StoreAction.CLAIM
                 pendingGemBalance = layout.gemBalance?.balanceDigits()?.let { reader.read(shot, it)?.let(NumberParser::parseInt) }
                 trace("Free store reward requested: $action, payout unverified")
