@@ -90,6 +90,7 @@ class BotEngine(
     private var storeNextCheckAt = 0L
     private var storeSearching = false
     private var storePages = 0
+    private var awaitingReceipt = false
     private var pendingGemBalance: Int? = null
     private var preparedStrategy: Strategy? = null
     private var preparedTier: Int? = null
@@ -256,6 +257,20 @@ class BotEngine(
             if (!exitAd(shot)) say(BotEvent.EXTERNAL)
             return
         }
+        if (awaitingReceipt && foreground != null && foreground == calibration.gamePackage &&
+            settings.gemAdsEnabled && settings.storeGemAdsEnabled) {
+            val button = StoreReceipt.button(shot.frame)
+            if (button != null) {
+                val amount = reader.read(shot, StoreReceipt.amount(shot.frame))
+                if (amount?.trim() == "20" && device.foregroundPackage() == foreground) {
+                    awaitingReceipt = false
+                    trace("Free store receipt: 20, confirming once")
+                    device.tap(button)
+                    delay(1500)
+                } else say(BotEvent.WAIT_REWARD)
+                return
+            }
+        }
         val match = ScreenClassifier.classify(shot.frame, calibration.screens, settings.matchThreshold, settings.matchShape)
             ?: stretchedGameOver(shot)
         status.update { it.copy(screen = match?.screen?.name ?: "—") }
@@ -338,6 +353,7 @@ class BotEngine(
     }
 
     private fun endAd() {
+        awaitingReceipt = false
         adStartedAt = null
         lastAdCloseAt = null
         pendingMark = null
@@ -582,7 +598,7 @@ class BotEngine(
         val previous = pendingGemBalance
         pendingGemBalance = null
         if (previous != null && layout.gemBalance != null) {
-            val after = reader.read(shot, layout.gemBalance)?.let(NumberParser::parseInt)
+            val after = reader.read(shot, layout.gemBalance.balanceDigits())?.let(NumberParser::parseInt)
             if (verifiedStoreReward(previous, after)) {
                 trace("Free store reward confirmed: $previous -> $after")
                 say(BotEvent.STORE_RECEIVED)
@@ -613,7 +629,8 @@ class BotEngine(
             if (action == StoreAction.VIDEO || action == StoreAction.CLAIM) {
                 adStartedAt = now()
                 say(BotEvent.SHOP_AD)
-                pendingGemBalance = layout.gemBalance?.let { reader.read(shot, it)?.let(NumberParser::parseInt) }
+                awaitingReceipt = action == StoreAction.CLAIM
+                pendingGemBalance = layout.gemBalance?.balanceDigits()?.let { reader.read(shot, it)?.let(NumberParser::parseInt) }
                 trace("Free store reward requested: $action, payout unverified")
                 device.tap(video.box.center)
                 delay(1500)
