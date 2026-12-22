@@ -276,6 +276,7 @@ class BotEngine(
         if (screen.role != ScreenRole.POPUP) pendingPopup = null
         unknownSince = null
         lastUnknownUpdate = null
+        if (status.value.message?.event == BotEvent.UNKNOWN) say(BotEvent.RUNNING)
         lastKnownRole = screen.role
         if (adStartedAt != null && screen.role != ScreenRole.POPUP) {
             trace("De vuelta al juego después del anuncio (recompensa a cargo del juego)")
