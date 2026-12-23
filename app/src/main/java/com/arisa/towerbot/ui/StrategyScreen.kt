@@ -43,7 +43,11 @@ fun StrategyScreen(onBack: () -> Unit) {
     val settings by store.settingsFlow.collectAsState()
     val status by TowerBotApp.status.collectAsState()
     val available = calibration.availableUpgrades() + status.sessionUpgrades
-    val runs = Farming.comparable(history, Farming.context(settings, calibration, available))
+    val current = Farming.context(settings, calibration, available)
+    val runs = Farming.comparable(history, current)
+    val last = history.lastOrNull { it.counted && it.farmingContext != null }?.farmingContext
+    val showPrevious = !status.running && last != null && last != current
+    val resultsRuns = if (showPrevious) Farming.comparable(history, last ?: current) else runs
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         TopBar(stringResource(R.string.strategy), onBack)
@@ -55,7 +59,8 @@ fun StrategyScreen(onBack: () -> Unit) {
             }
         }
         Section(stringResource(R.string.comparison)) {
-            val results = StrategyResults.summarize(runs)
+            if (showPrevious) Text(stringResource(R.string.last_session_context))
+            val results = StrategyResults.summarize(resultsRuns)
             if (results.isEmpty()) Text(stringResource(R.string.empty))
             results.forEach {
                 Text(stringResource(R.string.performance, it.tier, it.strategy, it.runs,
@@ -92,7 +97,8 @@ fun StrategyScreen(onBack: () -> Unit) {
                 stringResource(R.string.fixed)
             }
             Text(mode, style = MaterialTheme.typography.bodySmall)
-            TierPlanner.stats(runs, 1..settings.maxTier, System.currentTimeMillis()).forEach { Text(tierSummary(it)) }
+            if (showPrevious) Text(stringResource(R.string.last_session_context))
+            TierPlanner.stats(resultsRuns, 1..settings.maxTier, System.currentTimeMillis()).forEach { Text(tierSummary(it)) }
             if (brain.log.isNotEmpty()) Text(stringResource(R.string.decisions), style = MaterialTheme.typography.labelLarge)
             brain.log.takeLast(12).reversed().forEach { Text(journalText(it), style = MaterialTheme.typography.bodySmall) }
         }
