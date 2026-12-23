@@ -1,0 +1,22 @@
+name: Complete farming milestones
+on:
+  push:
+    branches: [roadmap/register-13-16]
+permissions:
+  issues: write
+jobs:
+  milestones:
+    if: github.repository == 'now-start/towerbot'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Close completed milestones once
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          for number in 9 10 11 12; do
+            endpoint="repos/$GITHUB_REPOSITORY/milestones/$number"
+            gh api "$endpoint" | jq -e --arg title "1.$((number - 6)).0" '.title == $title and .open_issues == 0 and .closed_issues >= 2'
+            gh api -X PATCH "$endpoint" -f state=closed --jq '[.title, .state]'
+          done
