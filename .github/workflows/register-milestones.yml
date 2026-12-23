@@ -29,3 +29,4 @@ jobs:
           if ! grep -Fxq '1.6.0' <<< "$titles"; then
             gh api "$endpoint" -f title='1.6.0' -f description='오프라인 강화학습과 실전 검증' --jq '.html_url'
           fi
+          gh api "$endpoint?state=all&per_page=100" --jq '.[] | select(.title | test("^1[.][3456][.]0$")) | .html_url' >> "$GITHUB_STEP_SUMMARY"
