@@ -27,6 +27,7 @@ data class LearnerState(
     val log: List<String> = emptyList(),
     val populationSize: Int = 0,
     val selectionMethod: String = "evolution",
+    val forecast: com.arisa.towerbot.core.simulation.Forecast? = null,
     val evaluations: List<Evaluation> = emptyList(),
     val populationContext: String = "",
 ) {
