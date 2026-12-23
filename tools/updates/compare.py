@@ -28,8 +28,8 @@ def reject(value):
 
 def inspect(folder):
     files = sorted(folder.glob('*.json'))
-    if not CORE <= {p.name for p in files}:
-        raise ValueError('incomplete data directory')
+    if CORE != {p.name for p in files}:
+        raise ValueError('incomplete or unexpected data directory')
     digest = hashlib.sha256()
     result = {}
     for path in files:

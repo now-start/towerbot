@@ -23,6 +23,12 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
+      - name: Validate packaged farming data
+        run: |
+          python3 -B tools/knowledge/validate.py
+          python3 -B tools/updates/compare.py app/src/main/assets/knowledge
+          python3 -B -m unittest discover -s tools/updates
+          python3 -B -m unittest discover -s tools/knowledge
       - name: Install SDK
         run: '"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.0" "build-tools;37.0.0" "build-tools;36.0.0"'
       - name: Check translations, test and build

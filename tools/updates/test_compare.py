@@ -35,6 +35,11 @@ class ComparisonTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'incomplete'):
             compare(DATA, self.target)
 
+    def test_reject_unexpected_json_like_device(self):
+        (self.target / "metadata.json").write_text('{"schemaVersion":1}')
+        with self.assertRaisesRegex(ValueError, "unexpected"):
+            compare(DATA, self.target)
+
     def test_wrong_tab_flags_mismatch(self):
         data = json.loads(self.file.read_text())
         next(row for row in data['upgrades'] if row['id'] == 'DANO')['tab'] = 'UTILITY'
