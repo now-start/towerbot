@@ -781,17 +781,8 @@ class BotEngine(
     private fun chooseStrategy(tier: Int, exploringTier: Boolean = plan?.explore == true): Strategy {
         val context = learningContext()
         val policy = policy()
-        var brain = memory.brain
-        if (brain.adPolicy != policy || brain.learningContext != context) {
-            val layout = calibration.cards.takeIf { settings.cardStrategiesEnabled }
-            brain = brain.copy(adPolicy = policy, learningContext = context, tiers = brain.tiers.mapValues { (_, s) ->
-                // Un espacio nuevo no tira el mazo aprendido: se le añade una carta.
-                s.copy(champion = s.champion.copy(cards = layout?.fit(s.champion.cards)),
-                    challenger = if (brain.learningContext != context && brain.learningContext.startsWith("cycle")) null else s.challenger,
-                    championScores = emptyList(), challengerScores = emptyList())
-                    .withLog(Journal.PAIRS.line())
-            })
-        }
+        var brain = memory.brain.switchContext(context, policy,
+            calibration.cards.takeIf { settings.cardStrategiesEnabled })
         val stage = if (settings.adaptiveGrowth) GrowthPolicy.default.select(tier, comparableRuns(), calibration.availableUpgrades()) else null
         brain = brain.forStage(tier, stage)
         trace("Plan tier=$tier stage=$stage")
@@ -800,7 +791,9 @@ class BotEngine(
         if (layout != null) {
             // Un mazo que no se puede poner (carta leída mal, espacio nuevo) nunca tuvo partidas que conservar.
             val deck = layout.fit(current.champion.cards)
-            if (deck != current.champion.cards) current = current.copy(champion = current.champion.copy(cards = deck))
+            if (deck != current.champion.cards) current = current.copy(
+                champion = current.champion.copy(cards = deck), challenger = null, forecast = null,
+                championScores = emptyList(), challengerScores = emptyList(), evaluations = emptyList())
             val challenger = current.challenger
             if (challenger != null && layout.fit(challenger.cards) != challenger.cards) {
                 current = current.copy(challenger = null, championScores = emptyList(), challengerScores = emptyList())
