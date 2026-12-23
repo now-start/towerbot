@@ -6,6 +6,15 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class UpgradeDiscoveryTest {
+    @Test fun observedKoreanLabelsStayTabSpecific() {
+        assertEquals(Upgrade.MULTI_OBJ, UpgradeRows.identify(Tab.ATTACK, "멀티샷 표적"))
+        assertEquals(Upgrade.FUEGO_RAPIDO_PROB, UpgradeRows.identify(Tab.ATTACK, "고속 발사 확률"))
+        assertEquals(Upgrade.FUEGO_RAPIDO_DUR, UpgradeRows.identify(Tab.ATTACK, "고속 발사 지속 시간"))
+        assertEquals(Upgrade.LAND_MINE_DAMAGE, UpgradeRows.identify(Tab.DEFENSE, "지뢰 대미지"))
+        assertNull(UpgradeRows.identify(Tab.ATTACK, "지뢰 대미지"))
+        assertNull(UpgradeRows.identify(Tab.UTILITY, "패키지 확를"))
+    }
+
     private val area = Box(87, 1252, 1114, 1817)
     private val pixels = IntArray(1200 * 1920)
     private val frame = ArrayFrame(1200, 1920, pixels)

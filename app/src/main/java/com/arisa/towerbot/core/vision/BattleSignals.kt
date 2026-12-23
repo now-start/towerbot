@@ -22,6 +22,21 @@ internal object BattleSignals {
     private fun white(c: Int) =
         (c shr 16 and 255) > 180 && (c shr 8 and 255) > 180 && (c and 255) > 180
 
+    /** A positive sample only. Missing the short-lived bar never rules out a boss. */
+    fun bossBarVisible(frame: Frame): Boolean {
+        if (frame.width != 1200 || frame.height != 1920) return false
+        for (x in 425..795 step 10) {
+            if (!white(frame.argb(x, 26)) || !white(frame.argb(x, 75))) return false
+        }
+        for (y in 35..65 step 5) {
+            if (!white(frame.argb(412, y)) || !white(frame.argb(809, y))) return false
+        }
+        return (430..790 step 10).count { x ->
+            val c = frame.argb(x, 37)
+            (c shr 16 and 255) < 50 && (c shr 8 and 255) > 170 && (c and 255) in 130..200
+        } >= 4
+    }
+
     fun cashBox(frame: Frame): Box? {
         if (frame.width != 1200 || frame.height != 1920) return null
         var error = 0

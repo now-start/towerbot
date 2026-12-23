@@ -47,7 +47,7 @@ internal object RevisionMonitor {
                 require(ids.size == Upgrade.entries.size && ids.toSet().size == ids.size)
             }
         }
-        known = labels
+        known = labels + com.arisa.towerbot.core.vision.UpgradeRows.presetCaptions
         return sha.digest().joinToString("") { "%02x".format(it.toInt() and 255) }
     }
 

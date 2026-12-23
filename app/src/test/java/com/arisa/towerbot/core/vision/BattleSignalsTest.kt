@@ -16,6 +16,16 @@ class BattleSignalsTest {
 
     private val pixels = IntArray(1200 * 1920)
     private val screen = ArrayFrame(1200, 1920, pixels)
+    @Test fun bossBarRequiresBothBordersAndFill() {
+        for (x in 425..795) for (y in listOf(26, 75)) pixels[y * 1200 + x] = 0xffffff
+        for (y in 35..65) for (x in listOf(412, 809)) pixels[y * 1200 + x] = 0xffffff
+        assertFalse(BattleSignals.bossBarVisible(screen))
+        for (x in 430..790) pixels[37 * 1200 + x] = 0x0fddaf
+        assertTrue(BattleSignals.bossBarVisible(screen))
+        pixels[75 * 1200 + 435] = 0
+        assertFalse(BattleSignals.bossBarVisible(screen))
+    }
+
     private fun glyph() {
         // Coarse white-pixel occupancy from a Korean tablet HUD.
         val counts = listOf(

@@ -73,6 +73,7 @@ data class RunRecord(
     val upgradePurchases: Map<Upgrade, Int> = emptyMap(),
     val emergencyCount: Int = 0,
     val lastCashSample: Double? = null,
+    val bossBarSeen: Boolean = false,
     val peakNearbySquares: Int? = null,
     val missingSlots: Int = 0,
     val rejectedLabels: Int = 0,

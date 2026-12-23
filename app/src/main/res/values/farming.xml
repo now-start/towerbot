@@ -8,4 +8,5 @@
     <string name="farm_misses">Not located %1$d · label rejected %2$d · no change %3$d</string>
     <string name="farm_found">Discovered %1$s</string>
     <string name="last_session_context">Statistics use the conditions of the last eligible run.</string>
+    <string name="farm_boss_bar">Boss health bar observed</string>
 </resources>

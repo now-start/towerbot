@@ -12,7 +12,12 @@ fun interface UpgradeLabelReader {
 
 internal object UpgradeRows {
     // A closed vocabulary. Ignore whitespace, never guess by edit distance.
+    // Known preset captions are excluded from change alerts but cannot authorize new slots.
+    val presetCaptions = setOf("대미지", "범위", "대미지미터", "바운스샷확률", "바운스샷표적",
+        "바운스샷범위", "가시대미지", "오브속도", "오브", "캐시웨이브", "코인웨이브", "이익웨이브")
     private val labels = mapOf(
+        "멀티샷표적" to Upgrade.MULTI_OBJ, "고속발사확률" to Upgrade.FUEGO_RAPIDO_PROB,
+        "고속발사지속시간" to Upgrade.FUEGO_RAPIDO_DUR, "지뢰대미지" to Upgrade.LAND_MINE_DAMAGE,
         "다중발사확률" to Upgrade.MULTI_PROB, "멀티샷확률" to Upgrade.MULTI_PROB,
         "다중발사대상" to Upgrade.MULTI_OBJ, "멀티샷대상" to Upgrade.MULTI_OBJ,
         "속사확률" to Upgrade.FUEGO_RAPIDO_PROB, "속사지속시간" to Upgrade.FUEGO_RAPIDO_DUR,
