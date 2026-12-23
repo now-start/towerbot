@@ -26,7 +26,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-enum class Route { HOME, CALIBRATION, STRATEGY, HISTORY, SETTINGS }
+enum class Route { HOME, CALIBRATION, STRATEGY, HISTORY, ADVICE, SETTINGS }
 
 /** Una captura recién hecha desde la burbuja, esperando a que la calibres. */
 data class CaptureRequest(val path: String, val gamePackage: String?)
@@ -97,6 +97,7 @@ class MainActivity : ComponentActivity() {
             Route.CALIBRATION -> CalibrationScreen(back)
             Route.STRATEGY -> StrategyScreen(back)
             Route.HISTORY -> HistoryScreen(back)
+            Route.ADVICE -> AdviceScreen(back)
             Route.SETTINGS -> SettingsScreen(back)
         }
     }

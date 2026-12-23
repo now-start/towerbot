@@ -47,7 +47,7 @@ fun StrategyScreen(onBack: () -> Unit) {
     val runs = Farming.comparable(history, current)
     val last = history.lastOrNull { it.counted && it.farmingContext != null }?.farmingContext
     val showPrevious = !status.running && last != null && last != current
-    val resultsRuns = if (showPrevious) Farming.comparable(history, last ?: current) else runs
+    val resultsRuns = if (showPrevious) Farming.comparable(history, last) else runs
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         TopBar(stringResource(R.string.strategy), onBack)

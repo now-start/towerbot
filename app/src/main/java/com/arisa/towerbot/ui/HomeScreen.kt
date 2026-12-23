@@ -131,6 +131,10 @@ fun HomeScreen(navigate: (Route) -> Unit) {
             }
         }
 
+        OutlinedButton(onClick = { navigate(Route.ADVICE) }, Modifier.fillMaxWidth().padding(horizontal = 12.dp)) {
+            Text(stringResource(R.string.advice_title))
+        }
+
         Section(stringResource(R.string.learning)) {
             TierPlanner.stats(runs, 1..settings.maxTier, System.currentTimeMillis()).forEach {
                 Text(tierSummary(it), style = MaterialTheme.typography.bodySmall)
