@@ -90,6 +90,8 @@ data class TierStats(
     val medianDeathWave: Int?,
     val lastPlayedAt: Long?,
 ) {
+    val coinsPerHour: Double? get() = rate?.times(60.0)
+
     /** Hay datos suficientes para fiarse de [rate]. */
     val known get() = rate != null && (minutes >= TierPlanner.MIN_MINUTES || runs >= 3)
 }
@@ -112,11 +114,13 @@ object TierPlanner {
     const val SHARE_WINDOW_MS = 24 * 3_600_000L
 
     private fun usable(r: RunRecord, now: Long) =
-        r.tier != null && r.gained != null && (r.minutes ?: 0.0) >= 0.5 && r.endedAt >= now - WINDOW_MS
+        r.counted && r.endReason == "muerte" && r.tier != null && r.tier > 0 &&
+            r.gained != null && r.gained.isFinite() && r.gained > 0 &&
+            r.minutes != null && r.minutes.isFinite() && r.minutes >= 0.5 &&
+            r.endedAt in (now - WINDOW_MS)..now && r.startedAt < r.endedAt
 
     fun stats(runs: List<RunRecord>, tiers: IntRange, now: Long): List<TierStats> = tiers.map { t ->
-        val mine = runs.filter { it.tier == t && it.endedAt >= now - WINDOW_MS }
-        val data = mine.filter { usable(it, now) }
+        val data = runs.filter { it.tier == t && usable(it, now) }
         var wCoins = 0.0
         var wMinutes = 0.0
         data.forEach {
@@ -124,22 +128,22 @@ object TierPlanner {
             wCoins += w * it.gained!!
             wMinutes += w * it.minutes!!
         }
-        val deaths = mine.filter { it.endReason == "muerte" }.mapNotNull { it.wave }.sorted()
+        val deaths = data.mapNotNull { it.wave }.sorted()
         TierStats(
             tier = t,
             runs = data.size,
             minutes = data.sumOf { it.minutes!! },
             coins = data.sumOf { it.gained!! },
             rate = if (wMinutes > 0) wCoins / wMinutes else null,
-            bestWave = mine.mapNotNull { it.wave }.maxOrNull(),
+            bestWave = data.mapNotNull { it.wave }.maxOrNull(),
             medianDeathWave = deaths.getOrNull((deaths.size - 1) / 2),
-            lastPlayedAt = mine.maxOfOrNull { it.endedAt },
+            lastPlayedAt = data.maxOfOrNull { it.endedAt },
         )
     }
 
     /** Qué parte del tiempo de las últimas 24 h se ha ido en explorar. */
     fun exploreShare(runs: List<RunRecord>, now: Long): Double {
-        val recent = runs.filter { it.endedAt >= now - SHARE_WINDOW_MS && it.tier != null }
+        val recent = runs.filter { it.endedAt >= now - SHARE_WINDOW_MS && usable(it, now) }
         val total = recent.sumOf { it.minutes ?: 0.0 }
         return if (total <= 0) 0.0 else recent.filter { it.explore }.sumOf { it.minutes ?: 0.0 } / total
     }

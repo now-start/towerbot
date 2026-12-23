@@ -56,7 +56,7 @@ fun StrategyScreen(onBack: () -> Unit) {
             if (results.isEmpty()) Text(stringResource(R.string.empty))
             results.forEach {
                 Text(stringResource(R.string.performance, it.tier, it.strategy, it.runs,
-                    it.rate?.let(NumberParser::format) ?: "—", it.best ?: "—"))
+                    it.rate?.let { value -> NumberParser.format(value * 60.0) } ?: "—", it.best ?: "—"))
             }
         }
 

@@ -49,7 +49,7 @@
     <string name="ad_ready">"Button calibrated ✅"</string>
     <string name="ad_missing">"Mark the available button with 📷"</string>
     <string name="ad_close">"Calibrate the finished ad with an anchor and tap on the close button. Add captures for different endings."</string>
-    <string name="ad_time">"Ad time counts toward coins/min. Changing options resets trial pairs and keeps learned strategies."</string>
+    <string name="ad_time">"Ad time counts toward coins/h. Changing options resets trial pairs and keeps learned strategies."</string>
     <string name="tiers">"Tiers"</string>
     <string name="auto_tier">"Choose tier from history"</string>
     <string name="max_tier">"Highest unlocked tier"</string>
@@ -111,7 +111,7 @@
     <string name="how">"How learning works"</string>
     <string name="goal">"Goal: "</string>
     <string name="more_waves">"More waves per run"</string>
-    <string name="more_coins">"More coins per minute"</string>
+    <string name="more_coins">"More coins per hour"</string>
     <string name="how_test">"Each tier alternates its champion with a small variation. Typical defeat waves guide changes to economy and defense."</string>
     <string name="how_compare">"Compares consecutive full runs over %1$s to %2$s pairs until the difference is clear."</string>
     <string name="cards">"Cards · Slots %1$s"</string>
@@ -124,7 +124,7 @@
     <string name="champion">"Champion"</string>
     <string name="first_run">"No runs yet. Starting with the PDF plan."</string>
     <string name="waves">"Waves"</string>
-    <string name="rate">"Coins/min"</string>
+    <string name="rate">"Coins/h"</string>
     <string name="reset_learning">"Reset learning"</string>
     <string name="reset_info">"Reset learned strategies for all stages and tiers. Battle history is kept."</string>
     <string name="reset_plan">"Reset strategies"</string>
@@ -183,7 +183,7 @@
     <string name="marks">"Anchors %1$s · Tabs %2$s · Upgrades %3$s"</string>
     <string name="which">"Which upgrade? (%1$s)"</string>
     <string name="no_data">"Tier %1$s: No data"</string>
-    <string name="per_min">"%1$s/min"</string>
+    <string name="per_min">"%1$s/h"</string>
     <string name="few">" (limited data)"</string>
     <string name="runs">"Runs: %1$s · %2$s min"</string>
     <string name="best">"Best wave %1$s"</string>
@@ -195,7 +195,7 @@
     <string name="start_wave">" (from %1$s)"</string>
     <string name="unknown">"Tier ? · "</string>
     <string name="wave_result">"Wave %1$s%2$s"</string>
-    <string name="earned">"Coins %1$s · %2$s/min"</string>
+    <string name="earned">"Coins %1$s · %2$s/h"</string>
     <string name="duration">" in %1$s min"</string>
     <string name="purchases">" · Purchases %1$s"</string>
     <string name="testing">" · Exploring"</string>
@@ -341,7 +341,7 @@
     <string name="blender">"Blender"</string>
     <string name="urgent">"Emergency defense"</string>
     <string name="comparison">"Strategy results · full runs"</string>
-    <string name="performance">"Tier %1$s · %2$s · Runs %3$s · %4$s/min · Best wave %5$s"</string>
+    <string name="performance">"Tier %1$s · %2$s · Runs %3$s · %4$s/h · Best wave %5$s"</string>
     <string name="growth_details">"Uses the last five defeats per tier. Price estimates adjust the weights. Low health prioritizes defense on supported layouts."</string>
     <string name="display_size">"Display %1$s×%2$s"</string>
     <string name="fit_screen">"Fit to this screen"</string>

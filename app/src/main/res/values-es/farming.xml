@@ -1,0 +1,7 @@
+<resources>
+    <string name="farm_summary">Monedas por hora</string>
+    <string name="farm_today">Hoy</string>
+    <string name="farm_row">%1$s · %2$s monedas · %3$s/h · %4$d partidas</string>
+    <string name="farm_more">24h de preparación %1$ds · compras %2$d/%3$d · excluidas %4$d</string>
+    <string name="farm_scope">Por hora de finalización. Monedas totales divididas por tiempo total de partidas válidas con preparación medida.</string>
+</resources>

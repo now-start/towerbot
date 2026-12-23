@@ -1,0 +1,23 @@
+package com.arisa.towerbot.core
+
+/** Time is wall-clock time, including shopping, retries and loading before the run. */
+internal object Farming {
+    fun minutes(start: Long, end: Long, preparationMs: Long): Double? {
+        if (end <= start || preparationMs < 0) return null
+        val active = end - start
+        if (active < 30_000) return null
+        return (active.toDouble() + preparationMs) / 60_000.0
+    }
+
+    fun rate(coins: Double?, minutes: Double?): Double? {
+        if (coins == null || !coins.isFinite() || coins <= 0 ||
+            minutes == null || !minutes.isFinite() || minutes < 0.5) return null
+        return (coins / minutes).takeIf { (it * 60.0).isFinite() }
+    }
+
+    fun context(s: BotSettings, upgrades: Set<Upgrade>, cards: String?) = listOf(
+        "cycle1", s.waveLearningEnabled, s.coinAdsEnabled, s.gemAdsEnabled, s.storeGemAdsEnabled,
+        s.floatingGemsEnabled, s.adaptiveGrowth, s.buyIntervalMs, s.maxBuysPerStep,
+        cards ?: "-", upgrades.map { it.name }.sorted().joinToString(",")
+    ).joinToString(":")
+}

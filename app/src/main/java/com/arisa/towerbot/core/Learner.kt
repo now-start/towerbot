@@ -143,6 +143,7 @@ class Learner(
     }
 
     fun report(state: LearnerState, strategyId: String, coinsPerMinute: Double, unit: String = "monedas/min"): LearnerState {
+        if (!coinsPerMinute.isFinite() || coinsPerMinute <= 0) return state
         var s = when (strategyId) {
             state.champion.id -> state.copy(championScores = state.championScores + coinsPerMinute)
             state.challenger?.id -> state.copy(challengerScores = state.challengerScores + coinsPerMinute)

@@ -49,7 +49,7 @@
     <string name="ad_ready">"botón calibrado ✅"</string>
     <string name="ad_missing">"falta marcar el botón disponible con 📷"</string>
     <string name="ad_close">"Falta calibrar «Anuncio terminado»: ancla en el botón de cierre listo y Toque en su X. Si cambia el anuncio, añade otra captura."</string>
-    <string name="ad_time">"El tiempo de anuncios cuenta en monedas/min: refleja lo que ganas por tiempo real. Al cambiar estos interruptores se reinician los pares del duelo, conservando las estrategias aprendidas."</string>
+    <string name="ad_time">"El tiempo de anuncios cuenta en monedas/h: refleja lo que ganas por tiempo real. Al cambiar estos interruptores se reinician los pares del duelo, conservando las estrategias aprendidas."</string>
     <string name="tiers">"Niveles"</string>
     <string name="auto_tier">"Elegir nivel según historial"</string>
     <string name="max_tier">"Nivel máximo desbloqueado"</string>
@@ -111,7 +111,7 @@
     <string name="how">"Cómo aprende"</string>
     <string name="goal">"Objetivo actual: "</string>
     <string name="more_waves">"más oleadas por partida"</string>
-    <string name="more_coins">"más monedas por minuto"</string>
+    <string name="more_coins">"más monedas por hora"</string>
     <string name="how_test">"Cada nivel aprende por separado. En cada uno juega la estrategia campeona y una retadora (la campeona con un cambio pequeño), alternándolas. Si sabe dónde suele morir la torre, la mayoría de los cambios van a eso: acabar antes la fase de economía o meter defensa ahí."</string>
     <string name="how_compare">"Compara cada partida de la retadora con la de la campeona justo anterior y decide en cuanto la diferencia es clara (como pronto a los %1$s pares, como tarde a los %2$s). Sólo cuentan las partidas que el bot vio enteras."</string>
     <string name="cards">"Mis cartas · %1$s espacios"</string>
@@ -124,7 +124,7 @@
     <string name="champion">"Campeona"</string>
     <string name="first_run">"Todavía no ha jugado ninguna partida: empieza con el plan de los PDF."</string>
     <string name="waves">"oleadas"</string>
-    <string name="rate">"monedas/min"</string>
+    <string name="rate">"monedas/h"</string>
     <string name="reset_learning">"Empezar de cero"</string>
     <string name="reset_info">"Reinicia las estrategias de todas las etapas y niveles. Se conserva el historial."</string>
     <string name="reset_plan">"Restablecer estrategias"</string>
@@ -183,7 +183,7 @@
     <string name="marks">"%1$s anclas · %2$s pestañas · %3$s mejoras"</string>
     <string name="which">"¿Qué mejora es? (%1$s)"</string>
     <string name="no_data">"Nivel %1$s: sin datos"</string>
-    <string name="per_min">"%1$s/min"</string>
+    <string name="per_min">"%1$s/h"</string>
     <string name="few">" (pocos datos)"</string>
     <string name="runs">"%1$s partidas, %2$s min"</string>
     <string name="best">"mejor oleada %1$s"</string>
@@ -195,7 +195,7 @@
     <string name="start_wave">" (desde la %1$s)"</string>
     <string name="unknown">"Nivel ? · "</string>
     <string name="wave_result">"oleada %1$s%2$s"</string>
-    <string name="earned">"%1$s monedas · %2$s/min"</string>
+    <string name="earned">"%1$s monedas · %2$s/h"</string>
     <string name="duration">" en %1$s min"</string>
     <string name="purchases">" · %1$s compras"</string>
     <string name="testing">" · para aprender"</string>
@@ -341,7 +341,7 @@
     <string name="blender">"Blender"</string>
     <string name="urgent">"Defensa urgente"</string>
     <string name="comparison">"Resultados por estrategia"</string>
-    <string name="performance">"Nivel %1$s · %2$s · Partidas %3$s · %4$s/min · Mejor oleada %5$s"</string>
+    <string name="performance">"Nivel %1$s · %2$s · Partidas %3$s · %4$s/h · Mejor oleada %5$s"</string>
     <string name="growth_details">"Usa las últimas cinco derrotas por nivel. Ajusta los pesos según el coste y prioriza la defensa con poca salud en pantallas compatibles."</string>
     <string name="display_size">"Pantalla %1$s×%2$s"</string>
     <string name="fit_screen">"Ajustar a esta pantalla"</string>

@@ -19,6 +19,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.arisa.towerbot.android.TowerBotApp
 import com.arisa.towerbot.core.NumberParser
+import com.arisa.towerbot.core.FarmSummary
+import java.time.LocalDate
+import java.time.ZoneId
 import com.arisa.towerbot.core.TierPlanner
 import com.arisa.towerbot.core.TierStats
 import kotlin.math.roundToInt
@@ -28,7 +31,7 @@ import kotlin.math.roundToInt
 fun tierSummary(s: TierStats): String {
     if (s.rate == null) return stringResource(R.string.no_data, s.tier)
     val parts = listOfNotNull(
-        stringResource(R.string.per_min, NumberParser.format(s.rate)) + if (s.known) "" else stringResource(R.string.few),
+        stringResource(R.string.per_min, NumberParser.format(s.rate * 60.0)) + if (s.known) "" else stringResource(R.string.few),
         stringResource(R.string.runs, s.runs, s.minutes.roundToInt()),
         s.bestWave?.let { stringResource(R.string.best, it) },
         s.medianDeathWave?.let { stringResource(R.string.median, it) },
@@ -43,17 +46,29 @@ fun HistoryScreen(onBack: () -> Unit) {
     val runs by store.runsFlow.collectAsState()
     val settings by store.settingsFlow.collectAsState()
     val now = System.currentTimeMillis()
-    val today = runs.filter { it.endedAt >= now - 24 * 3_600_000L }
+    val midnight = LocalDate.now().atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
 
     Column(Modifier.fillMaxSize()) {
         TopBar(stringResource(R.string.history), onBack)
-        Section(stringResource(R.string.week)) {
-            TierPlanner.stats(runs, 1..settings.maxTier, now).forEach { Text(tierSummary(it)) }
-        }
-        Section(stringResource(R.string.day)) {
-            Text(stringResource(R.string.daily, today.size, NumberParser.format(today.sumOf { it.gained ?: 0.0 })))
-        }
         LazyColumn(Modifier.fillMaxSize()) {
+            item {
+                Section(stringResource(R.string.farm_summary)) {
+                    listOf(0, 1, 6, 24).forEach { hours ->
+                        val since = if (hours == 0) midnight else now - hours * 3_600_000L
+                        val summary = FarmSummary.between(runs, since, now)
+                        val title = if (hours == 0) stringResource(R.string.farm_today) else "${hours}h"
+                        val total = if (summary.cycles > 0) NumberParser.format(summary.coins) else "—"
+                        Text(stringResource(R.string.farm_row, title, total,
+                            summary.perHour?.let(NumberParser::format) ?: "—", summary.cycles))
+                        if (hours == 24) Text(stringResource(R.string.farm_more, summary.preparationSeconds,
+                            summary.purchased, summary.attempts, summary.excluded), style = MaterialTheme.typography.bodySmall)
+                    }
+                    Text(stringResource(R.string.farm_scope), style = MaterialTheme.typography.bodySmall)
+                }
+            }
+            item { Section(stringResource(R.string.week)) {
+            TierPlanner.stats(runs, 1..settings.maxTier, now).forEach { Text(tierSummary(it)) }
+            } }
             items(runs.asReversed()) { r ->
                 Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
                     val from = r.startWave?.takeIf { it > 1 }?.let { stringResource(R.string.start_wave, it) } ?: ""
@@ -62,7 +77,7 @@ fun HistoryScreen(onBack: () -> Unit) {
                             stringResource(R.string.wave_result, r.wave ?: "?", from),
                     )
                     Text(
-                        stringResource(R.string.earned, r.coins?.let(NumberParser::format) ?: "?", r.coinsPerMinute?.let(NumberParser::format) ?: "?") +
+                        stringResource(R.string.earned, r.coins?.let(NumberParser::format) ?: "?", r.coinsPerHour?.let(NumberParser::format) ?: "?") +
                             (r.minutes?.let { stringResource(R.string.duration, it.roundToInt()) } ?: "") +
                             stringResource(R.string.purchases, r.purchases) +
                             (r.purchaseAttempts?.let { stringResource(R.string.purchase_attempts, it) } ?: ""),
