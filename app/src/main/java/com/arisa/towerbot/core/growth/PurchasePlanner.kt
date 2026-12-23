@@ -49,6 +49,11 @@ internal class PurchasePlanner(private val strategy: Strategy, private val stage
     private val prices = PriceBook()
     private val health = HealthGuard()
     private val bought = mutableMapOf<Upgrade, Int>()
+    val totalBought = mutableMapOf<Upgrade, Int>()
+    var emergencyCount = 0
+        private set
+    var lastHealthRatio: Double? = null
+        private set
     private val urgentBuys = mutableMapOf<Upgrade, Int>()
     val urgent get() = health.urgent
     var phaseIndex = -1
@@ -56,8 +61,10 @@ internal class PurchasePlanner(private val strategy: Strategy, private val stage
 
     fun updateHealth(ratio: Double?): Boolean {
         if (stage == null) return false
+        if (ratio != null && ratio in 0.0..1.0) lastHealthRatio = ratio
         val previous = urgent
         if (health.update(ratio) == previous) return false
+        if (urgent) emergencyCount++
         urgentBuys.clear()
         return true
     }
@@ -69,13 +76,16 @@ internal class PurchasePlanner(private val strategy: Strategy, private val stage
             bought.clear()
         }
         val targets = if (urgent && stage != null) GrowthProfiles.emergency(stage) else strategy.phases[index].weights
-        val weights = if (stage == null) targets else prices.adjust(targets.filterKeys { it in ready })
+        val weights = if (stage == null) targets else prices.adjust(
+            GrowthProfiles.adapt(targets, ready, wave, stage, urgent, lastHealthRatio)
+        )
         return Allocator.choose(weights, if (urgent) urgentBuys else bought, ready)
     }
 
     fun observePrice(choice: Upgrade, raw: String?) = prices.observe(choice, raw)
 
     fun purchased(choice: Upgrade) {
+        totalBought[choice] = totalBought.getOrDefault(choice, 0) + 1
         bought[choice] = bought.getOrDefault(choice, 0) + 1
         if (urgent) urgentBuys[choice] = urgentBuys.getOrDefault(choice, 0) + 1
     }

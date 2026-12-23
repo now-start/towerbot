@@ -31,6 +31,49 @@ object GrowthProfiles {
         },
     )
 
+    // These are bounded hypotheses, not game constants. Only verified, ready rows can participate.
+    // Prioritize skips early: a skipped level affects subsequent waves. Recovery is a survivability
+    // option when health has started to fall. Emergency decisions cannot spend on economy.
+    internal fun adapt(base: Map<Upgrade, Double>, ready: Set<Upgrade>, wave: Int,
+                       stage: GrowthStage, urgent: Boolean, health: Double?): Map<Upgrade, Double> {
+        val weights = base.filterKeys { it in ready }.toMutableMap()
+        fun suggest(key: Upgrade, weight: Double) {
+            if (key in ready) weights.putIfAbsent(key, weight)
+        }
+        if (urgent) {
+            if (weights.isEmpty()) {
+                suggest(DEF_ABS, 3.0)
+                suggest(REGEN, 2.0)
+                suggest(DEATH_DEFY, 1.0)
+            }
+            return weights
+        }
+        val strained = health != null && health < 0.85
+        if (strained) {
+            suggest(SALUD, 4.0)
+            suggest(DEF_PCT, 3.0)
+            suggest(PACKAGE_CHANCE, 2.0)
+            suggest(RECOVERY_AMOUNT, 1.5)
+            suggest(MAX_RECOVERY, 1.0)
+            for (u in listOf(SALUD, DEF_PCT, ESPINAS, ROBO_VIDA)) {
+                weights[u]?.let { weights[u] = it * 1.4 }
+            }
+        } else if (stage != GrowthStage.STARTER && wave in 0..100) {
+            suggest(ENEMY_ATTACK_SKIP, 2.5)
+            suggest(ENEMY_HEALTH_SKIP, 1.0)
+            suggest(UTILIDAD_GRATIS, 1.5)
+            suggest(MONEDAS_MUERTE, 2.0)
+        }
+        if (weights.isEmpty()) {
+            suggest(MONEDAS_MUERTE, 2.0)
+            suggest(VEL_ATAQUE, 1.0)
+            suggest(SALUD, 2.0)
+            suggest(DEF_PCT, 2.0)
+            suggest(ESPINAS, 1.0)
+        }
+        return weights
+    }
+
     fun emergency(stage: GrowthStage) = if (stage == GrowthStage.STARTER) survival + (SALUD to 7.0)
         else sustain + (SALUD to 10.0)
 }

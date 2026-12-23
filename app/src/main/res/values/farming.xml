@@ -4,5 +4,8 @@
     <string name="farm_row">%1$s · %2$s coins · %3$s/h · %4$d runs</string>
     <string name="farm_more">24h preparation %1$ds · buys %2$d/%3$d · excluded %4$d</string>
     <string name="farm_scope">Grouped by finish time. Total coins divided by total time for eligible runs with measured preparation.</string>
+    <string name="farm_signals">Alerts %1$d · last HP %2$s · cash %3$s · peak nearby red squares %4$s</string>
+    <string name="farm_misses">Not located %1$d · label rejected %2$d · no change %3$d</string>
+    <string name="farm_found">Discovered %1$s</string>
     <string name="last_session_context">Statistics use the conditions of the last eligible run.</string>
 </resources>

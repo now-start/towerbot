@@ -497,7 +497,13 @@ class BotEngineTest {
         assertTrue("debería comprar Defensa %", game.purchases > 0)
         // Con 1 par por duelo, tras 2 partidas válidas ya hubo al menos un duelo.
         assertTrue(memory.brain.learner(1).log.any { it.startsWith("✅") || it.startsWith("❌") })
-        assertEquals("bot detenido", memory.runs.last().endReason)
+        // The deadline may land between runs. Verify the stop explicitly in a long battle.
+        val longBattle = FakeGame(mapOf(1 to 10_000), mapOf(1 to 1500.0))
+        val partial = FakeMemory(calibration(), BotSettings(tierMode = TierMode.FIXED))
+        BotEngine(longBattle, partial, reader(longBattle), MutableStateFlow(BotStatus()),
+            now = { testScheduler.currentTime }).runLoop(testScheduler.currentTime + 90_000)
+        assertEquals("bot detenido", partial.runs.single().endReason)
+        assertFalse(partial.runs.single().counted)
     }
 
     // Simula muchas partidas: con todas las pruebas a la vez puede pasar del minuto por defecto.
@@ -522,6 +528,7 @@ class BotEngineTest {
         val total = minutes.values.sum()
         val share2 = minutes.getValue(2) / total
         assertTrue("debería pasar casi todo el tiempo en el Nivel 2: $minutes", share2 > 0.6)
+        assertTrue(runs.none { it.explore && it.strategyTrial })
         val exploring = runs.filter { it.explore }.sumOf { it.minutes ?: 0.0 } / total
         assertTrue("exploró el ${(exploring * 100).toInt()} % del tiempo", exploring < 0.3)
         assertTrue(memory.brain.log.any { it.endsWith("|TRY|3") })

@@ -6,6 +6,7 @@ import com.arisa.towerbot.core.growth.PurchasePlanner
 import com.arisa.towerbot.core.vision.UpgradeDiscovery
 import com.arisa.towerbot.core.vision.UpgradeLabelReader
 import com.arisa.towerbot.core.vision.BattleHud
+import com.arisa.towerbot.core.vision.BattleSignals
 import com.arisa.towerbot.core.vision.FloatingGemTracker
 
 import kotlinx.coroutines.CancellationException
@@ -52,6 +53,12 @@ class BotEngine(
         val preparedCards: Boolean,
         val stage: GrowthStage?,
     ) {
+        var strategyTrial = false
+        var cash: Double? = null
+        var peakNearby: Int? = null
+        var missing = 0
+        var rejected = 0
+        var unchanged = 0
         var preparationMs = 0L
         val planner = PurchasePlanner(strategy, stage)
         var wave = 0
@@ -582,7 +589,7 @@ class BotEngine(
         val home = screen.homeTap
         val sameTier = choice == null || choice.tier == current
         val checkStore = settings.gemAdsEnabled && settings.storeGemAdsEnabled && calibration.storeAd != null && !storeChecked
-        val prepareCards = preparesCards() && !(sameTier && deckAlreadyOn(current))
+        val prepareCards = preparesCards() && !(sameTier && deckAlreadyOn(current, choice?.explore == true))
         if (home != null && shouldReturnHome(sameTier, checkStore, prepareCards)) {
             // Para cambiar de nivel hay que ir al inicio; allí se mueven las flechas.
             plan = choice
@@ -604,11 +611,11 @@ class BotEngine(
      * Prepara ya la estrategia de la próxima partida. Si su mazo es el que quedó puesto y
      * comprobado, no hace falta ir a Cartas: se puede reintentar directamente.
      */
-    private fun deckAlreadyOn(tier: Int?): Boolean {
+    private fun deckAlreadyOn(tier: Int?, exploringTier: Boolean): Boolean {
         val layout = calibration.cards ?: return false
         if (tier == null || !cardsReviewed || now() - layout.reviewedAt >= CARD_REVIEW_MS) return false
         if (preparedTier != tier || preparedStrategy == null) {
-            preparedStrategy = chooseStrategy(tier)
+            preparedStrategy = chooseStrategy(tier, exploringTier)
             preparedTier = tier
         }
         val deck = preparedStrategy?.cards ?: return false
@@ -758,7 +765,7 @@ class BotEngine(
 
     private fun comparableRuns() = Farming.comparable(memory.runs, learningContext())
 
-    private fun chooseStrategy(tier: Int): Strategy {
+    private fun chooseStrategy(tier: Int, exploringTier: Boolean = plan?.explore == true): Strategy {
         val context = learningContext()
         val policy = policy()
         var brain = memory.brain
@@ -787,11 +794,15 @@ class BotEngine(
                     .withLog(Journal.MISSING.line(challenger.id))
             }
         }
-        val (state, strategy) = Learner(settings.minPairs, settings.maxPairs, random = random).next(
+        val (state, proposal) = Learner(settings.minPairs, settings.maxPairs, random = random).next(
             current, calibration.availableUpgrades(), deathWaves(tier, current.champion.id), layout,
         )
         memory.brain = brain.with(tier, state)
-        return strategy
+        val trial = proposal.id != state.champion.id
+        if (trial && !TrialBudget.allow(comparableRuns(), tier, exploringTier)) {
+            return state.champion
+        }
+        return proposal
     }
 
     private fun inRunBox(screen: ScreenDef, pick: (ScreenDef) -> Box?): Box? =
@@ -821,6 +832,12 @@ class BotEngine(
         }
         if (now() - r.lastWaveReadAt > WAVE_READ_MS) {
             r.lastWaveReadAt = now()
+            if (!r.planner.urgent && calibration.autoPreset?.startsWith("ko-") == true) {
+                BattleSignals.cashBox(shot.frame)?.let { box ->
+                    BattleSignals.parseCash(reader.read(shot, box))?.let { r.cash = it }
+                }
+                BattleSignals.nearbyRedSquares(shot.frame)?.let { r.peakNearby = maxOf(it, r.peakNearby ?: 0) }
+            }
             inRunBox(screen) { it.waveBox }?.let { box ->
                 val text = reader.read(shot, box)
                 trace("Oleada leída: «$text»")
@@ -877,7 +894,7 @@ class BotEngine(
         val learnerTier = tier ?: 1
         val policy = policy()
         val verified = clean && cardsVerified && preparedTier == tier && preparedStrategy != null
-        val strategy = if (verified) preparedStrategy!! else chooseStrategy(learnerTier)
+        val strategy = if (verified) preparedStrategy!! else chooseStrategy(learnerTier, explore)
         preparedStrategy = null
         preparedTier = null
         cardsVerified = false
@@ -889,6 +906,7 @@ class BotEngine(
         val started = now()
         return ActiveRun(strategy, started, clean, learnerTier, tier, explore, policy, learningContext(), verified, stage).also {
             it.preparationMs = started - (cycleStart ?: started)
+            it.strategyTrial = memory.brain.learner(learnerTier).challenger?.id == strategy.id
         }
     }
 
@@ -921,6 +939,7 @@ class BotEngine(
             stats.buyAttempts++
             if (spot == null) {
                 stats.notFound++
+                r.missing++
                 trace("No encuentro ${choice.label}: espero ${settings.unaffordableCooldownMs / 1000} s")
                 r.cooldownUntil[choice] = now() + settings.unaffordableCooldownMs
                 continue
@@ -942,6 +961,7 @@ class BotEngine(
                 continue
             }
             if (!discovery.verify(slot, spot.shot, spot.dy, settings)) {
+                r.rejected++
                 trace("Unconfirmed upgrade ${choice.name}; skip")
                 r.cooldownUntil[choice] = now() + settings.unaffordableCooldownMs
                 continue
@@ -973,6 +993,7 @@ class BotEngine(
             } else {
                 // No cambió nada: no alcanzaba el dinero o ya está al máximo.
                 trace("${choice.label} no cambió (${"%.3f".format(change)}): falta dinero, espero")
+                r.unchanged++
                 r.brokeTone[choice] = tone
                 waitForMoney(r, choice)
             }
@@ -1102,11 +1123,21 @@ class BotEngine(
                 learningMetric = metric,
                 preparationMs = r.preparationMs,
                 farmingContext = r.learningContext,
+                strategyTrial = r.strategyTrial,
+                upgradePurchases = r.planner.totalBought.toMap(),
+                emergencyCount = r.planner.emergencyCount,
+                lastCashSample = r.cash,
+                peakNearbySquares = r.peakNearby,
+                missingSlots = r.missing,
+                rejectedLabels = r.rejected,
+                unchangedButtons = r.unchanged,
+                discoveredUpgrades = (calibration.availableUpgrades() - memory.calibration.availableUpgrades()).toList(),
+                lastHealthRatio = r.planner.lastHealthRatio,
             ),
         )
         // Los niveles se desbloquean de uno en uno: una partida en el siguiente prueba que ya lo tienes.
         r.tier?.takeIf { reason == "muerte" && it == settings.maxTier + 1 }?.let(::unlocked)
-        if (counted) {
+        if (counted && !r.explore) {
             val learner = Learner(settings.minPairs, settings.maxPairs, random = random)
             val brain = memory.brain
             memory.brain = brain.with(r.learnerTier, learner.report(brain.learner(r.learnerTier), r.strategy.id, score, metric))
