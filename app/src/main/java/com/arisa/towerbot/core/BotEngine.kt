@@ -807,7 +807,7 @@ class BotEngine(
                     .withLog(Journal.MISSING.line(challenger.id))
             }
         }
-        val search = if (!settings.waveLearningEnabled) SearchPolicy() else null
+        val search = if (!settings.waveLearningEnabled) SearchPolicy(memory.runs, tier, context, calibration.availableUpgrades()) else null
         val (next, proposal) = Learner(settings.minPairs, settings.maxPairs, random = random,
             context = context, ranker = search).next(
             current, calibration.availableUpgrades(), deathWaves(tier, current.champion.id), layout,
@@ -815,7 +815,7 @@ class BotEngine(
         val state = if (next.challenger?.id != current.challenger?.id) {
             val method = search?.method ?: "evolution"
             trace("Candidate tier=$tier method=$method pool=${next.populationSize} evaluations=${next.evaluations.size}")
-            next.copy(selectionMethod = method)
+            next.copy(selectionMethod = method, forecast = search?.forecast)
         } else next
         memory.brain = brain.with(tier, state)
         val trial = proposal.id != state.champion.id
