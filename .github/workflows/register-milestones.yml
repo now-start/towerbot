@@ -15,8 +15,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          for number in 9 10 11 12; do
+          for number in 12; do
             endpoint="repos/$GITHUB_REPOSITORY/milestones/$number"
-            gh api "$endpoint" | jq -e --arg title "1.$((number - 6)).0" '.title == $title and .open_issues == 0 and .closed_issues >= 2'
+            gh api "$endpoint" | jq -e --arg title "1.$((number - 6)).0" '.title == $title '
+            gh api "repos/$GITHUB_REPOSITORY/issues?milestone=12&state=all&per_page=100" | jq -e '([.[].number] | sort) == [53,54,55,58] and all(.[]; .state == "closed")'
             gh api -X PATCH "$endpoint" -f state=closed --jq '[.title, .state]'
           done
