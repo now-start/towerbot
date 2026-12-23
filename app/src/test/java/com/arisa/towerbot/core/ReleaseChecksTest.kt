@@ -79,6 +79,22 @@ class ReleaseChecksTest {
         assertFalse(verifiedStoreReward(1563, 1604, 41))
     }
 
+    @Test fun whiteRimReceiptNeedsBothKoreanLabelsAndGem() {
+        fun solid(b: Box, rgb: Int) = Template(b, 1, 1, intArrayOf(rgb))
+        val gem = solid(Box(465, 621, 735, 690), 0xff40ff)
+        val white = solid(Box(465, 690, 735, 750), 0xffffff)
+        val top = solid(Box(330, 1560, 870, 1572), 0xffffff)
+        val bottom = solid(Box(330, 1722, 870, 1734), 0xffffff)
+        val labels = arrayOf(StoreReceipt.forty, StoreReceipt.receive)
+        val full = render(gem, white, top, bottom, *labels)
+        assertTrue(StoreReceipt.isForty(full))
+        assertEquals(Pt(600, 1647), StoreReceipt.button(full))
+        assertNull(StoreReceipt.button(render(gem, white, top, *labels)))
+        assertNull(StoreReceipt.button(render(white, top, bottom, *labels)))
+        assertNull(StoreReceipt.button(render(gem, white, top, bottom, StoreReceipt.receive)))
+        assertFalse(StoreReceipt.isForty(render(StoreReceipt.forty)))
+    }
+
     @Test fun onlyExactGemIncreaseConfirmsReward() {
         assertTrue(verifiedStoreReward(1207, 1227))
         for (value in listOf(null, 1207, 1209, 1213, 1228)) assertFalse(verifiedStoreReward(1207, value))
