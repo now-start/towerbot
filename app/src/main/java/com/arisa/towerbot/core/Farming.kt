@@ -22,7 +22,7 @@ internal object Farming {
         context(s, available, if (s.cardStrategiesEnabled) calibration.cards?.fingerprint() else null)
 
     fun context(s: BotSettings, upgrades: Set<Upgrade>, cards: String?) = listOf(
-        "cycle1", s.waveLearningEnabled, s.coinAdsEnabled, s.gemAdsEnabled, s.storeGemAdsEnabled,
+        "cycle2", s.waveLearningEnabled, s.coinAdsEnabled, s.gemAdsEnabled, s.storeGemAdsEnabled,
         s.floatingGemsEnabled, s.adaptiveGrowth, s.buyIntervalMs, s.maxBuysPerStep,
         cards ?: "-", upgrades.map { it.name }.sorted().joinToString(",")
     ).joinToString(":")

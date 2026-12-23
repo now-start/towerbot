@@ -69,6 +69,16 @@ data class RunRecord(
     // Preparation is charged to the upcoming run, exactly once. Null identifies legacy runs.
     val preparationMs: Long? = null,
     val farmingContext: String? = null,
+    val strategyTrial: Boolean = false,
+    val upgradePurchases: Map<Upgrade, Int> = emptyMap(),
+    val emergencyCount: Int = 0,
+    val lastCashSample: Double? = null,
+    val peakNearbySquares: Int? = null,
+    val missingSlots: Int = 0,
+    val rejectedLabels: Int = 0,
+    val unchangedButtons: Int = 0,
+    val discoveredUpgrades: List<Upgrade> = emptyList(),
+    val lastHealthRatio: Double? = null,
 ) {
     val coinsPerHour: Double? get() = coinsPerMinute?.times(60.0)?.takeIf { it.isFinite() }
 }

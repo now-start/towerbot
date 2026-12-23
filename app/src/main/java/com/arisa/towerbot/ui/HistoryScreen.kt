@@ -89,6 +89,19 @@ fun HistoryScreen(onBack: () -> Unit) {
                             (if (r.counted) stringResource(R.string.counted) else ""),
                         style = MaterialTheme.typography.bodySmall,
                     )
+                    if (r.farmingContext?.startsWith("cycle2:") == true) {
+                        Text(stringResource(R.string.farm_signals, r.emergencyCount,
+                            r.lastHealthRatio?.let { "${(it * 100).roundToInt()}%" } ?: "—",
+                            r.lastCashSample?.let(NumberParser::format) ?: "—", r.peakNearbySquares?.toString() ?: "—"),
+                            style = MaterialTheme.typography.bodySmall)
+                        Text(stringResource(R.string.farm_misses, r.missingSlots, r.rejectedLabels, r.unchangedButtons),
+                            style = MaterialTheme.typography.bodySmall)
+                        if (r.discoveredUpgrades.isNotEmpty()) Text(stringResource(R.string.farm_found,
+                            r.discoveredUpgrades.joinToString { it.displayName(context) }))
+                        if (r.upgradePurchases.isNotEmpty()) Text(r.upgradePurchases.entries.sortedByDescending { it.value }
+                            .joinToString(" · ") { "${it.key.displayName(context)} ×${it.value}" },
+                            style = MaterialTheme.typography.bodySmall)
+                    }
                     if (r.adAttempts > 0) Text(stringResource(R.string.attempts, r.adAttempts), style = MaterialTheme.typography.bodySmall)
                     if (r.cards.isNotEmpty()) Text(stringResource(R.string.used_cards, r.cards.joinToString(), r.learningMetric), style = MaterialTheme.typography.bodySmall)
                 }
