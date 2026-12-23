@@ -70,6 +70,21 @@ internal fun Upgrade.displayName(context: Context): String = context.getString(
         Upgrade.ATAQUE_GRATIS -> R.string.upgrade_ataque_gratis
         Upgrade.DEFENSA_GRATIS -> R.string.upgrade_defensa_gratis
         Upgrade.UTILIDAD_GRATIS -> R.string.upgrade_utilidad_gratis
+        Upgrade.SUPER_CRIT_CHANCE -> R.string.upgrade_super_crit_chance
+        Upgrade.SUPER_CRIT_MULT -> R.string.upgrade_super_crit_mult
+        Upgrade.REND_CHANCE -> R.string.upgrade_rend_chance
+        Upgrade.REND_MULT -> R.string.upgrade_rend_mult
+        Upgrade.LAND_MINE_CHANCE -> R.string.upgrade_land_mine_chance
+        Upgrade.LAND_MINE_DAMAGE -> R.string.upgrade_land_mine_damage
+        Upgrade.LAND_MINE_RADIUS -> R.string.upgrade_land_mine_radius
+        Upgrade.DEATH_DEFY -> R.string.upgrade_death_defy
+        Upgrade.WALL_HEALTH -> R.string.upgrade_wall_health
+        Upgrade.WALL_REBUILD -> R.string.upgrade_wall_rebuild
+        Upgrade.RECOVERY_AMOUNT -> R.string.upgrade_recovery_amount
+        Upgrade.MAX_RECOVERY -> R.string.upgrade_max_recovery
+        Upgrade.PACKAGE_CHANCE -> R.string.upgrade_package_chance
+        Upgrade.ENEMY_ATTACK_SKIP -> R.string.upgrade_enemy_attack_skip
+        Upgrade.ENEMY_HEALTH_SKIP -> R.string.upgrade_enemy_health_skip
         Upgrade.INTERES_OLEADA -> R.string.upgrade_interes_oleada
     }
 )

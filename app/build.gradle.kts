@@ -13,8 +13,8 @@ android {
         // takeScreenshot() del servicio de accesibilidad existe desde Android 11.
         minSdk = 30
         targetSdk = 36
-        versionCode = 27
-        versionName = "0.6.0"
+        versionCode = 28
+        versionName = "0.7.0"
         // Sólo procesadores de teléfono: el lector de números pesa mucho por cada tipo.
         if (!project.hasProperty("allAbis")) ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
     }
@@ -44,7 +44,8 @@ dependencies {
     implementation("androidx.core:core-ktx:1.19.1")
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.11.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0")
-    // Lector de texto sin conexión: sólo se usa para leer números (oleada, monedas).
+    // Both OCR models are bundled for offline play.
+    implementation("com.google.mlkit:text-recognition-korean:16.0.1")
     implementation("com.google.mlkit:text-recognition:16.0.1")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.11.0")
 
