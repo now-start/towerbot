@@ -37,7 +37,13 @@ private class PortraitHud(val width: Int, val height: Int, val scaleFactor: Doub
         if (!(25..40).any(::white) || !(506..520).any(::white)) return null
         fun filled(column: Int, row: Int): Boolean {
             val c = frame.argb(x(column), y(row))
-            return (c shr 16 and 255) < 110 && (c shr 8 and 255) > 145 && (c and 255) > 95
+            val red = c shr 16 and 255
+            val green = c shr 8 and 255
+            val blue = c and 255
+            // Recovery packages paint over full HP from the left (observed #544EA4).
+            // Keep the dark, empty track out of both fill ranges.
+            val recovered = red in 75..93 && green in 69..87 && blue in 155..173
+            return recovered || (red < 110 && green > 145 && blue > 95)
         }
         val columns = 44..500 step 4
         val a = columns.count { filled(it, 1550) }
