@@ -3,6 +3,8 @@ package com.arisa.towerbot.core
 import com.arisa.towerbot.core.growth.GrowthPolicy
 import com.arisa.towerbot.core.growth.GrowthStage
 import com.arisa.towerbot.core.growth.PurchasePlanner
+import com.arisa.towerbot.core.vision.UpgradeDiscovery
+import com.arisa.towerbot.core.vision.UpgradeLabelReader
 import com.arisa.towerbot.core.vision.BattleHud
 import com.arisa.towerbot.core.vision.FloatingGemTracker
 
@@ -31,6 +33,7 @@ class BotEngine(
 ) {
     val stats = FlowStats(now)
     private val device: Device = MeasuredDevice(DeadlineDevice(device, trace), stats, now)
+    private val discovery = UpgradeDiscovery(reader as? UpgradeLabelReader, this.device, now, trace)
     private val reader: NumberReader = MeasuredReader(DeadlineReader(reader, trace), stats, now)
     private var lastSummaryAt = 0L
     /**
@@ -115,7 +118,7 @@ class BotEngine(
     private var tierCeiling = Int.MAX_VALUE
 
     private val settings get() = memory.settings
-    private val calibration get() = memory.calibration
+    private val calibration get() = discovery.calibration(memory.calibration)
     private val floatingGems = FloatingGemTracker()
 
     private var singleBattle = false
@@ -843,6 +846,7 @@ class BotEngine(
             status.update { it.copy(wave = r.wave, tier = r.tier) }
         }
         if (urgent || now() - r.lastBuyAt >= settings.buyIntervalMs) {
+            if (!r.planner.urgent) discovery.scan(memory.calibration, settings)
             buyStep(r)
             r.lastBuyAt = now()
             status.update { it.copy(runPurchases = r.purchases, purchaseAttempts = r.purchaseAttempts) }
@@ -925,6 +929,11 @@ class BotEngine(
                 stats.skippedTaps++
                 trace("${choice.label} Sigue gris (tono $tone): no lo pulso")
                 waitForMoney(r, choice)
+                continue
+            }
+            if (!discovery.verify(slot, spot.shot, spot.dy, settings)) {
+                trace("Unconfirmed upgrade ${choice.name}; skip")
+                r.cooldownUntil[choice] = now() + settings.unaffordableCooldownMs
                 continue
             }
             val look = Template.sample(spot.shot.frame, button, 40)

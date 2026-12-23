@@ -1,6 +1,8 @@
 package com.arisa.towerbot.android
 
 import android.graphics.Bitmap
+import com.arisa.towerbot.core.vision.UpgradeLabelReader
+import com.google.mlkit.vision.text.korean.KoreanTextRecognizerOptions
 import com.arisa.towerbot.core.Box
 import com.arisa.towerbot.core.NumberReader
 import com.arisa.towerbot.core.Shot
@@ -11,9 +13,24 @@ import kotlinx.coroutines.tasks.await
 
 /**
  * Lee letras y números de un trozo de pantalla. Funciona sin internet y viene dentro
- * de la app; sólo se usa para leer la oleada y las monedas, no para decidir nada.
+ * de la app para leer el HUD y los nombres de las mejoras.
  */
-object TextReader : NumberReader {
+object TextReader : NumberReader, UpgradeLabelReader {
+    private val korean by lazy { TextRecognition.getClient(KoreanTextRecognizerOptions.Builder().build()) }
+
+    override suspend fun readLabel(shot: Shot, box: Box): String? {
+        val bitmap = (shot as? BitmapShot)?.bitmap ?: return null
+        if (box != box.clampTo(bitmap.width, bitmap.height) || box.width < 32 || box.height < 16) return null
+        val crop = Bitmap.createBitmap(bitmap, box.left, box.top, box.width, box.height)
+        return try {
+            korean.process(InputImage.fromBitmap(crop, 0)).await().text.takeIf { it.isNotBlank() }
+        } catch (cancelled: kotlinx.coroutines.CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            null
+        }
+    }
+
     private val recognizer by lazy { TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS) }
 
     override suspend fun read(shot: Shot, box: Box): String? {

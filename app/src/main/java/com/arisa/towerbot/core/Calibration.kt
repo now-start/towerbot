@@ -102,7 +102,7 @@ data class Calibration(
     fun slotFor(upgrade: Upgrade) = slots.firstOrNull { it.upgrade == upgrade }
 
     /** La zona donde se desliza la lista de mejoras; si no se marcó, la unión de sus botones. */
-    fun listArea(): Box? = upgradeList ?: slots.map { it.box }.reduceOrNull { a, b -> a.union(b) }
+    fun listArea(): Box? = upgradeList ?: slots.map { slot -> slot.button?.let(slot.box::union) ?: slot.box }.reduceOrNull { a, b -> a.union(b) }
 
     /** Qué falta para que el bot pueda jugar solo. Vacío = listo. */
     fun missing(): List<CalibrationIssue> = buildList {
@@ -206,13 +206,18 @@ object ScreenClassifier {
      * lo bastante y más que cualquier otra mejora de su misma columna en ese sitio.
      */
     fun locateSlot(frame: Frame, slot: UpgradeSlot, all: List<UpgradeSlot>, area: Box, minSimilarity: Double): Int? {
+        if (area != area.clampTo(frame.width, frame.height) || area.width <= 0 || area.height <= 0) return null
         val look = slot.look
+        val button = slot.button ?: slot.box
+        if (look.box.left < area.left || look.box.right > area.right || button.left < area.left ||
+            button.right > area.right || button.width <= 0 || button.height <= 0) return null
         val h = look.box.height
         var best = -1.0
         var bestDy = 0
         fun probe(dy: Int) {
             val top = look.box.top + dy
-            if (top < area.top || top + h > area.bottom) return
+            if (top < area.top || top + h > area.bottom ||
+                button.top + dy < area.top || button.bottom + dy > area.bottom) return
             val s = look.shifted(dy).similarity(frame)
             if (s > best) {
                 best = s
@@ -229,10 +234,10 @@ object ScreenClassifier {
         if (best < minSimilarity) return null
         val here = look.box.shifted(bestDy)
         val beaten = all.any { other ->
-            other !== slot && other.look.cols == look.cols && other.look.rows == look.rows &&
+            other.tab == slot.tab && other.upgrade != slot.upgrade && other.look.cols == look.cols && other.look.rows == look.rows &&
                 other.look.box.width == look.box.width && other.look.box.height == h &&
                 other.look.box.left == look.box.left &&
-                other.look.movedTo(here).similarity(frame) > best
+                other.look.movedTo(here).similarity(frame) >= best
         }
         return if (beaten) null else bestDy
     }

@@ -44,3 +44,18 @@ python3 tools/knowledge/validate.py
 ```
 
 검증기는 네 파일의 날짜, 식별자, 한국어 리소스, 탭, 해금 묶음, 프리셋, 레벨 표본과 항목 수의 일관성을 검사한다. 네트워크를 사용하지 않으며 실시간 게임 규칙이나 기기 터치 성공을 검증하지 않는다.
+
+## 선택 도구로 전체 레벨 조회 및 내보내기
+
+[TheTowerSDK 공방 데이터](https://github.com/TmRxJD/TheTowerSDK/blob/9a95672578fa064d71ddd54fad2ce5027a310b3a/src/data/workshop/table.json)는 [Effective Paths](https://docs.google.com/spreadsheets/d/1YwZtKP6B4WYhRba5T6APJ1YxKNdfnIGQnprgnxmO7zc)의 도움을 받은 커뮤니티 자료다. 정식 게임 API는 아니다. 아래 독립 실행 도구는 고정된 공개 JSON 한 개를 검증한다. 태블릿의 저장 파일이나 네트워크 트래픽을 읽지 않는다. 앱은 이 파일을 자동으로 내려받지 않는다.
+
+```sh
+python3 tools/knowledge/levels.py --check
+python3 tools/knowledge/levels.py --id SALUD --level 120
+python3 tools/knowledge/levels.py --export workshop-levels.zip
+python3 tools/knowledge/levels.py --input table.json --id SALUD --export health.zip
+```
+
+- 전체 48개 항목에서 0레벨을 포함한 상태 31,155개와 다음 단계 31,107개를 확인했다. 지정 커밋의 SHA-256이 다르면 읽기를 중단한다. ZIP에는 CSV와 출처, 원본 라이선스, 저작권 고지가 포함된다. 기존 경로를 덮어쓰지 않는다.
+- `level`은 현재 단계, `rawValue`는 원자료의 수치다. 일부 단위는 화면 표시와 다르다. `nextBaseCash`와 `nextBaseCoins`는 해당 행의 단일 다음 단계 기준값이다. 최종 레벨에는 다음 비용이 없다. 할인·묶음 구매·무료 강화·전투 시작 레벨이 반영된 실기기 호가와 구분한다.
+- `coinTotalCheck`는 각 코인 비용 합과 공개 위키의 반올림된 총액을 대조한다. 47종은 1% 이내였으며, 방어구 파괴 배율(`REND_MULT`)은 위키 약 418.97q와 SDK 약 15.34Q로 달라 `conflict`를 표시한다. 이 수치를 확정 예산에 사용하지 않는다. 일치한 항목도 모든 중간 레벨이나 전투 캐시가 검증됐다는 뜻은 아니다.
