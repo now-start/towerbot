@@ -94,6 +94,7 @@ fun HistoryScreen(onBack: () -> Unit) {
                             r.lastHealthRatio?.let { "${(it * 100).roundToInt()}%" } ?: "—",
                             r.lastCashSample?.let(NumberParser::format) ?: "—", r.peakNearbySquares?.toString() ?: "—"),
                             style = MaterialTheme.typography.bodySmall)
+                        if (r.bossBarSeen) Text(stringResource(R.string.farm_boss_bar))
                         Text(stringResource(R.string.farm_misses, r.missingSlots, r.rejectedLabels, r.unchangedButtons),
                             style = MaterialTheme.typography.bodySmall)
                         if (r.discoveredUpgrades.isNotEmpty()) Text(stringResource(R.string.farm_found,

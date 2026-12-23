@@ -56,6 +56,7 @@ class BotEngine(
     ) {
         var strategyTrial = false
         var cash: Double? = null
+        var bossBarSeen = false
         var peakNearby: Int? = null
         var missing = 0
         var rejected = 0
@@ -834,6 +835,11 @@ class BotEngine(
     private suspend fun onInRun(screen: ScreenDef, shot: Shot) {
         val r = run ?: startRun(screen, shot).also { run = it }
         val urgent = updateHealth(r, shot, BattleHud.resolve(shot.frame, screen.waveBox))
+        if (!r.bossBarSeen && calibration.autoPreset?.startsWith("ko-") == true &&
+            BattleSignals.bossBarVisible(shot.frame)) {
+            r.bossBarSeen = true
+            trace("Boss health bar observed")
+        }
         if (tryAd(shot)) return
         if (settings.floatingGemsEnabled) {
             val hud = inRunBox(screen) { it.waveBox }?.top
@@ -1139,6 +1145,7 @@ class BotEngine(
                 upgradePurchases = r.planner.totalBought.toMap(),
                 emergencyCount = r.planner.emergencyCount,
                 lastCashSample = r.cash,
+                bossBarSeen = r.bossBarSeen,
                 peakNearbySquares = r.peakNearby,
                 missingSlots = r.missing,
                 rejectedLabels = r.rejected,

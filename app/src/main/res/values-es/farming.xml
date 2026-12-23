@@ -8,4 +8,5 @@
     <string name="farm_misses">Sin localizar %1$d · etiqueta rechazada %2$d · sin cambio %3$d</string>
     <string name="farm_found">Detectadas %1$s</string>
     <string name="last_session_context">Estadísticas según las condiciones de la última partida válida.</string>
+    <string name="farm_boss_bar">Barra de vida del jefe detectada</string>
 </resources>
