@@ -26,6 +26,7 @@ data class LearnerState(
     val generation: Int = 0,
     val log: List<String> = emptyList(),
     val populationSize: Int = 0,
+    val selectionMethod: String = "evolution",
     val evaluations: List<Evaluation> = emptyList(),
     val populationContext: String = "",
 ) {

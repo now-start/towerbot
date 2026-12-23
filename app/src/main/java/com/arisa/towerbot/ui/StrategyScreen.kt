@@ -127,6 +127,7 @@ private fun TierLearner(tier: Int, learner: LearnerState, available: Set<Upgrade
         PhaseTable(learner.champion, available)
         learner.champion.cards?.let { Text(stringResource(R.string.champ_cards, it.joinToString()), style = MaterialTheme.typography.bodySmall) }
         learner.challenger?.let { ch ->
+            Text(stringResource(R.string.search_method, learner.selectionMethod), style = MaterialTheme.typography.bodySmall)
             Text(stringResource(R.string.challenger, ch.id), style = MaterialTheme.typography.labelLarge)
             Text(stringResource(R.string.journal_changes, ch.parentId ?: learner.champion.id), style = MaterialTheme.typography.bodySmall)
             PhaseTable(ch, available)

@@ -807,9 +807,16 @@ class BotEngine(
                     .withLog(Journal.MISSING.line(challenger.id))
             }
         }
-        val (state, proposal) = Learner(settings.minPairs, settings.maxPairs, random = random, context = context).next(
+        val search = if (!settings.waveLearningEnabled) SearchPolicy() else null
+        val (next, proposal) = Learner(settings.minPairs, settings.maxPairs, random = random,
+            context = context, ranker = search).next(
             current, calibration.availableUpgrades(), deathWaves(tier, current.champion.id), layout,
         )
+        val state = if (next.challenger?.id != current.challenger?.id) {
+            val method = search?.method ?: "evolution"
+            trace("Candidate tier=$tier method=$method pool=${next.populationSize} evaluations=${next.evaluations.size}")
+            next.copy(selectionMethod = method)
+        } else next
         memory.brain = brain.with(tier, state)
         val trial = proposal.id != state.champion.id
         if (trial && !TrialBudget.allow(comparableRuns(), tier, exploringTier)) {
