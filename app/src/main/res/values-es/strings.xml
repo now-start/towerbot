@@ -323,7 +323,7 @@
     <string name="event_new_run">"Partida nueva · Nivel %1$s · %2$s"</string>
     <string name="event_explore_run">"Partida de aprendizaje · Nivel %1$s · %2$s"</string>
     <string name="event_joined">"Partida en curso · Nivel %1$s. No cuenta para aprender."</string>
-    <string name="event_finished">"%1$s · Nivel %2$s · Oleada %3$s · Monedas %4$s · %5$s/min"</string>
+    <string name="event_finished">"%1$s · Nivel %2$s · Oleada %3$s · Monedas %4$s · %5$s/h"</string>
     <string name="death">"Derrota"</string>
     <string name="abandoned">"Abandonada"</string>
     <string name="confirm_close">"Toca ✕ otra vez para cerrar TowerBot"</string>

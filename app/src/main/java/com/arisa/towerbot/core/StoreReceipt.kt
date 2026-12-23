@@ -35,7 +35,19 @@ internal object StoreReceipt {
         return f.width == 1200 && f.height == 1920 && matches(forty) && matches(receive)
     }
 
-    fun button(f: Frame): Pt? {
+    // A white 20-gem button has no trusted caption template. It is only a candidate
+    // after a live CLAIM. It must never be used for startup recovery or video rewards.
+    fun accepts(f: Frame, expected: Int, amount: String?, pendingClaim: Boolean,
+                game: String, foreground: String?): Boolean {
+        if (!pendingClaim || game.isBlank() || game != foreground) return false
+        return when (expected) {
+            20 -> amount?.trim() == "20" && !isForty(f)
+            40 -> amount?.trim() == "40" || (amount.isNullOrBlank() && isForty(f))
+            else -> false
+        }
+    }
+
+    fun button(f: Frame, pendingTwenty: Boolean = false): Pt? {
         if (f.width <= 0 || f.height <= f.width) return null
         fun count(left: Int, top: Int, right: Int, bottom: Int, pink: Boolean): Int {
             var hits = 0
@@ -48,12 +60,21 @@ internal object StoreReceipt {
             }
             return hits
         }
+        if (count(130, 195, 270, 325, true) < 600 ||
+            count(130, 195, 270, 325, false) < 800) return null
+        if (pendingTwenty && f.width == 1200 && f.height == 1920) {
+            val top = count(100, 514, 300, 529, false) >= 400
+            val bottom = count(100, 569, 300, 584, false) >= 400
+            if (top || bottom) {
+                if (!top || !bottom || receive.distance(f) > 0.085 ||
+                    receive.similarity(f) < 0.93 || isForty(f)) return null
+                return Pt(600, 1647)
+            }
+        }
         // Bright white cores with violet halos can have very few pure pink pixels.
         fun rim(top: Int, bottom: Int) = count(100, top, 300, bottom, true) >= 100 ||
             (count(100, top, 300, bottom, false) >= 400 && isForty(f))
-        if (count(130, 195, 270, 325, true) < 600 ||
-            count(130, 195, 270, 325, false) < 800 ||
-            !rim(514, 529) ||
+        if (!rim(514, 529) ||
             !rim(569, 584) ||
             (count(170, 532, 230, 565, false) !in 60..900 && !isForty(f))) return null
         return Pt(f.width / 2, f.height * 549 / 640)

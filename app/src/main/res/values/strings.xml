@@ -323,7 +323,7 @@
     <string name="event_new_run">"New battle · Tier %1$s · %2$s"</string>
     <string name="event_explore_run">"Training battle · Tier %1$s · %2$s"</string>
     <string name="event_joined">"Joined tier %1$s mid-battle. Excluded from training."</string>
-    <string name="event_finished">"%1$s · Tier %2$s · Wave %3$s · Coins %4$s · %5$s/min"</string>
+    <string name="event_finished">"%1$s · Tier %2$s · Wave %3$s · Coins %4$s · %5$s/h"</string>
     <string name="death">"Defeat"</string>
     <string name="abandoned">"Abandoned"</string>
     <string name="confirm_close">"Tap ✕ again to close TowerBot"</string>
