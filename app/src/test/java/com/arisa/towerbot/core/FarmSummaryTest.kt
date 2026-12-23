@@ -19,6 +19,12 @@ class FarmSummaryTest {
         assertEquals(6, report.attempts)
     }
 
+    @Test fun waveScoreWithoutFinalCoinsStaysOutOfHourlyTotals() {
+        val wave = run.copy(coins = null, farmingContext = "active")
+        assertEquals(listOf(wave), Farming.comparable(listOf(run, wave, wave.copy(counted = false)), "active"))
+        assertNull(FarmSummary.between(listOf(wave), 0, 90000).perHour)
+    }
+
     @Test fun noRateWhenOnlyPartial() {
         assertNull(FarmSummary.between(listOf(run.copy(endReason = "bot detenido")), 0, 90000).perHour)
     }

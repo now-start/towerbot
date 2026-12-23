@@ -174,7 +174,7 @@ class BotEngine(
             run?.takeIf { it.wave > 0 || it.purchaseAttempts > 0 || it.adAttempts > 0 }
                 ?.let { finishRun(it, it.wave.takeIf { w -> w > 0 }, null, "bot detenido") }
             run = null
-            status.update { it.copy(running = false, emergency = false) }
+            status.update { it.copy(running = false, emergency = false, sessionUpgrades = emptySet()) }
         }
     }
 
@@ -754,13 +754,9 @@ class BotEngine(
     }
 
     private fun policy() = "${settings.coinAdsEnabled}:${settings.gemAdsEnabled}"
-    private fun learningContext() = Farming.context(settings, calibration.availableUpgrades(),
-        if (cardsEnabled()) calibration.cards?.fingerprint() else null)
+    private fun learningContext() = Farming.context(settings, calibration)
 
-    private fun comparableRuns(): List<RunRecord> {
-        val context = learningContext()
-        return memory.runs.filter { it.counted && it.farmingContext == context }
-    }
+    private fun comparableRuns() = Farming.comparable(memory.runs, learningContext())
 
     private fun chooseStrategy(tier: Int): Strategy {
         val context = learningContext()
@@ -854,7 +850,10 @@ class BotEngine(
             status.update { it.copy(wave = r.wave, tier = r.tier) }
         }
         if (urgent || now() - r.lastBuyAt >= settings.buyIntervalMs) {
-            if (!r.planner.urgent) discovery.scan(memory.calibration, settings)
+            if (!r.planner.urgent) {
+                discovery.scan(memory.calibration, settings)
+                status.update { it.copy(sessionUpgrades = calibration.availableUpgrades()) }
+            }
             buyStep(r)
             r.lastBuyAt = now()
             status.update { it.copy(runPurchases = r.purchases, purchaseAttempts = r.purchaseAttempts) }
@@ -1083,7 +1082,7 @@ class BotEngine(
         val whole = r.clean && reason == "muerte" && coins != null
         val gained = if (whole) coins else r.coins.gained()
         val minutes = if (whole) Farming.minutes(r.startedAt, end, r.preparationMs) else r.coins.minutes()
-        val cpm = Farming.rate(gained, minutes)
+        val cpm = if (whole) Farming.rate(gained, minutes) else null
         val metric = if (settings.waveLearningEnabled) "oleadas" else "CPH"
         val score = if (settings.waveLearningEnabled) wave?.takeIf { it > 0 }?.toDouble() else if (whole) cpm?.times(60.0) else null
         val counted = r.clean && reason == "muerte" && score != null && r.tier != null && r.tier == r.learnerTier &&

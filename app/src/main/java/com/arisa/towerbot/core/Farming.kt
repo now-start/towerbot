@@ -15,6 +15,12 @@ internal object Farming {
         return (coins / minutes).takeIf { (it * 60.0).isFinite() }
     }
 
+    fun comparable(history: List<RunRecord>, context: String) =
+        history.filter { it.counted && it.farmingContext == context }
+
+    fun context(s: BotSettings, calibration: Calibration, available: Set<Upgrade> = calibration.availableUpgrades()) =
+        context(s, available, if (s.cardStrategiesEnabled) calibration.cards?.fingerprint() else null)
+
     fun context(s: BotSettings, upgrades: Set<Upgrade>, cards: String?) = listOf(
         "cycle1", s.waveLearningEnabled, s.coinAdsEnabled, s.gemAdsEnabled, s.storeGemAdsEnabled,
         s.floatingGemsEnabled, s.adaptiveGrowth, s.buyIntervalMs, s.maxBuysPerStep,

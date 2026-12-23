@@ -16,6 +16,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import com.arisa.towerbot.android.TowerBotApp
 import com.arisa.towerbot.core.Duel
+import com.arisa.towerbot.core.Farming
 import com.arisa.towerbot.core.growth.GrowthPolicy
 import com.arisa.towerbot.core.growth.StrategyResults
 import com.arisa.towerbot.core.growth.GrowthStage
@@ -37,10 +38,12 @@ internal fun GrowthStage.titleId(): Int = when (this) {
 fun StrategyScreen(onBack: () -> Unit) {
     val store = TowerBotApp.store
     val brain by store.brainFlow.collectAsState()
-    val runs by store.runsFlow.collectAsState()
+    val history by store.runsFlow.collectAsState()
     val calibration by store.calibrationFlow.collectAsState()
     val settings by store.settingsFlow.collectAsState()
-    val available = calibration.availableUpgrades()
+    val status by TowerBotApp.status.collectAsState()
+    val available = calibration.availableUpgrades() + status.sessionUpgrades
+    val runs = Farming.comparable(history, Farming.context(settings, calibration, available))
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         TopBar(stringResource(R.string.strategy), onBack)

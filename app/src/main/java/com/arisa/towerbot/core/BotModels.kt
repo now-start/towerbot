@@ -74,6 +74,7 @@ data class RunRecord(
 }
 
 data class BotStatus(
+    val sessionUpgrades: Set<Upgrade> = emptySet(),
     val running: Boolean = false,
     val screen: String = "—",
     val tier: Int? = null,
