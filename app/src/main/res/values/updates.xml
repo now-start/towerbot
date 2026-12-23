@@ -1,0 +1,7 @@
+<resources>
+    <string name="revision_title">Game and data changes</string>
+    <string name="revision_summary">Game %1$s · Data %2$s</string>
+    <string name="revision_game">Game %1$s → %2$s</string>
+    <string name="revision_data">Data %1$s → %2$s</string>
+    <string name="revision_unknown">Check label: %1$s</string>
+</resources>

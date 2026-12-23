@@ -6,6 +6,32 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class BattleHudTest {
+    @Test fun koreanTabletRecoveryDoesNotTriggerEmergency() {
+        var recoveryEnd = 528
+        var normalEnd = 568
+        val frame = object : Frame {
+            override val width = 1200
+            override val height = 1920
+            override fun argb(x: Int, y: Int) = when {
+                x in 90..95 || x in 570..574 -> 0xffffff
+                y !in 1064..1111 -> 0
+                x < recoveryEnd -> 0x544ea4
+                x < normalEnd -> 0x10e6b6
+                else -> 0x20204b
+            }
+        }
+        val hud = requireNotNull(BattleHud.resolve(frame, Box(764, 1030, 955, 1086)))
+        val guard = com.arisa.towerbot.core.growth.HealthGuard()
+        assertEquals(1.0, hud.health(frame)!!, 0.001)
+        assertFalse(guard.update(hud.health(frame)))
+        recoveryEnd = 0
+        assertFalse(guard.update(hud.health(frame)))
+        normalEnd = 250
+        assertTrue(guard.update(hud.health(frame)))
+        normalEnd = 0
+        assertEquals(0.0, hud.health(frame)!!, 0.001)
+    }
+
     @Test fun scaledBarsReportHalfHealthOnlyWithFrame() {
         for ((w, h) in listOf(720 to 1600, 1080 to 1920, 1080 to 2400, 1440 to 2560)) {
             var visible = true

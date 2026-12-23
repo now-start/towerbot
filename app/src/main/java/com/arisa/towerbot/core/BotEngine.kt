@@ -35,6 +35,7 @@ class BotEngine(
     val stats = FlowStats(now)
     private val device: Device = MeasuredDevice(DeadlineDevice(device, trace), stats, now)
     private val discovery = UpgradeDiscovery(reader as? UpgradeLabelReader, this.device, now, trace)
+    private var observedRevision = Farming.revisionKey
     private val reader: NumberReader = MeasuredReader(DeadlineReader(reader, trace), stats, now)
     private var lastSummaryAt = 0L
     /**
@@ -149,6 +150,18 @@ class BotEngine(
                     say(BotEvent.HOT, temp)
                     delay(5 * 60_000L)
                     continue
+                }
+                val revision = Farming.revisionKey
+                if (revision == Farming.INVALID_DATA) {
+                    say(BotEvent.ERROR, "Invalid knowledge data")
+                    break
+                }
+                if (observedRevision != revision) {
+                    discovery.invalidate()
+                    observedRevision = revision
+                    preparedStrategy = null
+                    cardsVerified = false
+                    status.update { it.copy(sessionUpgrades = emptySet()) }
                 }
                 if (!gameInFront()) {
                     delay(2000)

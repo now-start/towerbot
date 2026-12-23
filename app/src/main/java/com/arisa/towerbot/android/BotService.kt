@@ -1,5 +1,6 @@
 package com.arisa.towerbot.android
 
+import com.arisa.towerbot.android.updates.RevisionMonitor
 import com.arisa.towerbot.ui.description
 import com.arisa.towerbot.R
 
@@ -47,6 +48,7 @@ class BotService : AccessibilityService() {
         scope.launch {
             while (true) {
                 delay(60_000)
+                withContext(Dispatchers.IO) { RevisionMonitor.refresh(applicationContext) }
                 val rt = Runtime.getRuntime()
                 Log.d(TAG, "MEM usada ${(rt.totalMemory() - rt.freeMemory()) / 1_000_000} MB, capturas vivas ${synchronized(BitmapShot.live) { BitmapShot.live.size }}")
             }
@@ -130,7 +132,11 @@ class BotService : AccessibilityService() {
                 withContext(Dispatchers.Main) {
                     if (device.foregroundPackage() != calibration.gamePackage) device.launchGame(calibration.gamePackage)
                 }
-                val engine = BotEngine(device, store, TextReader, TowerBotApp.status, trace = { Log.d(TAG, it) })
+                withContext(Dispatchers.IO) { RevisionMonitor.refresh(applicationContext) }
+                val engine = BotEngine(device, store, TextReader, TowerBotApp.status, trace = {
+                    Log.d(TAG, it)
+                    RevisionMonitor.observeTrace(applicationContext, it)
+                })
                 engine.runLoop(store.nextStopAt(), oneBattle)
             } catch (e: kotlinx.coroutines.CancellationException) {
                 throw e

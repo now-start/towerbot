@@ -1,6 +1,7 @@
 # TowerBot
 
 [한국어 프로젝트 안내](docs/project-ko.md) · [설치와 사용법](docs/ko.md) · [개발 안내](docs/architecture-ko.md) · [정식 APK](https://github.com/now-start/towerbot/releases/latest) · [파밍 지식과 출처](docs/knowledge/README.md) · [로드맵](https://github.com/now-start/towerbot/milestones)
+[1.0 운영 점검](docs/release-1.0-ko.md) · [성장 투자 추천](docs/advice-ko.md) · [게임 변경 기록](docs/updates/ko.md) · [자료 비교](tools/knowledge/WATCH.md)
 
 TowerBot은 Android에서 게임 화면을 인식해 전투 시작, 업그레이드 구매, 무료 보상 확인과 다음 전투 진행을 돕습니다. 이 포크의 한국어 안내는 위 링크에서 확인하세요. 아래는 원본 프로젝트의 스페인어 설명입니다.
 

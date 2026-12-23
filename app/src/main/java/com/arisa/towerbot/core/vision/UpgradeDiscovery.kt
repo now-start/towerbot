@@ -73,6 +73,12 @@ internal class UpgradeDiscovery(
     private val now: () -> Long,
     private val trace: (String) -> Unit,
 ) {
+    fun invalidate() {
+        base = null
+        fitted = null
+        seen.clear()
+    }
+
     private var base: Calibration? = null
     private var fitted: Calibration? = null
     private var nextScan = 0L

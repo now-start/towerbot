@@ -2,6 +2,10 @@ package com.arisa.towerbot.core
 
 /** Time is wall-clock time, including shopping, retries and loading before the run. */
 internal object Farming {
+    // An update can change the meaning of a previous result even if the slots look identical.
+    @Volatile internal var revisionKey: String = ""
+    const val INVALID_DATA = ":invalid-data"
+
     fun minutes(start: Long, end: Long, preparationMs: Long): Double? {
         if (end <= start || preparationMs < 0) return null
         val active = end - start
@@ -25,5 +29,5 @@ internal object Farming {
         "cycle2", s.waveLearningEnabled, s.coinAdsEnabled, s.gemAdsEnabled, s.storeGemAdsEnabled,
         s.floatingGemsEnabled, s.adaptiveGrowth, s.buyIntervalMs, s.maxBuysPerStep,
         cards ?: "-", upgrades.map { it.name }.sorted().joinToString(",")
-    ).joinToString(":")
+    ).joinToString(":") + revisionKey
 }

@@ -21,6 +21,9 @@ def load(name):
 
 
 def validate():
+    check({p.name for p in DATA.glob("*.json")} == {
+        "collections.json", "growth.json", "milestones.json", "workshop.json"
+    }, "bundled knowledge file set")
     data = load('workshop')
     rows = data['upgrades']
     check(Counter(u['tab'] for u in rows) == {'ATTACK': 17, 'DEFENSE': 18, 'UTILITY': 13}, 'tab counts')
