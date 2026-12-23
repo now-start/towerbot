@@ -25,6 +25,9 @@ data class LearnerState(
     val challengerScores: List<Double> = emptyList(),
     val generation: Int = 0,
     val log: List<String> = emptyList(),
+    val populationSize: Int = 0,
+    val evaluations: List<Evaluation> = emptyList(),
+    val populationContext: String = "",
 ) {
     fun withLog(line: String) = copy(log = (log + line).takeLast(60))
 }
@@ -102,42 +105,32 @@ object Duel {
 }
 
 /**
- * Aprendizaje sin IA: campeona contra retadora, en cada nivel por separado.
- *
- * La retadora es la campeona con un cambio pequeño. Si hay datos de dónde muere la torre,
- * la mayoría de las veces el cambio va dirigido a eso (ver [Mutator]). Se alternan partida a
- * partida y [Duel] decide cuándo hay datos suficientes.
+ * A bounded candidate pool nominates one challenger per duel. Only paired real scores
+ * may change the champion. The engine separately limits live exploration time.
  */
 class Learner(
     private val minPairs: Int = 2,
     private val maxPairs: Int = 4,
     private val minGain: Double = 0.03,
     private val random: Random = Random.Default,
+    private val ranker: CandidateRanker? = null,
+    private val context: String = "",
 ) {
     /**
      * La estrategia de la próxima partida. [deathWaves]: dónde murió la campeona en sus
      * últimas partidas de este nivel; orienta el cambio de la próxima retadora.
      */
     fun next(state: LearnerState, available: Set<Upgrade>, deathWaves: List<Int> = emptyList(), cards: CardLayout? = null): Pair<LearnerState, Strategy> {
-        var s = state
-        val challenger = s.challenger ?: run {
-            val id = "g${s.generation + 1}-${random.nextInt(0x1000, 0x10000).toString(16)}"
-            val base = s.champion
-            val deck = base.cards
-            val unequipped = cards?.owned?.map { it.name }?.filter { it !in deck.orEmpty() }.orEmpty()
-            // Un solo cambio: carta O compras. Así el duelo puede atribuir el resultado.
-            val mutation = if (!deck.isNullOrEmpty() && unequipped.isNotEmpty() && random.nextBoolean()) {
-                val nextDeck = deck.toMutableList()
-                val index = random.nextInt(nextDeck.size)
-                val added = unequipped.random(random)
-                val removed = nextDeck[index]
-                nextDeck[index] = added
-                base.copy(id = id, parentId = base.id, cards = nextDeck, note = "Cartas: $removed → $added")
-            } else Mutator.mutate(base, available, random, id, deathWaves)
-            mutation.also {
-                s = s.copy(challenger = it).withLog(Journal.TRIAL.line(it.id))
-            }
+        val compatible = when {
+            state.populationContext == context -> state
+            state.populationContext.isEmpty() -> state.copy(populationContext = context, evaluations = emptyList())
+            else -> state.copy(populationContext = context, evaluations = emptyList(), populationSize = 0,
+                challenger = null, championScores = emptyList(), challengerScores = emptyList())
         }
+        val s = if (compatible.challenger == null)
+            Population.nominate(compatible, available, deathWaves, cards, random, ranker)
+        else compatible
+        val challenger = s.challenger ?: return s to s.champion
         val strategy = if (s.challengerScores.size < s.championScores.size) challenger else s.champion
         return s to strategy
     }
@@ -160,7 +153,8 @@ class Learner(
                 .withLog(Journal.WIN.line(challenger.id, detail, r.pairs, unit))
             Duel.Verdict.REJECT -> s.withLog(Journal.LOSS.line(challenger.id, detail, r.pairs, unit))
         }
-        return s.copy(challenger = null, championScores = emptyList(), challengerScores = emptyList())
+        return s.copy(challenger = null, championScores = emptyList(), challengerScores = emptyList(),
+            evaluations = Population.record(s.copy(champion = state.champion), challenger))
     }
 
     private fun pct(g: Double) =

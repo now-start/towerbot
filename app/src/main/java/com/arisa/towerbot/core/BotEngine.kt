@@ -807,7 +807,7 @@ class BotEngine(
                     .withLog(Journal.MISSING.line(challenger.id))
             }
         }
-        val (state, proposal) = Learner(settings.minPairs, settings.maxPairs, random = random).next(
+        val (state, proposal) = Learner(settings.minPairs, settings.maxPairs, random = random, context = context).next(
             current, calibration.availableUpgrades(), deathWaves(tier, current.champion.id), layout,
         )
         memory.brain = brain.with(tier, state)
