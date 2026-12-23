@@ -1082,7 +1082,7 @@ class BotEngine(
         val whole = r.clean && reason == "muerte" && coins != null
         val gained = if (whole) coins else r.coins.gained()
         val minutes = if (whole) Farming.minutes(r.startedAt, end, r.preparationMs) else r.coins.minutes()
-        val cpm = if (whole) Farming.rate(gained, minutes) else null
+        val cpm = if (whole || !r.clean) Farming.rate(gained, minutes) else null
         val metric = if (settings.waveLearningEnabled) "oleadas" else "CPH"
         val score = if (settings.waveLearningEnabled) wave?.takeIf { it > 0 }?.toDouble() else if (whole) cpm?.times(60.0) else null
         val counted = r.clean && reason == "muerte" && score != null && r.tier != null && r.tier == r.learnerTier &&
