@@ -1034,7 +1034,7 @@ class BotEngine(
         for (upgrade in waiting) {
             val slot = cal.slotFor(upgrade) ?: continue
             if (tab != null && slot.tab != tab) continue
-            val dy = ScreenClassifier.locateSlot(shot.frame, slot, cal.slots, area, settings.slotSimilarity) ?: continue
+            val dy = discovery.locate(shot.frame, slot, cal, area, settings.slotSimilarity) ?: continue
             val tone = ScreenClassifier.tone(shot.frame, (slot.button ?: slot.box).shifted(dy))
             if (tone >= r.brokeTone.getValue(upgrade) + TONE_GAIN) {
                 trace("${upgrade.label} ya se ilumina: lo intento sin esperar")
@@ -1084,7 +1084,7 @@ class BotEngine(
                 beforeStep = null
                 return@repeat
             }
-            ScreenClassifier.locateSlot(shot.frame, slot, cal.slots, area, settings.slotSimilarity)
+            discovery.locate(shot.frame, slot, cal, area, settings.slotSimilarity)
                 ?.let { return Spot(shot, it) }
             if (!wentTop) {
                 scrollToTop(area)
@@ -1127,6 +1127,8 @@ class BotEngine(
         val counted = r.clean && reason == "muerte" && score != null && r.tier != null && r.tier == r.learnerTier &&
             r.adPolicy == policy() && r.learningContext == learningContext() &&
             (!cardsEnabled() || r.preparedCards)
+        trace("Run summary tier=${r.tier} metric=$metric counted=$counted score=$score " +
+            "complete=$whole sameContext=${r.learningContext == learningContext()} prepMs=${r.preparationMs}")
         memory.addRun(
             RunRecord(
                 r.startedAt, end, wave, coins, cpm, r.strategy.id, counted, r.purchases, reason,

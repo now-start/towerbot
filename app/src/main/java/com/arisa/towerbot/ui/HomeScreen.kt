@@ -138,6 +138,7 @@ fun HomeScreen(navigate: (Route) -> Unit) {
         com.arisa.towerbot.android.updates.RevisionPanel()
 
         Section(stringResource(R.string.learning)) {
+            Text(stringResource(R.string.historical_rates), style = MaterialTheme.typography.bodySmall)
             TierPlanner.stats(runs, 1..settings.maxTier, System.currentTimeMillis()).forEach {
                 Text(tierSummary(it), style = MaterialTheme.typography.bodySmall)
             }

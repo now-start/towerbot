@@ -103,6 +103,21 @@ internal class UpgradeDiscovery(
 
     private fun discovered(slot: UpgradeSlot) = base?.slotFor(slot.upgrade) == null && fitted?.slotFor(slot.upgrade) === slot
 
+    /** Match discovered items only at complete row centers, never at an arbitrary vertical offset. */
+    fun locate(frame: Frame, slot: UpgradeSlot, cal: Calibration, area: Box, threshold: Double): Int? {
+        if (!discovered(slot)) return ScreenClassifier.locateSlot(frame, slot, cal.slots, area, threshold)
+        val matches = UpgradeRows.cells(frame, area).mapNotNull { cell ->
+            val dy = cell.label.top - slot.box.top
+            if (slot.box.shifted(dy) != cell.label || slot.button?.shifted(dy) != cell.button) return@mapNotNull null
+            val score = slot.look.movedTo(cell.label).similarity(frame)
+            if (score < threshold || cal.slots.any { other ->
+                    other !== slot && other.tab == slot.tab && other.box.left == cell.label.left &&
+                        discovered(other) && other.look.movedTo(cell.label).similarity(frame) >= score
+                }) null else dy
+        }
+        return matches.singleOrNull()
+    }
+
     private suspend fun read(shot: Shot, label: Box) =
         withTimeoutOrNull(1500) { reader?.readLabel(shot, label) }
 
@@ -123,7 +138,9 @@ internal class UpgradeDiscovery(
             UpgradeRows.cells(shot.frame, area).none { it.label.left == label.left && abs(it.label.top - label.top) <= 4 } ||
             UpgradeRows.identify(slot.tab, read(shot, label)) != slot.upgrade) return false
         val fresh = device.capture() ?: return false
-        return valid(fresh, cal, settings, slot.tab) && slot.look.shifted(dy).similarity(fresh.frame) >= 0.93
+        return valid(fresh, cal, settings, slot.tab) &&
+            UpgradeRows.cells(fresh.frame, area).any { it.label == label && it.button == slot.button?.shifted(dy) } &&
+            slot.look.shifted(dy).similarity(fresh.frame) >= 0.93
     }
 
     /** Inspect one tab at a time, with bounded scrolling and a hard deadline. No purchase gestures. */
@@ -158,7 +175,7 @@ internal class UpgradeDiscovery(
                 previous = Template.sample(shot.frame, area, 24)
                 val cells = UpgradeRows.cells(shot.frame, area)
                 if (cells.isEmpty()) break
-                for ((label, button) in cells) {
+                for ((label, _) in cells) {
                     val text = read(shot, label) ?: continue
                     val id = UpgradeRows.identify(tab, text)
                     if (id == null) {
@@ -170,13 +187,18 @@ internal class UpgradeDiscovery(
                     val look = Template.sample(shot.frame, label, 32)
                     val confirm = device.capture() ?: break
                     if (!valid(confirm, cal, settings, tab)) return@withTimeoutOrNull
-                    if (look.similarity(confirm.frame) >= 0.93 && UpgradeRows.identify(tab, read(confirm, label)) == id) {
-                        candidates[id] = UpgradeSlot(id, tab, ListPos.TOP, label, look, button)
+                    // A small residual scroll moves both the label and the button together.
+                    val aligned = UpgradeRows.cells(confirm.frame, area).singleOrNull {
+                        it.label.left == label.left && abs(it.label.top - label.top) <= 18
+                    } ?: continue
+                    if (look.movedTo(aligned.label).similarity(confirm.frame) >= 0.93 &&
+                        UpgradeRows.identify(tab, read(confirm, aligned.label)) == id) {
+                        candidates[id] = UpgradeSlot(id, tab, ListPos.TOP, aligned.label, look.movedTo(aligned.label), aligned.button)
                     }
                 }
                 if (page == 10 || !valid(device.capture() ?: break, cal, settings, tab)) break
                 device.drag(Pt(x, area.bottom - 30), Pt(x, area.bottom - 30 - area.height / 2), 470)
-                delay(320)
+                delay(700)
             }
         }
         if (candidates.isNotEmpty()) {
