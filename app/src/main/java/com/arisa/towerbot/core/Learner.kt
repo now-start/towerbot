@@ -47,6 +47,7 @@ data class BrainState(
     val learningContext: String = "false:false:",
     val stages: Map<Int, GrowthStage> = emptyMap(),
     val savedPlans: Map<String, LearnerState> = emptyMap(),
+    val archive: List<ContextSnapshot> = emptyList(),
 ) {
     fun forStage(tier: Int, stage: GrowthStage?): BrainState {
         if (stages[tier] == stage) return this

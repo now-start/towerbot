@@ -19,7 +19,9 @@ internal class SearchPolicy(
         method = "evolution"
         forecast = null
         val sim = FarmSimulator.fit(runs, tier, context, champion, available)
-        val pool = candidates
+        val learned = sim?.let { com.arisa.towerbot.core.rl.PhaseQLearner.propose(
+            champion, available, it, "q-policy") }
+        val pool = if (learned == null) candidates else candidates + learned
         val estimates = BayesianRanker.estimate(history, pool)
         val forecasts = pool.mapNotNull { p -> sim?.evaluate(p)?.let { p to it } }.toMap()
         if (estimates.isEmpty() && forecasts.values.none { it.conservativeGain > 0.0 }) return null
@@ -30,6 +32,7 @@ internal class SearchPolicy(
         method = listOfNotNull(
             "GP-UCB".takeIf { estimates.isNotEmpty() },
             "SIM".takeIf { forecasts.isNotEmpty() },
+            "Q-learning".takeIf { selected === learned },
         ).joinToString(" + ")
         return selected
     }

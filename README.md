@@ -2,6 +2,7 @@
 
 [한국어 프로젝트 안내](docs/project-ko.md) · [설치와 사용법](docs/ko.md) · [개발 안내](docs/architecture-ko.md) · [정식 APK](https://github.com/now-start/towerbot/releases/latest) · [파밍 지식과 출처](docs/knowledge/README.md) · [로드맵](https://github.com/now-start/towerbot/milestones)
 [1.0 운영 점검](docs/release-1.0-ko.md) · [성장 투자 추천](docs/advice-ko.md) · [게임 변경 기록](docs/updates/ko.md) · [자료 비교](tools/knowledge/WATCH.md)
+[진화 전략](docs/evolution-ko.md) · [베이지안 선별](docs/bayesian-ko.md) · [모의 비교](docs/simulation-ko.md) · [강화학습](docs/rl-ko.md)
 
 TowerBot은 Android에서 게임 화면을 인식해 전투 시작, 업그레이드 구매, 무료 보상 확인과 다음 전투 진행을 돕습니다. 이 포크의 한국어 안내는 위 링크에서 확인하세요. 아래는 원본 프로젝트의 스페인어 설명입니다.
 
@@ -10,7 +11,7 @@ partidas, compra mejoras con el dinero de la partida, al morir vuelve a empezar 
 que gana cada partida. Con esos datos decide **en qué nivel jugar** y **qué comprar**, y va
 mejorando noche a noche. Las monedas las gastas tú después en el Taller y el Laboratorio.
 
-No usa IA para decidir: son reglas y estadística sobre tus propias partidas. Funciona solo en
+Este fork añade selección bayesiana, simulación y aprendizaje por refuerzo local. Solo las partidas reales pueden confirmar un cambio de estrategia. El resto de esta guía describe la versión original. Funciona en
 el teléfono, sin PC y sin internet.
 
 *[English summary below](#english-summary).*
@@ -42,7 +43,7 @@ el teléfono, sin PC y sin internet.
   finales de anuncio que reconoce. Si un final no está calibrado, busca la X o un botón
   «Cerrar»/«Skip» por su cuenta, pasados 30 s. La recompensa la entrega el juego.
 
-## Cómo decide (sin IA)
+## Cómo decide la versión original
 
 Todo sale de tus partidas: en cada una apunta el **nivel**, hasta qué oleada llegó, cuántas
 monedas entraron y en cuánto tiempo.
@@ -333,7 +334,7 @@ example overnight. It uses an accessibility service to see and tap the screen. Y
 it once with screenshots, marking anchors, buttons and the zones where it reads the wave,
 coins and tier.
 
-It decides with your own data, without AI:
+This fork adds Bayesian ranking, simulation and offline Q-learning. Only real runs can promote a challenger. The following describes the original version.
 
 - **Tier:** it plays the tier that has paid the most coins per minute recently (data decays
   with a 48 h half-life) and spends about 15 % of the time exploring other tiers.
