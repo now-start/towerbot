@@ -52,6 +52,7 @@ class BotEngine(
         val preparedCards: Boolean,
         val stage: GrowthStage?,
     ) {
+        var preparationMs = 0L
         val planner = PurchasePlanner(strategy, stage)
         var wave = 0
         var startWave: Int? = null
@@ -72,6 +73,7 @@ class BotEngine(
     }
 
     private var run: ActiveRun? = null
+    private var cycleStart: Long? = null
     private var lastExitRole: ScreenRole? = null
     private var lastExitRoleAt = 0L
     private var unknownSince: Long? = null
@@ -125,6 +127,7 @@ class BotEngine(
     private var completed = false
 
     suspend fun runLoop(stopAt: Long?, oneBattle: Boolean = false) {
+        cycleStart = now()
         singleBattle = oneBattle
         completed = false
         status.update { it.copy(running = true, message = BotMessage(BotEvent.RUNNING), sessionRuns = 0, sessionCoins = 0.0) }
@@ -171,7 +174,7 @@ class BotEngine(
             run?.takeIf { it.wave > 0 || it.purchaseAttempts > 0 || it.adAttempts > 0 }
                 ?.let { finishRun(it, it.wave.takeIf { w -> w > 0 }, null, "bot detenido") }
             run = null
-            status.update { it.copy(running = false, emergency = false) }
+            status.update { it.copy(running = false, emergency = false, sessionUpgrades = emptySet()) }
         }
     }
 
@@ -451,7 +454,7 @@ class BotEngine(
         // Uno más del más alto conocido: si ya lo desbloqueaste, las flechas llegan y lo prueba.
         // Si no, la flecha no avanza y [tierCeiling] lo descarta hasta que vuelva a arrancar.
         val choice = TierPlanner.choose(
-            memory.runs, now(), minOf(settings.maxTier + 1, tierCeiling), settings.exploreShare, current,
+            comparableRuns(), now(), minOf(settings.maxTier + 1, tierCeiling), settings.exploreShare, current,
         )
         // Al diario sólo va cuando cambia lo que decide, no en cada partida.
         if (choice.tier != lastChoice?.tier || choice.explore != lastChoice?.explore) {
@@ -751,8 +754,9 @@ class BotEngine(
     }
 
     private fun policy() = "${settings.coinAdsEnabled}:${settings.gemAdsEnabled}"
-    private fun learningContext() = "${settings.waveLearningEnabled}:${cardsEnabled()}:" +
-        if (cardsEnabled()) calibration.cards?.fingerprint().orEmpty() else ""
+    private fun learningContext() = Farming.context(settings, calibration)
+
+    private fun comparableRuns() = Farming.comparable(memory.runs, learningContext())
 
     private fun chooseStrategy(tier: Int): Strategy {
         val context = learningContext()
@@ -763,12 +767,12 @@ class BotEngine(
             brain = brain.copy(adPolicy = policy, learningContext = context, tiers = brain.tiers.mapValues { (_, s) ->
                 // Un espacio nuevo no tira el mazo aprendido: se le añade una carta.
                 s.copy(champion = s.champion.copy(cards = layout?.fit(s.champion.cards)),
-                    challenger = if (brain.learningContext != context) null else s.challenger,
+                    challenger = if (brain.learningContext != context && brain.learningContext.startsWith("cycle")) null else s.challenger,
                     championScores = emptyList(), challengerScores = emptyList())
                     .withLog(Journal.PAIRS.line())
             })
         }
-        val stage = if (settings.adaptiveGrowth) GrowthPolicy.default.select(tier, memory.runs, calibration.availableUpgrades()) else null
+        val stage = if (settings.adaptiveGrowth) GrowthPolicy.default.select(tier, comparableRuns(), calibration.availableUpgrades()) else null
         brain = brain.forStage(tier, stage)
         trace("Plan tier=$tier stage=$stage")
         var current = brain.learner(tier)
@@ -846,7 +850,10 @@ class BotEngine(
             status.update { it.copy(wave = r.wave, tier = r.tier) }
         }
         if (urgent || now() - r.lastBuyAt >= settings.buyIntervalMs) {
-            if (!r.planner.urgent) discovery.scan(memory.calibration, settings)
+            if (!r.planner.urgent) {
+                discovery.scan(memory.calibration, settings)
+                status.update { it.copy(sessionUpgrades = calibration.availableUpgrades()) }
+            }
             buyStep(r)
             r.lastBuyAt = now()
             status.update { it.copy(runPurchases = r.purchases, purchaseAttempts = r.purchaseAttempts) }
@@ -855,7 +862,7 @@ class BotEngine(
 
     /** Dónde murió [strategyId] en sus últimas partidas de [tier]: orienta la próxima retadora. */
     private fun deathWaves(tier: Int, strategyId: String) =
-        memory.runs.filter { it.tier == tier && it.strategyId == strategyId && it.endReason == "muerte" }
+        comparableRuns().filter { it.tier == tier && it.strategyId == strategyId && it.endReason == "muerte" }
             .mapNotNull { it.wave }.takeLast(6)
 
     private suspend fun startRun(screen: ScreenDef, shot: Shot): ActiveRun {
@@ -879,7 +886,10 @@ class BotEngine(
             stage = stage, emergency = false) }
         if (clean) say(if (explore) BotEvent.EXPLORE_RUN else BotEvent.NEW_RUN, tier ?: "?", strategy.id)
         else say(BotEvent.JOINED, tier ?: "?")
-        return ActiveRun(strategy, now(), clean, learnerTier, tier, explore, policy, learningContext(), verified, stage)
+        val started = now()
+        return ActiveRun(strategy, started, clean, learnerTier, tier, explore, policy, learningContext(), verified, stage).also {
+            it.preparationMs = started - (cycleStart ?: started)
+        }
     }
 
     private suspend fun buyStep(r: ActiveRun) {
@@ -1068,13 +1078,13 @@ class BotEngine(
 
     private fun finishRun(r: ActiveRun, wave: Int?, coins: Double?, reason: String) {
         val end = now()
-        // Si vio la partida entera, vale el resumen final; si no, lo que vio entrar arriba.
+        cycleStart = end
         val whole = r.clean && reason == "muerte" && coins != null
         val gained = if (whole) coins else r.coins.gained()
-        val minutes = if (whole) (end - r.startedAt) / 60_000.0 else r.coins.minutes()
-        val cpm = if (gained != null && minutes != null && minutes >= 0.5) gained / minutes else null
-        val metric = if (settings.waveLearningEnabled) "oleadas" else "monedas/min"
-        val score = if (settings.waveLearningEnabled) wave?.takeIf { it > 0 }?.toDouble() else cpm
+        val minutes = if (whole) Farming.minutes(r.startedAt, end, r.preparationMs) else r.coins.minutes()
+        val cpm = if (whole || !r.clean) Farming.rate(gained, minutes) else null
+        val metric = if (settings.waveLearningEnabled) "oleadas" else "CPH"
+        val score = if (settings.waveLearningEnabled) wave?.takeIf { it > 0 }?.toDouble() else if (whole) cpm?.times(60.0) else null
         val counted = r.clean && reason == "muerte" && score != null && r.tier != null && r.tier == r.learnerTier &&
             r.adPolicy == policy() && r.learningContext == learningContext() &&
             (!cardsEnabled() || r.preparedCards)
@@ -1090,6 +1100,8 @@ class BotEngine(
                 purchaseAttempts = r.purchaseAttempts,
                 cards = r.strategy.cards.orEmpty().takeIf { r.preparedCards }.orEmpty(),
                 learningMetric = metric,
+                preparationMs = r.preparationMs,
+                farmingContext = r.learningContext,
             ),
         )
         // Los niveles se desbloquean de uno en uno: una partida en el siguiente prueba que ya lo tienes.

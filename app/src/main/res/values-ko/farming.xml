@@ -1,0 +1,8 @@
+<resources>
+    <string name="farm_summary">시간당 코인</string>
+    <string name="farm_today">오늘</string>
+    <string name="farm_row">%1$s · %2$s 코인 · %3$s/시간 · %4$d판</string>
+    <string name="farm_more">24시간 준비 %1$d초 · 구매 %2$d/%3$d · 제외 %4$d판</string>
+    <string name="farm_scope">종료 시각 기준으로 집계합니다. 준비 시간이 기록된 유효 전투의 총 코인을 총 소요 시간으로 나눕니다.</string>
+    <string name="last_session_context">통계는 마지막 유효 전투와 같은 조건의 기록입니다.</string>
+</resources>

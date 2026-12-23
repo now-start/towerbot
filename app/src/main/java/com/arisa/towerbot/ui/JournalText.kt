@@ -26,6 +26,7 @@ internal fun journalText(raw: String): String {
     val values = args.map {
         when (it) {
             "oleadas" -> stringResource(R.string.waves)
+            "CPH" -> stringResource(R.string.rate)
             "monedas/min" -> stringResource(R.string.journal_rate)
             else -> it
         }

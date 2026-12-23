@@ -75,7 +75,7 @@ class AutoPresetTest {
     @Test fun newSettingsEnableAllAndPreserveCustomLimits() {
         val settings = BotSettings()
         assertTrue(settings.coinAdsEnabled && settings.gemAdsEnabled && settings.storeGemAdsEnabled)
-        assertTrue(settings.cardStrategiesEnabled && settings.floatingGemsEnabled && settings.waveLearningEnabled)
+        assertTrue(settings.cardStrategiesEnabled && settings.floatingGemsEnabled && !settings.waveLearningEnabled)
         assertEquals(settings, settings.enableFeatures())
         assertEquals(12, settings.copy(maxTier = 12, gemAdsEnabled = false).enableFeatures().maxTier)
     }

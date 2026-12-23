@@ -448,7 +448,8 @@ class BotEngineTest {
         val game = FakeGame(mapOf(1 to 100, 2 to 100), mapOf(1 to 1500.0, 2 to 500.0), tier = 2)
         val memory = FakeMemory(calibration(), BotSettings(exploreShare = 0.0))
         memory.addRun(RunRecord(-1_500_000L, 0L, 130, 55430.0, 2217.2, "starter", true, 269,
-            "muerte", tier = 1, gained = 55430.0, minutes = 25.0))
+            "muerte", tier = 1, gained = 55430.0, minutes = 25.0,
+            farmingContext = Farming.context(memory.settings, memory.calibration.availableUpgrades(), null)))
         val honest = reader(game)
         var misses = 0
         val unreliable = NumberReader { shot, box ->

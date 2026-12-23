@@ -49,7 +49,7 @@
     <string name="ad_ready">"버튼 보정 완료 ✅"</string>
     <string name="ad_missing">"📷로 활성화된 버튼을 표시하세요"</string>
     <string name="ad_close">"광고 종료 화면에서 닫기 버튼을 기준 영역으로 지정하고 X에 터치 지점을 표시하세요. 종료 화면마다 캡처를 추가하세요."</string>
-    <string name="ad_time">"분당 코인 계산에 광고 시간도 포함됩니다. 옵션을 바꾸면 비교 전투 쌍이 초기화되며 학습한 전략은 유지됩니다."</string>
+    <string name="ad_time">"시간당 코인 계산에 광고 시간도 포함됩니다. 옵션을 바꾸면 비교 전투 쌍이 초기화되며 학습한 전략은 유지됩니다."</string>
     <string name="tiers">"티어"</string>
     <string name="auto_tier">"기록을 바탕으로 티어 자동 선택"</string>
     <string name="max_tier">"해금한 최고 티어"</string>
@@ -111,7 +111,7 @@
     <string name="how">"학습 방식"</string>
     <string name="goal">"목표: "</string>
     <string name="more_waves">"전투당 웨이브 최대화"</string>
-    <string name="more_coins">"분당 코인 최대화"</string>
+    <string name="more_coins">"시간당 코인 최대화"</string>
     <string name="how_test">"티어마다 최적 전략과 조금씩 바꾼 후보 전략을 번갈아 사용합니다. 주로 패배하는 웨이브에 맞춰 경제와 방어 전략을 조정합니다."</string>
     <string name="how_compare">"처음부터 끝까지 관찰한 연속 전투를 %1$s~%2$s쌍 비교해 우세한 전략을 고릅니다."</string>
     <string name="cards">"보유 카드 · 슬롯 %1$s칸"</string>
@@ -124,7 +124,7 @@
     <string name="champion">"최적 전략"</string>
     <string name="first_run">"전투 기록이 없어 PDF 기본 전략으로 시작합니다."</string>
     <string name="waves">"웨이브"</string>
-    <string name="rate">"코인/분"</string>
+    <string name="rate">"코인/시간"</string>
     <string name="reset_learning">"학습 초기화"</string>
     <string name="reset_info">"모든 티어와 성장 단계의 학습 전략을 초기화합니다. 전투 기록은 유지합니다."</string>
     <string name="reset_plan">"전략 초기화"</string>
@@ -183,7 +183,7 @@
     <string name="marks">"기준 %1$s개 · 탭 %2$s개 · 업그레이드 %3$s개"</string>
     <string name="which">"업그레이드 선택 (%1$s)"</string>
     <string name="no_data">"티어 %1$s: 데이터 없음"</string>
-    <string name="per_min">"%1$s/분"</string>
+    <string name="per_min">"%1$s/시간"</string>
     <string name="few">" (데이터 부족)"</string>
     <string name="runs">"전투 %1$s회 · %2$s분"</string>
     <string name="best">"최고 웨이브 %1$s"</string>
@@ -195,7 +195,7 @@
     <string name="start_wave">" (%1$s부터)"</string>
     <string name="unknown">"티어 ? · "</string>
     <string name="wave_result">"웨이브 %1$s%2$s"</string>
-    <string name="earned">"코인 %1$s · %2$s/분"</string>
+    <string name="earned">"코인 %1$s · %2$s/시간"</string>
     <string name="duration">" · %1$s분"</string>
     <string name="purchases">" · 구매 %1$s회"</string>
     <string name="testing">" · 탐색"</string>
@@ -341,7 +341,7 @@
     <string name="blender">"블렌더 · 넉백과 오브"</string>
     <string name="urgent">"긴급 방어 구매 중"</string>
     <string name="comparison">"전략별 성과 · 유효 전투"</string>
-    <string name="performance">"티어 %1$s · %2$s · %3$s회 · 분당 %4$s 코인 · 최고 웨이브 %5$s"</string>
+    <string name="performance">"티어 %1$s · %2$s · %3$s회 · 시간당 %4$s 코인 · 최고 웨이브 %5$s"</string>
     <string name="growth_details">"티어별 최근 패배 5회를 기준으로 다음 전투 전략을 선택합니다. 인식된 가격으로 비중을 조절하고 지원 화면에서 체력이 낮으면 방어를 우선합니다."</string>
     <string name="display_size">"현재 화면 %1$s×%2$s"</string>
     <string name="fit_screen">"현재 화면에 맞추기"</string>

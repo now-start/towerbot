@@ -28,14 +28,14 @@ data class BotSettings(
     val gemAdsEnabled: Boolean = true,
     val storeGemAdsEnabled: Boolean = true,
     val cardStrategiesEnabled: Boolean = true,
-    val waveLearningEnabled: Boolean = true,
+    val waveLearningEnabled: Boolean = false,
     val floatingGemsEnabled: Boolean = true,
     val adaptiveGrowth: Boolean = true,
 ) {
     fun enableFeatures() = copy(
         stopAtEnabled = true, tierMode = TierMode.AUTO, adaptiveGrowth = true,
         coinAdsEnabled = true, gemAdsEnabled = true, storeGemAdsEnabled = true,
-        cardStrategiesEnabled = true, waveLearningEnabled = true, floatingGemsEnabled = true,
+        cardStrategiesEnabled = true, floatingGemsEnabled = true,
     )
 }
 
@@ -66,9 +66,15 @@ data class RunRecord(
     val cards: List<String> = emptyList(),
     val learningMetric: String = "monedas/min",
     val purchaseAttempts: Int? = null,
-)
+    // Preparation is charged to the upcoming run, exactly once. Null identifies legacy runs.
+    val preparationMs: Long? = null,
+    val farmingContext: String? = null,
+) {
+    val coinsPerHour: Double? get() = coinsPerMinute?.times(60.0)?.takeIf { it.isFinite() }
+}
 
 data class BotStatus(
+    val sessionUpgrades: Set<Upgrade> = emptySet(),
     val running: Boolean = false,
     val screen: String = "—",
     val tier: Int? = null,
