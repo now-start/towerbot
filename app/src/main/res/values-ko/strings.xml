@@ -323,7 +323,7 @@
     <string name="event_new_run">"새 전투 · 티어 %1$s · %2$s"</string>
     <string name="event_explore_run">"학습 전투 · 티어 %1$s · %2$s"</string>
     <string name="event_joined">"티어 %1$s 전투 중 합류하여 학습에서 제외합니다"</string>
-    <string name="event_finished">"%1$s · 티어 %2$s · 웨이브 %3$s · 코인 %4$s · %5$s/분"</string>
+    <string name="event_finished">"%1$s · 티어 %2$s · 웨이브 %3$s · 코인 %4$s · %5$s/시간"</string>
     <string name="death">"패배"</string>
     <string name="abandoned">"중도 종료"</string>
     <string name="confirm_close">"TowerBot을 종료하려면 ✕를 한 번 더 누르세요"</string>

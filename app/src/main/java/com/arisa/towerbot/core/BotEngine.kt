@@ -288,12 +288,11 @@ class BotEngine(
         }
         if (awaitingReceipt && foreground != null && foreground == calibration.gamePackage &&
             settings.gemAdsEnabled && settings.storeGemAdsEnabled) {
-            val button = StoreReceipt.button(shot.frame)
+            val button = StoreReceipt.button(shot.frame, pendingTwenty = expectedStoreGems == 20)
             if (button != null) {
                 val amount = reader.read(shot, StoreReceipt.amount(shot.frame))
-                val exact = amount?.trim() == expectedStoreGems.toString() ||
-                    (expectedStoreGems == 40 && amount.isNullOrBlank() && StoreReceipt.isForty(shot.frame))
-                if (exact && device.foregroundPackage() == foreground) {
+                if (StoreReceipt.accepts(shot.frame, expectedStoreGems, amount, awaitingReceipt,
+                        calibration.gamePackage, device.foregroundPackage())) {
                     awaitingReceipt = false
                     trace("Free store receipt: $expectedStoreGems, confirming once")
                     device.tap(button)
@@ -1149,7 +1148,7 @@ class BotEngine(
                 message = BotMessage(
                     BotEvent.FINISHED,
                     listOf(reason, r.tier ?: "?", wave ?: "?", coins?.let(NumberParser::format) ?: "?",
-                        cpm?.let(NumberParser::format) ?: "?"),
+                        cpm?.let { rate -> NumberParser.format(rate * 60.0) } ?: "?"),
                 ),
             )
         }
