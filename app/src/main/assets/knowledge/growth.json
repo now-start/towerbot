@@ -1,0 +1,1960 @@
+{
+  "schemaVersion": 1,
+  "asOf": "2026-12-23",
+  "officialCorrections": [
+    "https://www.techtreegames.com/post/v29-patch-notes-august-25-2026",
+    "https://www.techtreegames.com/post/v29-1-patch-notes-october-13-2026",
+    "https://www.techtreegames.com/post/tower-tea-october-26-2026",
+    "https://www.techtreegames.com/post/v30-patch-notes-preview-december-4-2026",
+    "https://www.techtreegames.com/post/v30-0-1-patch-notes-december-14-2026"
+  ],
+  "enhancements": {
+    "source": "https://www.tower-hub.com/wiki/workshop/workshop-upgrades",
+    "items": [
+      {
+        "en": "Damage +",
+        "tab": "ATTACK",
+        "maxLevel": 600,
+        "requiredTrackSpendCoins": 0
+      },
+      {
+        "en": "Rend Armor",
+        "tab": "ATTACK",
+        "maxLevel": 600,
+        "requiredTrackSpendCoins": 50000000000
+      },
+      {
+        "en": "Critical Factor +",
+        "tab": "ATTACK",
+        "maxLevel": 600,
+        "requiredTrackSpendCoins": 500000000000
+      },
+      {
+        "en": "Damage/meter +",
+        "tab": "ATTACK",
+        "maxLevel": 600,
+        "requiredTrackSpendCoins": 5000000000000
+      },
+      {
+        "en": "Super Crit Mult +",
+        "tab": "ATTACK",
+        "maxLevel": 600,
+        "requiredTrackSpendCoins": 50000000000000
+      },
+      {
+        "en": "Attack Speed +",
+        "tab": "ATTACK",
+        "maxLevel": 100,
+        "requiredTrackSpendCoins": 500000000000000
+      },
+      {
+        "en": "Health +",
+        "tab": "DEFENSE",
+        "maxLevel": 600,
+        "requiredTrackSpendCoins": 0
+      },
+      {
+        "en": "Health Regen +",
+        "tab": "DEFENSE",
+        "maxLevel": 600,
+        "requiredTrackSpendCoins": 50000000000
+      },
+      {
+        "en": "Defense Absolute +",
+        "tab": "DEFENSE",
+        "maxLevel": 600,
+        "requiredTrackSpendCoins": 500000000000
+      },
+      {
+        "en": "Land Mine Damage +",
+        "tab": "DEFENSE",
+        "maxLevel": 600,
+        "requiredTrackSpendCoins": 5000000000000
+      },
+      {
+        "en": "Wall Health +",
+        "tab": "DEFENSE",
+        "maxLevel": 600,
+        "requiredTrackSpendCoins": 50000000000000
+      },
+      {
+        "en": "Orb Size",
+        "tab": "DEFENSE",
+        "maxLevel": 250,
+        "requiredTrackSpendCoins": 500000000000000
+      },
+      {
+        "en": "Cash Bonus +",
+        "tab": "UTILITY",
+        "maxLevel": 600,
+        "requiredTrackSpendCoins": 0
+      },
+      {
+        "en": "Coin Bonus +",
+        "tab": "UTILITY",
+        "maxLevel": 300,
+        "requiredTrackSpendCoins": 50000000000
+      },
+      {
+        "en": "Cells / Kill Bonus",
+        "tab": "UTILITY",
+        "maxLevel": 300,
+        "requiredTrackSpendCoins": 500000000000
+      },
+      {
+        "en": "Free Upgrades +",
+        "tab": "UTILITY",
+        "maxLevel": 150,
+        "requiredTrackSpendCoins": 5000000000000
+      },
+      {
+        "en": "Recovery Package +",
+        "tab": "UTILITY",
+        "maxLevel": 600,
+        "requiredTrackSpendCoins": 50000000000000
+      },
+      {
+        "en": "Enemy Level Skip +",
+        "tab": "UTILITY",
+        "maxLevel": 60,
+        "requiredTrackSpendCoins": 500000000000000
+      }
+    ],
+    "notesKo": "공방 강화 연구 완료 후 각 탭 내부의 누적 지출을 기준으로 개방한다."
+  },
+  "weapons": {
+    "source": "https://www.tower-hub.com/wiki/uw",
+    "items": [
+      {
+        "en": "Chain Lightning",
+        "ko": "연쇄 번개",
+        "plus": "Smite",
+        "roleKo": "연쇄 공격"
+      },
+      {
+        "en": "Smart Missiles",
+        "ko": "스마트 미사일",
+        "plus": "Cover Fire",
+        "roleKo": "유도탄 화력"
+      },
+      {
+        "en": "Death Wave",
+        "ko": "죽음의 파동",
+        "plus": "Kill Wall",
+        "roleKo": "체력·코인·셀"
+      },
+      {
+        "en": "Chrono Field",
+        "ko": "시간장",
+        "plus": "Chrono Loop",
+        "roleKo": "감속"
+      },
+      {
+        "en": "Inner Land Mines",
+        "ko": "내부 지뢰",
+        "plus": "Charged Mines",
+        "roleKo": "근접 폭발"
+      },
+      {
+        "en": "Golden Tower",
+        "ko": "골든 타워",
+        "plus": "Golden Combo",
+        "roleKo": "캐시와 코인 배율"
+      },
+      {
+        "en": "Poison Swamp",
+        "ko": "독 늪",
+        "plus": "Death Creep",
+        "roleKo": "지속 피해"
+      },
+      {
+        "en": "Black Hole",
+        "ko": "블랙홀",
+        "plus": "Consume",
+        "roleKo": "집중 처치와 코인 연구"
+      },
+      {
+        "en": "Spotlight",
+        "ko": "스포트라이트",
+        "plus": "Light Range",
+        "roleKo": "조명 구역과 코인 연구"
+      },
+      {
+        "en": "The Dome",
+        "ko": "돔",
+        "plus": "Preservation",
+        "roleKo": "피격 완화"
+      }
+    ],
+    "notesKo": "한국어명은 검색용 번역이며 화면 인식에 사용하지 않는다."
+  },
+  "bots": {
+    "source": "https://www.tower-hub.com/wiki/bot",
+    "items": [
+      {
+        "en": "Golden Bot",
+        "medalsToMax": 56100
+      },
+      {
+        "en": "Amplify Bot",
+        "medalsToMax": 54420
+      },
+      {
+        "en": "Flame Bot",
+        "medalsToMax": 46300
+      },
+      {
+        "en": "Bot Bot",
+        "medalsToMax": 44440
+      },
+      {
+        "en": "Thunder Bot",
+        "medalsToMax": 30600
+      }
+    ],
+    "notesKo": ""
+  },
+  "cards": {
+    "source": "https://www.tower-hub.com/wiki/card",
+    "items": [
+      {
+        "en": "Damage",
+        "rarity": "Common",
+        "masteryStones": "750"
+      },
+      {
+        "en": "Attack Speed",
+        "rarity": "Common",
+        "masteryStones": "750"
+      },
+      {
+        "en": "Health",
+        "rarity": "Common",
+        "masteryStones": "750"
+      },
+      {
+        "en": "Health Regen",
+        "rarity": "Common",
+        "masteryStones": "750"
+      },
+      {
+        "en": "Range",
+        "rarity": "Common",
+        "masteryStones": "750"
+      },
+      {
+        "en": "Cash",
+        "rarity": "Common",
+        "masteryStones": "500"
+      },
+      {
+        "en": "Coins",
+        "rarity": "Common",
+        "masteryStones": "1250"
+      },
+      {
+        "en": "Slow Aura",
+        "rarity": "Common",
+        "masteryStones": "1000"
+      },
+      {
+        "en": "Critical Chance",
+        "rarity": "Common",
+        "masteryStones": "750"
+      },
+      {
+        "en": "Enemy Balance",
+        "rarity": "Common",
+        "masteryStones": "1000"
+      },
+      {
+        "en": "Extra Defense",
+        "rarity": "Common",
+        "masteryStones": "1000"
+      },
+      {
+        "en": "Fortress",
+        "rarity": "Common",
+        "masteryStones": "750"
+      },
+      {
+        "en": "Free Upgrades",
+        "rarity": "Rare",
+        "masteryStones": "500"
+      },
+      {
+        "en": "Extra Orb",
+        "rarity": "Rare",
+        "masteryStones": "750"
+      },
+      {
+        "en": "Plasma Cannon",
+        "rarity": "Rare",
+        "masteryStones": "1250"
+      },
+      {
+        "en": "Critical Coin",
+        "rarity": "Rare",
+        "masteryStones": "1000"
+      },
+      {
+        "en": "Wave Skip",
+        "rarity": "Rare",
+        "masteryStones": "1000"
+      },
+      {
+        "en": "Intro Sprint",
+        "rarity": "Rare",
+        "masteryStones": "1250"
+      },
+      {
+        "en": "Land Mine Stun",
+        "rarity": "Rare",
+        "masteryStones": "1000"
+      },
+      {
+        "en": "Recovery Package Chance",
+        "rarity": "Rare",
+        "masteryStones": "1000"
+      },
+      {
+        "en": "Cells",
+        "rarity": "Rare",
+        "masteryStones": "1000"
+      },
+      {
+        "en": "Death Ray",
+        "rarity": "Epic",
+        "masteryStones": "750"
+      },
+      {
+        "en": "Energy Net",
+        "rarity": "Epic",
+        "masteryStones": "750"
+      },
+      {
+        "en": "Super Tower",
+        "rarity": "Epic",
+        "masteryStones": "1000"
+      },
+      {
+        "en": "Second Wind",
+        "rarity": "Epic",
+        "masteryStones": "1000"
+      },
+      {
+        "en": "Demon Mode",
+        "rarity": "Epic",
+        "masteryStones": "1000"
+      },
+      {
+        "en": "Energy Shield",
+        "rarity": "Epic",
+        "masteryStones": "1000"
+      },
+      {
+        "en": "Wave Accelerator",
+        "rarity": "Epic",
+        "masteryStones": "1000"
+      },
+      {
+        "en": "Berserker",
+        "rarity": "Epic",
+        "masteryStones": "750"
+      },
+      {
+        "en": "Ultimate Crit",
+        "rarity": "Epic",
+        "masteryStones": "750"
+      },
+      {
+        "en": "Nuke",
+        "rarity": "Epic",
+        "masteryStones": "750"
+      },
+      {
+        "en": "Area of Effect",
+        "rarity": "Epic",
+        "masteryStones": "1000"
+      }
+    ],
+    "notesKo": ""
+  },
+  "modules": {
+    "source": "https://www.tower-hub.com/wiki/module/modules",
+    "items": {
+      "Cannon": [
+        "Astral Deliverance",
+        "Being Annihilator",
+        "Death Penalty",
+        "Havoc Bringer",
+        "Shrink Ray",
+        "Amplifying Strike",
+        "Gilded Sniper"
+      ],
+      "Armor": [
+        "Anti-Cube Portal",
+        "Negative Mass Projector",
+        "Wormhole Redirector",
+        "Space Displacer",
+        "Sharp Fortitude",
+        "Orbital Augment",
+        "Sentry Protocol"
+      ],
+      "Generator": [
+        "Singularity Harness",
+        "Galaxy Compressor",
+        "Pulsar Harvester",
+        "Black Hole Digestor",
+        "Project Funding",
+        "Restorative Bonus",
+        "Infinity Threshold"
+      ],
+      "Core": [
+        "Om Chip",
+        "Harmony Conductor",
+        "Dimension Core",
+        "Multiverse Nexus",
+        "Magnetic Hook",
+        "Primordial Collapse",
+        "Tactical Barrage"
+      ]
+    },
+    "notesKo": "고유 효과가 있는 에픽 모듈. v29 신규 4개는 개발사 공지 보완."
+  },
+  "subEffects": {
+    "source": "https://www.tower-hub.com/wiki/module/sub-module-effects",
+    "items": {
+      "Cannon": [
+        "Attack Speed",
+        "Crit Chance [%]",
+        "Crit Factor",
+        "Attack Range [m]",
+        "Damage / Meter [m]",
+        "Multishot Chance [%]",
+        "Multishot Targets",
+        "Rapid Fire Chance [%]",
+        "Rapid Fire Duration",
+        "Bounce Shot Chance",
+        "Bounce Shot Targets",
+        "Bounce Shot Range",
+        "Super Crit Chance",
+        "Super Crit Multi",
+        "Rend Armor Chance",
+        "Rend Armor Multi",
+        "Max Rend Armor Multi"
+      ],
+      "Armor": [
+        "Health Regen [%]",
+        "Defense [%]",
+        "Defense Absolute [%]",
+        "Thorns Damage",
+        "Lifesteal [%]",
+        "Knockback Chance [%]",
+        "Knockback Force",
+        "Orb Speed",
+        "Orbs",
+        "Shockwave Size",
+        "Shockwave Frequency [s]",
+        "Land Mine Damage [%]",
+        "Land Mine Chance [%]",
+        "Land Mine Radius",
+        "Death Defy",
+        "Wall Health [%]",
+        "Wall Rebuild [s]"
+      ],
+      "Generator": [
+        "Cash Bonus",
+        "Cash / Wave",
+        "Coins / Kill Bonus",
+        "Coins / Wave",
+        "Free Attack Upgrade [%]",
+        "Free Defense Upgrade [%]",
+        "Free Utility Upgrade [%]",
+        "Interest / Wave [%]",
+        "Recovery Amount [%]",
+        "Max Recovery",
+        "Package Chance [%]",
+        "Enemy Attack Level Skip [%]",
+        "Enemy Health Level Skip [%]"
+      ],
+      "Core": [
+        "Golden Tower - Bonus",
+        "Golden Tower - Duration [s]",
+        "Golden Tower - Cooldown [s]",
+        "Black Hole - Size [m]",
+        "Black Hole - Duration [s]",
+        "Black Hole - Cooldown [s]",
+        "Spotlight - Bonus",
+        "Spotlight - Angle",
+        "Chrono Field - Duration [s]",
+        "Chrono Field - Speed Reduction [%]",
+        "Chrono Field - Cooldown [s]",
+        "Death Wave - Damage [x]",
+        "Death Wave - Quantity",
+        "Death Wave - Cooldown [s]",
+        "Smart Missiles - Damage",
+        "Smart Missiles - Quantity",
+        "Smart Missiles - Cooldown [s]",
+        "Inner Land Mines - Damage [x]",
+        "Inner Land Mines - Quantity",
+        "Inner Land Mines - Cooldown [s]",
+        "Poison Swamp - Damage [x]",
+        "Poison Swamp - Duration [s]",
+        "Poison Swamp - Cooldown [s]",
+        "Chain Lightning - Damage [x]",
+        "Chain Lightning - Quantity",
+        "Chain Lightning - Chance [%]",
+        "The Dome - Block [%]",
+        "The Dome - Amplification [%]",
+        "The Dome - Cooldown [s]"
+      ]
+    },
+    "notesKo": ""
+  },
+  "chips": {
+    "source": "https://www.tower-hub.com/wiki/system/chips",
+    "items": [
+      "Attack",
+      "Ally",
+      "Bounty",
+      "Fetch",
+      "Summon",
+      "Scout"
+    ],
+    "notesKo": "칩 표본. 가디언과 칩은 구분한다."
+  },
+  "perks": {
+    "source": "https://www.tower-hub.com/wiki/system/perks",
+    "items": {
+      "standard": [
+        "체력",
+        "피해",
+        "코인 배율",
+        "절대 방어",
+        "캐시 배율",
+        "재생",
+        "이자",
+        "지뢰 피해",
+        "무료 강화",
+        "방어율",
+        "도탄",
+        "특전 대기 단축",
+        "구체",
+        "임의 궁극 무기",
+        "게임 속도"
+      ],
+      "tradeoff": [
+        "피해 증가와 보스 체력 증가",
+        "코인 배율 증가와 최대 체력 감소",
+        "적 체력 감소와 재생·흡혈 감소",
+        "적과 타워의 피해 동시 감소",
+        "원거리 적 사거리 감소와 피해 증가",
+        "적 감속과 피해 증가",
+        "웨이브 캐시 증가와 처치 캐시 제거",
+        "재생 증가와 최대 체력 감소",
+        "보스 체력 감소와 이동 속도 증가",
+        "흡혈 증가와 넉백 약화"
+      ],
+      "weapon": [
+        "Chain Lightning",
+        "Smart Missiles",
+        "Death Wave",
+        "Chrono Field",
+        "Inner Land Mines",
+        "Golden Tower",
+        "Poison Swamp",
+        "Black Hole",
+        "Spotlight",
+        "The Dome"
+      ]
+    },
+    "notesKo": "궁극 무기 특전은 대상 무기로 식별한다. 돔은 v30 공지를 반영했다."
+  },
+  "labs": {
+    "source": "https://www.tower-hub.com/wiki/lab",
+    "items": [
+      {
+        "en": "Buy Multiplier",
+        "line": "Main",
+        "maxLevel": 4,
+        "approxCoinsToMax": "562.5K"
+      },
+      {
+        "en": "Presets",
+        "line": "Main",
+        "maxLevel": 6,
+        "approxCoinsToMax": null
+      },
+      {
+        "en": "Dissonant Attack Echo",
+        "line": "Main",
+        "maxLevel": 20,
+        "approxCoinsToMax": "8.85s"
+      },
+      {
+        "en": "Dissonant Defense Echo",
+        "line": "Main",
+        "maxLevel": 20,
+        "approxCoinsToMax": "8.85s"
+      },
+      {
+        "en": "Dissonant Utility Echo",
+        "line": "Main",
+        "maxLevel": 20,
+        "approxCoinsToMax": "8.85s"
+      },
+      {
+        "en": "Dissonant UW Echo",
+        "line": "Main",
+        "maxLevel": 20,
+        "approxCoinsToMax": "8.85s"
+      },
+      {
+        "en": "Enhancement Attack - Coin Discount",
+        "line": "Main",
+        "maxLevel": 100,
+        "approxCoinsToMax": "826.44Q"
+      },
+      {
+        "en": "Enhancement Defense - Coin Discount",
+        "line": "Main",
+        "maxLevel": 100,
+        "approxCoinsToMax": "826.44Q"
+      },
+      {
+        "en": "Enhancement Utility - Coin Discount",
+        "line": "Main",
+        "maxLevel": 100,
+        "approxCoinsToMax": "826.44Q"
+      },
+      {
+        "en": "Game Speed",
+        "line": "Main",
+        "maxLevel": 7,
+        "approxCoinsToMax": "1.71M"
+      },
+      {
+        "en": "Global Presets",
+        "line": "Main",
+        "maxLevel": 1,
+        "approxCoinsToMax": "100T"
+      },
+      {
+        "en": "Lab Speed",
+        "line": "Main",
+        "maxLevel": 99,
+        "approxCoinsToMax": "472.46M"
+      },
+      {
+        "en": "Labs Coin Discount",
+        "line": "Main",
+        "maxLevel": 99,
+        "approxCoinsToMax": "472.46M"
+      },
+      {
+        "en": "More Round Stats",
+        "line": "Main",
+        "maxLevel": 1,
+        "approxCoinsToMax": "250K"
+      },
+      {
+        "en": "Reroll Daily Mission",
+        "line": "Main",
+        "maxLevel": 1,
+        "approxCoinsToMax": "20M"
+      },
+      {
+        "en": "Starting Cash",
+        "line": "Main",
+        "maxLevel": 99,
+        "approxCoinsToMax": "111.68M"
+      },
+      {
+        "en": "Target Priority",
+        "line": "Main",
+        "maxLevel": 2,
+        "approxCoinsToMax": "1B"
+      },
+      {
+        "en": "Workshop Attack Discount",
+        "line": "Main",
+        "maxLevel": 99,
+        "approxCoinsToMax": "111.68M"
+      },
+      {
+        "en": "Workshop Defense Discount",
+        "line": "Main",
+        "maxLevel": 99,
+        "approxCoinsToMax": "111.68M"
+      },
+      {
+        "en": "Workshop Enhancements",
+        "line": "Main",
+        "maxLevel": 1,
+        "approxCoinsToMax": "5B"
+      },
+      {
+        "en": "Workshop Respec",
+        "line": "Main",
+        "maxLevel": 1,
+        "approxCoinsToMax": "3M"
+      },
+      {
+        "en": "Workshop Utility Discount",
+        "line": "Main",
+        "maxLevel": 99,
+        "approxCoinsToMax": "111.68M"
+      },
+      {
+        "en": "Attack Speed",
+        "line": "Attack",
+        "maxLevel": 99,
+        "approxCoinsToMax": "111.68M"
+      },
+      {
+        "en": "Critical Factor",
+        "line": "Attack",
+        "maxLevel": 99,
+        "approxCoinsToMax": "111.68M"
+      },
+      {
+        "en": "Damage",
+        "line": "Attack",
+        "maxLevel": 100,
+        "approxCoinsToMax": "115.99M"
+      },
+      {
+        "en": "Damage / Meter",
+        "line": "Attack",
+        "maxLevel": 99,
+        "approxCoinsToMax": "111.68M"
+      },
+      {
+        "en": "Light Speed Shots",
+        "line": "Attack",
+        "maxLevel": 1,
+        "approxCoinsToMax": "3M"
+      },
+      {
+        "en": "Max Rend Armor Multiplier",
+        "line": "Attack",
+        "maxLevel": 30,
+        "approxCoinsToMax": "24.58T"
+      },
+      {
+        "en": "Range",
+        "line": "Attack",
+        "maxLevel": 80,
+        "approxCoinsToMax": "50.03M"
+      },
+      {
+        "en": "Super Crit Chance",
+        "line": "Attack",
+        "maxLevel": 50,
+        "approxCoinsToMax": "800.41B"
+      },
+      {
+        "en": "Super Crit Mult",
+        "line": "Attack",
+        "maxLevel": 40,
+        "approxCoinsToMax": "221.18B"
+      },
+      {
+        "en": "Defense %",
+        "line": "Defense",
+        "maxLevel": 50,
+        "approxCoinsToMax": "59.42B"
+      },
+      {
+        "en": "Defense Absolute",
+        "line": "Defense",
+        "maxLevel": 100,
+        "approxCoinsToMax": "115.99M"
+      },
+      {
+        "en": "Garlic Thorns",
+        "line": "Defense",
+        "maxLevel": 10,
+        "approxCoinsToMax": "1.35M"
+      },
+      {
+        "en": "Health",
+        "line": "Defense",
+        "maxLevel": 100,
+        "approxCoinsToMax": "115.99M"
+      },
+      {
+        "en": "Health Regen",
+        "line": "Defense",
+        "maxLevel": 100,
+        "approxCoinsToMax": "115.99M"
+      },
+      {
+        "en": "Land Mine Damage",
+        "line": "Defense",
+        "maxLevel": 20,
+        "approxCoinsToMax": "12.94B"
+      },
+      {
+        "en": "Land Mine Decay",
+        "line": "Defense",
+        "maxLevel": 35,
+        "approxCoinsToMax": "266.58B"
+      },
+      {
+        "en": "Orb Boss Hit",
+        "line": "Defense",
+        "maxLevel": 10,
+        "approxCoinsToMax": "76.95B"
+      },
+      {
+        "en": "Orbs Speed",
+        "line": "Defense",
+        "maxLevel": 20,
+        "approxCoinsToMax": "3.71B"
+      },
+      {
+        "en": "Shockwave Size",
+        "line": "Defense",
+        "maxLevel": 20,
+        "approxCoinsToMax": "12.94B"
+      },
+      {
+        "en": "Wall Fortification",
+        "line": "Defense",
+        "maxLevel": 60,
+        "approxCoinsToMax": "174.68T"
+      },
+      {
+        "en": "Wall Health",
+        "line": "Defense",
+        "maxLevel": 50,
+        "approxCoinsToMax": "745.02B"
+      },
+      {
+        "en": "Wall Invincibility",
+        "line": "Defense",
+        "maxLevel": 10,
+        "approxCoinsToMax": "5.38T"
+      },
+      {
+        "en": "Wall Rebuild",
+        "line": "Defense",
+        "maxLevel": 20,
+        "approxCoinsToMax": "193.91B"
+      },
+      {
+        "en": "Wall Regen",
+        "line": "Defense",
+        "maxLevel": 30,
+        "approxCoinsToMax": "3.54T"
+      },
+      {
+        "en": "Wall Thorns",
+        "line": "Defense",
+        "maxLevel": 20,
+        "approxCoinsToMax": "2.27T"
+      },
+      {
+        "en": "Cash / Wave",
+        "line": "Utility",
+        "maxLevel": 99,
+        "approxCoinsToMax": "111.68M"
+      },
+      {
+        "en": "Cash Bonus",
+        "line": "Utility",
+        "maxLevel": 99,
+        "approxCoinsToMax": "111.68M"
+      },
+      {
+        "en": "Coins / Kill Bonus",
+        "line": "Utility",
+        "maxLevel": 99,
+        "approxCoinsToMax": "111.68M"
+      },
+      {
+        "en": "Coins / Wave",
+        "line": "Utility",
+        "maxLevel": 99,
+        "approxCoinsToMax": "111.68M"
+      },
+      {
+        "en": "Enemy Attack Level Skip",
+        "line": "Utility",
+        "maxLevel": 20,
+        "approxCoinsToMax": "745.21B"
+      },
+      {
+        "en": "Enemy Health Level Skip",
+        "line": "Utility",
+        "maxLevel": 20,
+        "approxCoinsToMax": "745.21B"
+      },
+      {
+        "en": "Interest",
+        "line": "Utility",
+        "maxLevel": 99,
+        "approxCoinsToMax": "472.46M"
+      },
+      {
+        "en": "Max Interest",
+        "line": "Utility",
+        "maxLevel": 15,
+        "approxCoinsToMax": "2.3M"
+      },
+      {
+        "en": "Package After Boss",
+        "line": "Utility",
+        "maxLevel": 1,
+        "approxCoinsToMax": "1B"
+      },
+      {
+        "en": "Recovery Package Amount",
+        "line": "Utility",
+        "maxLevel": 20,
+        "approxCoinsToMax": "2.97T"
+      },
+      {
+        "en": "Recovery Package Chance",
+        "line": "Utility",
+        "maxLevel": 20,
+        "approxCoinsToMax": "2.97T"
+      },
+      {
+        "en": "Recovery Package Max",
+        "line": "Utility",
+        "maxLevel": 20,
+        "approxCoinsToMax": "2.97T"
+      },
+      {
+        "en": "Black Hole Damage",
+        "line": "Ultimate Weapons",
+        "maxLevel": 10,
+        "approxCoinsToMax": "820.53M"
+      },
+      {
+        "en": "Black Hole Disable Ranged Enemies",
+        "line": "Ultimate Weapons",
+        "maxLevel": 1,
+        "approxCoinsToMax": "550B"
+      },
+      {
+        "en": "Blackhole Coin Bonus",
+        "line": "Ultimate Weapons",
+        "maxLevel": 20,
+        "approxCoinsToMax": "92B"
+      },
+      {
+        "en": "Chain Lightning Shock",
+        "line": "Ultimate Weapons",
+        "maxLevel": 1,
+        "approxCoinsToMax": "950K"
+      },
+      {
+        "en": "Chain Thunder",
+        "line": "Ultimate Weapons",
+        "maxLevel": 30,
+        "approxCoinsToMax": "38.35q"
+      },
+      {
+        "en": "Chrono Field Damage Reduction",
+        "line": "Ultimate Weapons",
+        "maxLevel": 1,
+        "approxCoinsToMax": "750K"
+      },
+      {
+        "en": "Chrono Field Duration",
+        "line": "Ultimate Weapons",
+        "maxLevel": 30,
+        "approxCoinsToMax": "116.25B"
+      },
+      {
+        "en": "Chrono Field Range",
+        "line": "Ultimate Weapons",
+        "maxLevel": 20,
+        "approxCoinsToMax": "34.37B"
+      },
+      {
+        "en": "Chrono Field Reduction %",
+        "line": "Ultimate Weapons",
+        "maxLevel": 30,
+        "approxCoinsToMax": "116.25B"
+      },
+      {
+        "en": "Death Wave Armor Stripping",
+        "line": "Ultimate Weapons",
+        "maxLevel": 10,
+        "approxCoinsToMax": "265.94T"
+      },
+      {
+        "en": "Death Wave Cells Bonus",
+        "line": "Ultimate Weapons",
+        "maxLevel": 20,
+        "approxCoinsToMax": "6.65T"
+      },
+      {
+        "en": "Death Wave Coin Bonus",
+        "line": "Ultimate Weapons",
+        "maxLevel": 20,
+        "approxCoinsToMax": "34.37B"
+      },
+      {
+        "en": "Death Wave Damage Amplifier",
+        "line": "Ultimate Weapons",
+        "maxLevel": 30,
+        "approxCoinsToMax": "38.35q"
+      },
+      {
+        "en": "Death Wave Health",
+        "line": "Ultimate Weapons",
+        "maxLevel": 30,
+        "approxCoinsToMax": "15.8B"
+      },
+      {
+        "en": "Extra Black Hole",
+        "line": "Ultimate Weapons",
+        "maxLevel": 1,
+        "approxCoinsToMax": "15B"
+      },
+      {
+        "en": "Golden Tower Bonus",
+        "line": "Ultimate Weapons",
+        "maxLevel": 25,
+        "approxCoinsToMax": "124.84B"
+      },
+      {
+        "en": "Golden Tower Duration",
+        "line": "Ultimate Weapons",
+        "maxLevel": 20,
+        "approxCoinsToMax": "34.39B"
+      },
+      {
+        "en": "Inner Land Mine Chrono Jump",
+        "line": "Ultimate Weapons",
+        "maxLevel": 10,
+        "approxCoinsToMax": "1.25Q"
+      },
+      {
+        "en": "Inner Mine Blast Radius",
+        "line": "Ultimate Weapons",
+        "maxLevel": 20,
+        "approxCoinsToMax": "34.37B"
+      },
+      {
+        "en": "Inner Mine Rotation Speed",
+        "line": "Ultimate Weapons",
+        "maxLevel": 20,
+        "approxCoinsToMax": "34.37B"
+      },
+      {
+        "en": "Inner Mine Stun",
+        "line": "Ultimate Weapons",
+        "maxLevel": 1,
+        "approxCoinsToMax": "250M"
+      },
+      {
+        "en": "Lightning Amplifier - Scatter",
+        "line": "Ultimate Weapons",
+        "maxLevel": 30,
+        "approxCoinsToMax": "38.35q"
+      },
+      {
+        "en": "Missile Amplifier",
+        "line": "Ultimate Weapons",
+        "maxLevel": 25,
+        "approxCoinsToMax": "124.84B"
+      },
+      {
+        "en": "Missile Barrage",
+        "line": "Ultimate Weapons",
+        "maxLevel": 1,
+        "approxCoinsToMax": "1.5M"
+      },
+      {
+        "en": "Missile Barrage Quantity",
+        "line": "Ultimate Weapons",
+        "maxLevel": 6,
+        "approxCoinsToMax": "59.01M"
+      },
+      {
+        "en": "Missile Despawn Time",
+        "line": "Ultimate Weapons",
+        "maxLevel": 20,
+        "approxCoinsToMax": "12.95B"
+      },
+      {
+        "en": "Missile Radius",
+        "line": "Ultimate Weapons",
+        "maxLevel": 20,
+        "approxCoinsToMax": "12.96B"
+      },
+      {
+        "en": "Missiles Explosion",
+        "line": "Ultimate Weapons",
+        "maxLevel": 1,
+        "approxCoinsToMax": "900K"
+      },
+      {
+        "en": "Recharge Missile Barrage",
+        "line": "Ultimate Weapons",
+        "maxLevel": 7,
+        "approxCoinsToMax": "14.43T"
+      },
+      {
+        "en": "Shock Chance",
+        "line": "Ultimate Weapons",
+        "maxLevel": 30,
+        "approxCoinsToMax": "356.51B"
+      },
+      {
+        "en": "Shock Multiplier",
+        "line": "Ultimate Weapons",
+        "maxLevel": 14,
+        "approxCoinsToMax": "4.31B"
+      },
+      {
+        "en": "Spotlight Coin Bonus",
+        "line": "Ultimate Weapons",
+        "maxLevel": 20,
+        "approxCoinsToMax": "92B"
+      },
+      {
+        "en": "Spotlight Missiles",
+        "line": "Ultimate Weapons",
+        "maxLevel": 18,
+        "approxCoinsToMax": "22.25B"
+      },
+      {
+        "en": "Swamp Radius",
+        "line": "Ultimate Weapons",
+        "maxLevel": 30,
+        "approxCoinsToMax": "116.25B"
+      },
+      {
+        "en": "Swamp Rend - Additional Enemies",
+        "line": "Ultimate Weapons",
+        "maxLevel": 11,
+        "approxCoinsToMax": "1.01Q"
+      },
+      {
+        "en": "Swamp Rend - Basic Enemies",
+        "line": "Ultimate Weapons",
+        "maxLevel": 30,
+        "approxCoinsToMax": "38.35q"
+      },
+      {
+        "en": "Swamp Stun",
+        "line": "Ultimate Weapons",
+        "maxLevel": 1,
+        "approxCoinsToMax": "700K"
+      },
+      {
+        "en": "Swamp Stun Chance",
+        "line": "Ultimate Weapons",
+        "maxLevel": 30,
+        "approxCoinsToMax": "116.25B"
+      },
+      {
+        "en": "Swamp Stun Time",
+        "line": "Ultimate Weapons",
+        "maxLevel": 30,
+        "approxCoinsToMax": "116.25B"
+      },
+      {
+        "en": "Area of Effect Mastery",
+        "line": "Cards",
+        "maxLevel": 9,
+        "approxCoinsToMax": "50q"
+      },
+      {
+        "en": "Attack Speed Mastery",
+        "line": "Cards",
+        "maxLevel": 9,
+        "approxCoinsToMax": "50q"
+      },
+      {
+        "en": "Berserker Mastery",
+        "line": "Cards",
+        "maxLevel": 9,
+        "approxCoinsToMax": "50q"
+      },
+      {
+        "en": "Cash Mastery",
+        "line": "Cards",
+        "maxLevel": 9,
+        "approxCoinsToMax": "50q"
+      },
+      {
+        "en": "Cells Mastery",
+        "line": "Cards",
+        "maxLevel": 9,
+        "approxCoinsToMax": "50q"
+      },
+      {
+        "en": "Coins Mastery",
+        "line": "Cards",
+        "maxLevel": 9,
+        "approxCoinsToMax": "50q"
+      },
+      {
+        "en": "Critical Chance Mastery",
+        "line": "Cards",
+        "maxLevel": 9,
+        "approxCoinsToMax": "50q"
+      },
+      {
+        "en": "Critical Coin Mastery",
+        "line": "Cards",
+        "maxLevel": 9,
+        "approxCoinsToMax": "50q"
+      },
+      {
+        "en": "Damage Mastery",
+        "line": "Cards",
+        "maxLevel": 9,
+        "approxCoinsToMax": "50q"
+      },
+      {
+        "en": "Death Ray Mastery",
+        "line": "Cards",
+        "maxLevel": 9,
+        "approxCoinsToMax": "50q"
+      },
+      {
+        "en": "Demon Mode Mastery",
+        "line": "Cards",
+        "maxLevel": 9,
+        "approxCoinsToMax": "50q"
+      },
+      {
+        "en": "Double Death Ray",
+        "line": "Cards",
+        "maxLevel": 30,
+        "approxCoinsToMax": "1.1T"
+      },
+      {
+        "en": "Enemy Balance Mastery",
+        "line": "Cards",
+        "maxLevel": 9,
+        "approxCoinsToMax": "50q"
+      },
+      {
+        "en": "Energy Net Mastery",
+        "line": "Cards",
+        "maxLevel": 9,
+        "approxCoinsToMax": "50q"
+      },
+      {
+        "en": "Energy Shield Extra Hit",
+        "line": "Cards",
+        "maxLevel": 2,
+        "approxCoinsToMax": "890B"
+      },
+      {
+        "en": "Energy Shield Mastery",
+        "line": "Cards",
+        "maxLevel": 9,
+        "approxCoinsToMax": "50q"
+      },
+      {
+        "en": "Extra Defense Mastery",
+        "line": "Cards",
+        "maxLevel": 9,
+        "approxCoinsToMax": "50q"
+      },
+      {
+        "en": "Extra Extra Orbs",
+        "line": "Cards",
+        "maxLevel": 2,
+        "approxCoinsToMax": "925M"
+      },
+      {
+        "en": "Extra Orb Adjuster",
+        "line": "Cards",
+        "maxLevel": 1,
+        "approxCoinsToMax": "1.5M"
+      },
+      {
+        "en": "Extra Orb Mastery",
+        "line": "Cards",
+        "maxLevel": 9,
+        "approxCoinsToMax": "50q"
+      },
+      {
+        "en": "Fortress Mastery",
+        "line": "Cards",
+        "maxLevel": 9,
+        "approxCoinsToMax": "50q"
+      },
+      {
+        "en": "Free Upgrades Mastery",
+        "line": "Cards",
+        "maxLevel": 9,
+        "approxCoinsToMax": "50q"
+      },
+      {
+        "en": "Health Mastery",
+        "line": "Cards",
+        "maxLevel": 9,
+        "approxCoinsToMax": "50q"
+      },
+      {
+        "en": "Health Regen Mastery",
+        "line": "Cards",
+        "maxLevel": 9,
+        "approxCoinsToMax": "50q"
+      },
+      {
+        "en": "Intro Sprint Mastery",
+        "line": "Cards",
+        "maxLevel": 9,
+        "approxCoinsToMax": "50q"
+      },
+      {
+        "en": "Land Mine Stun Mastery",
+        "line": "Cards",
+        "maxLevel": 9,
+        "approxCoinsToMax": "50q"
+      },
+      {
+        "en": "Nuke Mastery",
+        "line": "Cards",
+        "maxLevel": 9,
+        "approxCoinsToMax": "50q"
+      },
+      {
+        "en": "Plasma Cannon Mastery",
+        "line": "Cards",
+        "maxLevel": 9,
+        "approxCoinsToMax": "50q"
+      },
+      {
+        "en": "Range Mastery",
+        "line": "Cards",
+        "maxLevel": 9,
+        "approxCoinsToMax": "50q"
+      },
+      {
+        "en": "Recharge Demon Mode",
+        "line": "Cards",
+        "maxLevel": 7,
+        "approxCoinsToMax": "14.43T"
+      },
+      {
+        "en": "Recharge Nuke",
+        "line": "Cards",
+        "maxLevel": 7,
+        "approxCoinsToMax": "14.43T"
+      },
+      {
+        "en": "Recharge Second Wind",
+        "line": "Cards",
+        "maxLevel": 7,
+        "approxCoinsToMax": "14.43T"
+      },
+      {
+        "en": "Recovery Package Chance Mastery",
+        "line": "Cards",
+        "maxLevel": 9,
+        "approxCoinsToMax": "50q"
+      },
+      {
+        "en": "Second Wind Blast",
+        "line": "Cards",
+        "maxLevel": 4,
+        "approxCoinsToMax": "84.3M"
+      },
+      {
+        "en": "Second Wind Mastery",
+        "line": "Cards",
+        "maxLevel": 9,
+        "approxCoinsToMax": "50q"
+      },
+      {
+        "en": "Slow Aura Mastery",
+        "line": "Cards",
+        "maxLevel": 9,
+        "approxCoinsToMax": "50q"
+      },
+      {
+        "en": "Super Tower Bonus",
+        "line": "Cards",
+        "maxLevel": 30,
+        "approxCoinsToMax": "12.31T"
+      },
+      {
+        "en": "Super Tower Mastery",
+        "line": "Cards",
+        "maxLevel": 9,
+        "approxCoinsToMax": "50q"
+      },
+      {
+        "en": "Ultimate Crit Mastery",
+        "line": "Cards",
+        "maxLevel": 9,
+        "approxCoinsToMax": "50q"
+      },
+      {
+        "en": "Wave Accelerator Mastery",
+        "line": "Cards",
+        "maxLevel": 9,
+        "approxCoinsToMax": "50q"
+      },
+      {
+        "en": "Wave Skip Mastery",
+        "line": "Cards",
+        "maxLevel": 9,
+        "approxCoinsToMax": "50q"
+      },
+      {
+        "en": "Auto Pick Perks",
+        "line": "Perks",
+        "maxLevel": 1,
+        "approxCoinsToMax": "100M"
+      },
+      {
+        "en": "Auto Pick Ranking",
+        "line": "Perks",
+        "maxLevel": 32,
+        "approxCoinsToMax": "948.48B"
+      },
+      {
+        "en": "Ban Perks",
+        "line": "Perks",
+        "maxLevel": 9,
+        "approxCoinsToMax": null
+      },
+      {
+        "en": "First Perk Choice",
+        "line": "Perks",
+        "maxLevel": 3,
+        "approxCoinsToMax": null
+      },
+      {
+        "en": "Improve Trade-off Perks",
+        "line": "Perks",
+        "maxLevel": 10,
+        "approxCoinsToMax": "17.27B"
+      },
+      {
+        "en": "Perk Option Quantity",
+        "line": "Perks",
+        "maxLevel": 2,
+        "approxCoinsToMax": "2.2B"
+      },
+      {
+        "en": "Standard Perks Bonus",
+        "line": "Perks",
+        "maxLevel": 25,
+        "approxCoinsToMax": "1.08T"
+      },
+      {
+        "en": "Unlock Perks",
+        "line": "Perks",
+        "maxLevel": 1,
+        "approxCoinsToMax": "1.5M"
+      },
+      {
+        "en": "Waves Required",
+        "line": "Perks",
+        "maxLevel": 100,
+        "approxCoinsToMax": "3.23q"
+      },
+      {
+        "en": "Amplify Bot Cooldown",
+        "line": "Bots",
+        "maxLevel": 25,
+        "approxCoinsToMax": "1.81T"
+      },
+      {
+        "en": "Amplify Bot Duration",
+        "line": "Bots",
+        "maxLevel": 20,
+        "approxCoinsToMax": "664.85T"
+      },
+      {
+        "en": "Bot Bot - Cooldown",
+        "line": "Bots",
+        "maxLevel": 25,
+        "approxCoinsToMax": "1.81T"
+      },
+      {
+        "en": "Bot Bot - Duration",
+        "line": "Bots",
+        "maxLevel": 20,
+        "approxCoinsToMax": "664.85T"
+      },
+      {
+        "en": "Flame Bot Burn Stack",
+        "line": "Bots",
+        "maxLevel": 5,
+        "approxCoinsToMax": "567.06T"
+      },
+      {
+        "en": "Flame Bot Cooldown",
+        "line": "Bots",
+        "maxLevel": 25,
+        "approxCoinsToMax": "1.81T"
+      },
+      {
+        "en": "Golden Bot - Cooldown",
+        "line": "Bots",
+        "maxLevel": 25,
+        "approxCoinsToMax": "1.81T"
+      },
+      {
+        "en": "Golden Bot - Duration",
+        "line": "Bots",
+        "maxLevel": 20,
+        "approxCoinsToMax": "664.85T"
+      },
+      {
+        "en": "Thunder Bot Cooldown",
+        "line": "Bots",
+        "maxLevel": 25,
+        "approxCoinsToMax": "1.81T"
+      },
+      {
+        "en": "Thunder Bot Linger Time",
+        "line": "Bots",
+        "maxLevel": 20,
+        "approxCoinsToMax": "664.85T"
+      },
+      {
+        "en": "Boss Attack",
+        "line": "Enemies",
+        "maxLevel": 30,
+        "approxCoinsToMax": "30.42T"
+      },
+      {
+        "en": "Boss Health",
+        "line": "Enemies",
+        "maxLevel": 30,
+        "approxCoinsToMax": "30.42T"
+      },
+      {
+        "en": "Commander Enemy Health",
+        "line": "Enemies",
+        "maxLevel": 30,
+        "approxCoinsToMax": "383.5s"
+      },
+      {
+        "en": "Commander Radius",
+        "line": "Enemies",
+        "maxLevel": 30,
+        "approxCoinsToMax": "383.5S"
+      },
+      {
+        "en": "Common Enemy Attack",
+        "line": "Enemies",
+        "maxLevel": 30,
+        "approxCoinsToMax": "21.12T"
+      },
+      {
+        "en": "Common Enemy Health",
+        "line": "Enemies",
+        "maxLevel": 30,
+        "approxCoinsToMax": "21.12T"
+      },
+      {
+        "en": "Fast Enemy Attack",
+        "line": "Enemies",
+        "maxLevel": 30,
+        "approxCoinsToMax": "25.77T"
+      },
+      {
+        "en": "Fast Enemy Health",
+        "line": "Enemies",
+        "maxLevel": 30,
+        "approxCoinsToMax": "25.77T"
+      },
+      {
+        "en": "Fast Enemy Speed",
+        "line": "Enemies",
+        "maxLevel": 30,
+        "approxCoinsToMax": "39.72T"
+      },
+      {
+        "en": "Overcharge Enemy Damage",
+        "line": "Enemies",
+        "maxLevel": 30,
+        "approxCoinsToMax": "383.5s"
+      },
+      {
+        "en": "Overcharge Enemy Health",
+        "line": "Enemies",
+        "maxLevel": 30,
+        "approxCoinsToMax": "383.5s"
+      },
+      {
+        "en": "Overcharge Exponent Reducer",
+        "line": "Enemies",
+        "maxLevel": 30,
+        "approxCoinsToMax": "383.5S"
+      },
+      {
+        "en": "Protector Damage Reduction",
+        "line": "Enemies",
+        "maxLevel": 20,
+        "approxCoinsToMax": "16.52T"
+      },
+      {
+        "en": "Protector Health",
+        "line": "Enemies",
+        "maxLevel": 30,
+        "approxCoinsToMax": "34.77T"
+      },
+      {
+        "en": "Protector Radius",
+        "line": "Enemies",
+        "maxLevel": 30,
+        "approxCoinsToMax": "34.77T"
+      },
+      {
+        "en": "Ranged Enemy Attack",
+        "line": "Enemies",
+        "maxLevel": 30,
+        "approxCoinsToMax": "25.77T"
+      },
+      {
+        "en": "Ranged Enemy Health",
+        "line": "Enemies",
+        "maxLevel": 30,
+        "approxCoinsToMax": "25.77T"
+      },
+      {
+        "en": "Ranged Enemy Range",
+        "line": "Enemies",
+        "maxLevel": 30,
+        "approxCoinsToMax": "60.5q"
+      },
+      {
+        "en": "Ray Enemy Attack",
+        "line": "Enemies",
+        "maxLevel": 30,
+        "approxCoinsToMax": "116.25Q"
+      },
+      {
+        "en": "Ray Enemy Health",
+        "line": "Enemies",
+        "maxLevel": 30,
+        "approxCoinsToMax": "116.25Q"
+      },
+      {
+        "en": "Saboteur Attack Speed",
+        "line": "Enemies",
+        "maxLevel": 30,
+        "approxCoinsToMax": "383.5S"
+      },
+      {
+        "en": "Saboteur Enemy Health",
+        "line": "Enemies",
+        "maxLevel": 30,
+        "approxCoinsToMax": "383.5s"
+      },
+      {
+        "en": "Scatter Enemy Attack",
+        "line": "Enemies",
+        "maxLevel": 30,
+        "approxCoinsToMax": "116.25Q"
+      },
+      {
+        "en": "Scatter Enemy Health",
+        "line": "Enemies",
+        "maxLevel": 30,
+        "approxCoinsToMax": "116.25Q"
+      },
+      {
+        "en": "Tank Enemy Attack",
+        "line": "Enemies",
+        "maxLevel": 30,
+        "approxCoinsToMax": "25.77T"
+      },
+      {
+        "en": "Tank Enemy Health",
+        "line": "Enemies",
+        "maxLevel": 30,
+        "approxCoinsToMax": "25.77T"
+      },
+      {
+        "en": "Vampire Enemy Attack",
+        "line": "Enemies",
+        "maxLevel": 30,
+        "approxCoinsToMax": "116.25Q"
+      },
+      {
+        "en": "Vampire Enemy Health",
+        "line": "Enemies",
+        "maxLevel": 30,
+        "approxCoinsToMax": "116.25Q"
+      },
+      {
+        "en": "Armor Effect Bans",
+        "line": "Modules",
+        "maxLevel": 4,
+        "approxCoinsToMax": "55.05q"
+      },
+      {
+        "en": "Assist Module Bonus - Armor",
+        "line": "Modules",
+        "maxLevel": 30,
+        "approxCoinsToMax": "116.25Q"
+      },
+      {
+        "en": "Assist Module Bonus - Cannon",
+        "line": "Modules",
+        "maxLevel": 30,
+        "approxCoinsToMax": "116.25Q"
+      },
+      {
+        "en": "Assist Module Bonus - Core",
+        "line": "Modules",
+        "maxLevel": 30,
+        "approxCoinsToMax": "116.25Q"
+      },
+      {
+        "en": "Assist Module Bonus - Generator",
+        "line": "Modules",
+        "maxLevel": 30,
+        "approxCoinsToMax": "116.25Q"
+      },
+      {
+        "en": "Assist Module Substats - Armor",
+        "line": "Modules",
+        "maxLevel": 30,
+        "approxCoinsToMax": "116.25Q"
+      },
+      {
+        "en": "Assist Module Substats - Cannon",
+        "line": "Modules",
+        "maxLevel": 30,
+        "approxCoinsToMax": "116.25Q"
+      },
+      {
+        "en": "Assist Module Substats - Core",
+        "line": "Modules",
+        "maxLevel": 30,
+        "approxCoinsToMax": "116.25Q"
+      },
+      {
+        "en": "Assist Module Substats - Generator",
+        "line": "Modules",
+        "maxLevel": 30,
+        "approxCoinsToMax": "116.25Q"
+      },
+      {
+        "en": "Cannon Effect Bans",
+        "line": "Modules",
+        "maxLevel": 4,
+        "approxCoinsToMax": "55.05q"
+      },
+      {
+        "en": "Common Drop Chance",
+        "line": "Modules",
+        "maxLevel": 10,
+        "approxCoinsToMax": "19.89B"
+      },
+      {
+        "en": "Core Effect Bans",
+        "line": "Modules",
+        "maxLevel": 7,
+        "approxCoinsToMax": "555.56q"
+      },
+      {
+        "en": "Daily Mission Shards",
+        "line": "Modules",
+        "maxLevel": 50,
+        "approxCoinsToMax": "4.5T"
+      },
+      {
+        "en": "Generator Effect Bans",
+        "line": "Modules",
+        "maxLevel": 3,
+        "approxCoinsToMax": "50.5q"
+      },
+      {
+        "en": "Module Coin Cost",
+        "line": "Modules",
+        "maxLevel": 30,
+        "approxCoinsToMax": "35.62T"
+      },
+      {
+        "en": "Module Shard Cost",
+        "line": "Modules",
+        "maxLevel": 30,
+        "approxCoinsToMax": "35.62T"
+      },
+      {
+        "en": "Primary Module Bonus - Armor",
+        "line": "Modules",
+        "maxLevel": 30,
+        "approxCoinsToMax": "38.35S"
+      },
+      {
+        "en": "Primary Module Bonus - Cannon",
+        "line": "Modules",
+        "maxLevel": 30,
+        "approxCoinsToMax": "38.35S"
+      },
+      {
+        "en": "Primary Module Bonus - Core",
+        "line": "Modules",
+        "maxLevel": 30,
+        "approxCoinsToMax": "38.35S"
+      },
+      {
+        "en": "Primary Module Bonus - Generator",
+        "line": "Modules",
+        "maxLevel": 30,
+        "approxCoinsToMax": "38.35S"
+      },
+      {
+        "en": "Rare Drop Chance",
+        "line": "Modules",
+        "maxLevel": 10,
+        "approxCoinsToMax": "28.44T"
+      },
+      {
+        "en": "Reroll Shards",
+        "line": "Modules",
+        "maxLevel": 100,
+        "approxCoinsToMax": "13.33T"
+      },
+      {
+        "en": "Shatter Shards",
+        "line": "Modules",
+        "maxLevel": 5,
+        "approxCoinsToMax": "2.06q"
+      },
+      {
+        "en": "Unmerge Module",
+        "line": "Modules",
+        "maxLevel": 1,
+        "approxCoinsToMax": "10M"
+      },
+      {
+        "en": "Armored Enemies",
+        "line": "Battle Conditions",
+        "maxLevel": 20,
+        "approxCoinsToMax": "105Q"
+      },
+      {
+        "en": "Basic Ultimate",
+        "line": "Battle Conditions",
+        "maxLevel": 10,
+        "approxCoinsToMax": "113.33Q"
+      },
+      {
+        "en": "Battle Condition Reduction",
+        "line": "Battle Conditions",
+        "maxLevel": 10,
+        "approxCoinsToMax": "1.25Q"
+      },
+      {
+        "en": "Boss Ultimate",
+        "line": "Battle Conditions",
+        "maxLevel": 10,
+        "approxCoinsToMax": "113.33Q"
+      },
+      {
+        "en": "Death Defy Down",
+        "line": "Battle Conditions",
+        "maxLevel": 10,
+        "approxCoinsToMax": "2.05s"
+      },
+      {
+        "en": "Death Ray Resistance",
+        "line": "Battle Conditions",
+        "maxLevel": 20,
+        "approxCoinsToMax": "42Q"
+      },
+      {
+        "en": "Enemy Attack Speed",
+        "line": "Battle Conditions",
+        "maxLevel": 20,
+        "approxCoinsToMax": "105Q"
+      },
+      {
+        "en": "Enemy Level Skip Reduction",
+        "line": "Battle Conditions",
+        "maxLevel": 10,
+        "approxCoinsToMax": "2.05s"
+      },
+      {
+        "en": "Enemy Speed",
+        "line": "Battle Conditions",
+        "maxLevel": 20,
+        "approxCoinsToMax": "105Q"
+      },
+      {
+        "en": "Energy Shields Down",
+        "line": "Battle Conditions",
+        "maxLevel": 10,
+        "approxCoinsToMax": "2.05s"
+      },
+      {
+        "en": "Fast Ultimate",
+        "line": "Battle Conditions",
+        "maxLevel": 10,
+        "approxCoinsToMax": "113.33Q"
+      },
+      {
+        "en": "Knockback Resistance",
+        "line": "Battle Conditions",
+        "maxLevel": 20,
+        "approxCoinsToMax": "42Q"
+      },
+      {
+        "en": "More Enemies",
+        "line": "Battle Conditions",
+        "maxLevel": 20,
+        "approxCoinsToMax": "105Q"
+      },
+      {
+        "en": "Orb Resistance",
+        "line": "Battle Conditions",
+        "maxLevel": 20,
+        "approxCoinsToMax": "42Q"
+      },
+      {
+        "en": "Plasma Cannon Resistance",
+        "line": "Battle Conditions",
+        "maxLevel": 20,
+        "approxCoinsToMax": "42Q"
+      },
+      {
+        "en": "Protector Ultimate",
+        "line": "Battle Conditions",
+        "maxLevel": 10,
+        "approxCoinsToMax": "113.33Q"
+      },
+      {
+        "en": "Ranged Ultimate",
+        "line": "Battle Conditions",
+        "maxLevel": 10,
+        "approxCoinsToMax": "113.33Q"
+      },
+      {
+        "en": "Tank Ultimate",
+        "line": "Battle Conditions",
+        "maxLevel": 10,
+        "approxCoinsToMax": "113.33Q"
+      },
+      {
+        "en": "Thorns Resistance",
+        "line": "Battle Conditions",
+        "maxLevel": 20,
+        "approxCoinsToMax": "42Q"
+      },
+      {
+        "en": "Ultimate Weapon Durations",
+        "line": "Battle Conditions",
+        "maxLevel": 10,
+        "approxCoinsToMax": "2.05s"
+      }
+    ],
+    "notesKo": "v30 특전 금지, 첫 특전 선택, 프리셋 연구를 보정하고 구버전 비용은 비웠다. 연구 시간, 할인, 연구 속도 보정은 별도다."
+  }
+}

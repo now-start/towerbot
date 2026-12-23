@@ -1,0 +1,1861 @@
+{
+  "schemaVersion": 1,
+  "asOf": "2026-12-23",
+  "relics": {
+    "source": "https://www.tower-hub.com/wiki/system/relics",
+    "items": [
+      {
+        "no": "1",
+        "en": "T:I Flux",
+        "rarity": "Rare"
+      },
+      {
+        "no": "2",
+        "en": "T:II Lumin",
+        "rarity": "Rare"
+      },
+      {
+        "no": "3",
+        "en": "T:III Pulse",
+        "rarity": "Rare"
+      },
+      {
+        "no": "4",
+        "en": "T:IV Harmonic",
+        "rarity": "Rare"
+      },
+      {
+        "no": "5",
+        "en": "T:V Ether",
+        "rarity": "Rare"
+      },
+      {
+        "no": "6",
+        "en": "T:VI Nova",
+        "rarity": "Epic"
+      },
+      {
+        "no": "7",
+        "en": "T:VII Aether",
+        "rarity": "Epic"
+      },
+      {
+        "no": "8",
+        "en": "T:VIII Graviton",
+        "rarity": "Epic"
+      },
+      {
+        "no": "9",
+        "en": "T:IX Fusion",
+        "rarity": "Epic"
+      },
+      {
+        "no": "10",
+        "en": "T:X Plasma",
+        "rarity": "Epic"
+      },
+      {
+        "no": "11",
+        "en": "T:XI Resonance",
+        "rarity": "Legendary"
+      },
+      {
+        "no": "12",
+        "en": "T:XII Chrono",
+        "rarity": "Legendary"
+      },
+      {
+        "no": "13",
+        "en": "T:XIII Hyper",
+        "rarity": "Legendary"
+      },
+      {
+        "no": "14",
+        "en": "T:XIV Arcane",
+        "rarity": "Legendary"
+      },
+      {
+        "no": "15",
+        "en": "T:XV Celestial",
+        "rarity": "Legendary"
+      },
+      {
+        "no": "16",
+        "en": "T:XVI Quantum",
+        "rarity": "Legendary"
+      },
+      {
+        "no": "17",
+        "en": "T:XVII Nebula",
+        "rarity": "Legendary"
+      },
+      {
+        "no": "18",
+        "en": "T:XVIII Singularity",
+        "rarity": "Legendary"
+      },
+      {
+        "no": "19",
+        "en": "T:XIX Atomic",
+        "rarity": "Legendary"
+      },
+      {
+        "no": "20",
+        "en": "T:XX Cyber",
+        "rarity": "Legendary"
+      },
+      {
+        "no": "21",
+        "en": "T:XXI Eclipse",
+        "rarity": "Legendary"
+      },
+      {
+        "no": "22",
+        "en": "Copper Badge",
+        "rarity": "Rare"
+      },
+      {
+        "no": "23",
+        "en": "Silver Badge",
+        "rarity": "Rare"
+      },
+      {
+        "no": "24",
+        "en": "Gold Badge",
+        "rarity": "Epic"
+      },
+      {
+        "no": "25",
+        "en": "Platinum Badge",
+        "rarity": "Epic"
+      },
+      {
+        "no": "26",
+        "en": "Champion Badge",
+        "rarity": "Legendary"
+      },
+      {
+        "no": "27",
+        "en": "Tower Master",
+        "rarity": "Legendary"
+      },
+      {
+        "no": "28",
+        "en": "Legend Badge",
+        "rarity": "Legendary"
+      },
+      {
+        "no": "29",
+        "en": "1st Tower Anniversary",
+        "rarity": "Rare"
+      },
+      {
+        "no": "30",
+        "en": "2nd Tower Anniversary",
+        "rarity": "Rare"
+      },
+      {
+        "no": "31",
+        "en": "3rd Tower Anniversary",
+        "rarity": "Rare"
+      },
+      {
+        "no": "32",
+        "en": "4th Tower Anniversary",
+        "rarity": "Rare"
+      },
+      {
+        "no": "33",
+        "en": "5th Tower Anniversary",
+        "rarity": "Rare"
+      },
+      {
+        "no": "34",
+        "en": "6th Tower Anniversary",
+        "rarity": "Rare"
+      },
+      {
+        "no": "35",
+        "en": "No Spoon",
+        "rarity": "Rare"
+      },
+      {
+        "no": "36",
+        "en": "Red Pill",
+        "rarity": "Epic"
+      },
+      {
+        "no": "37",
+        "en": "Dreamcatcher",
+        "rarity": "Rare"
+      },
+      {
+        "no": "38",
+        "en": "Spirit Wolf",
+        "rarity": "Epic"
+      },
+      {
+        "no": "39",
+        "en": "Bacteriophage",
+        "rarity": "Rare"
+      },
+      {
+        "no": "40",
+        "en": "Neuron",
+        "rarity": "Epic"
+      },
+      {
+        "no": "41",
+        "en": "Ionized Plasma",
+        "rarity": "Rare"
+      },
+      {
+        "no": "42",
+        "en": "Plasma Arc",
+        "rarity": "Epic"
+      },
+      {
+        "no": "43",
+        "en": "Honey Drop",
+        "rarity": "Rare"
+      },
+      {
+        "no": "44",
+        "en": "Stinger",
+        "rarity": "Epic"
+      },
+      {
+        "no": "45",
+        "en": "Aurora Vortex",
+        "rarity": "Rare"
+      },
+      {
+        "no": "46",
+        "en": "Contained Ions",
+        "rarity": "Epic"
+      },
+      {
+        "no": "47",
+        "en": "Alien Head",
+        "rarity": "Rare"
+      },
+      {
+        "no": "48",
+        "en": "Alien Warp Drive",
+        "rarity": "Epic"
+      },
+      {
+        "no": "49",
+        "en": "Ancient Tome",
+        "rarity": "Rare"
+      },
+      {
+        "no": "50",
+        "en": "Space Sundial",
+        "rarity": "Epic"
+      },
+      {
+        "no": "51",
+        "en": "Spooky Bat",
+        "rarity": "Rare"
+      },
+      {
+        "no": "52",
+        "en": "Man Skull",
+        "rarity": "Epic"
+      },
+      {
+        "no": "53",
+        "en": "Cherry",
+        "rarity": "Rare"
+      },
+      {
+        "no": "54",
+        "en": "Sakura Lantern",
+        "rarity": "Epic"
+      },
+      {
+        "no": "55",
+        "en": "Tower Latte",
+        "rarity": "Rare"
+      },
+      {
+        "no": "56",
+        "en": "Pumpkin",
+        "rarity": "Epic"
+      },
+      {
+        "no": "57",
+        "en": "Game Joystick",
+        "rarity": "Rare"
+      },
+      {
+        "no": "58",
+        "en": "Controller",
+        "rarity": "Epic"
+      },
+      {
+        "no": "59",
+        "en": "Firework",
+        "rarity": "Rare"
+      },
+      {
+        "no": "60",
+        "en": "Cheers",
+        "rarity": "Epic"
+      },
+      {
+        "no": "61",
+        "en": "Palm Tree",
+        "rarity": "Rare"
+      },
+      {
+        "no": "62",
+        "en": "Pixel Cube Heart",
+        "rarity": "Epic"
+      },
+      {
+        "no": "63",
+        "en": "Dark Sight",
+        "rarity": "Rare"
+      },
+      {
+        "no": "64",
+        "en": "Creepy Smile",
+        "rarity": "Epic"
+      },
+      {
+        "no": "65",
+        "en": "Submarine",
+        "rarity": "Rare"
+      },
+      {
+        "no": "66",
+        "en": "The Kraken",
+        "rarity": "Epic"
+      },
+      {
+        "no": "67",
+        "en": "Warp Gate",
+        "rarity": "Rare"
+      },
+      {
+        "no": "68",
+        "en": "Star Ship",
+        "rarity": "Epic"
+      },
+      {
+        "no": "69",
+        "en": "Barnacle",
+        "rarity": "Rare"
+      },
+      {
+        "no": "70",
+        "en": "Wave",
+        "rarity": "Epic"
+      },
+      {
+        "no": "71",
+        "en": "Pizza",
+        "rarity": "Rare"
+      },
+      {
+        "no": "72",
+        "en": "Illuminati",
+        "rarity": "Epic"
+      },
+      {
+        "no": "73",
+        "en": "Refraction Array",
+        "rarity": "Rare"
+      },
+      {
+        "no": "74",
+        "en": "Prismatic Shard",
+        "rarity": "Epic"
+      },
+      {
+        "no": "75",
+        "en": "Hook",
+        "rarity": "Rare"
+      },
+      {
+        "no": "76",
+        "en": "Fish",
+        "rarity": "Epic"
+      },
+      {
+        "no": "77",
+        "en": "Cobweb",
+        "rarity": "Rare"
+      },
+      {
+        "no": "78",
+        "en": "The Fly",
+        "rarity": "Epic"
+      },
+      {
+        "no": "79",
+        "en": "Gale Winds",
+        "rarity": "Rare"
+      },
+      {
+        "no": "80",
+        "en": "Flying House",
+        "rarity": "Epic"
+      },
+      {
+        "no": "81",
+        "en": "Clip Ons",
+        "rarity": "Rare"
+      },
+      {
+        "no": "82",
+        "en": "Code Stream",
+        "rarity": "Epic"
+      },
+      {
+        "no": "83",
+        "en": "Rain Jacket",
+        "rarity": "Rare"
+      },
+      {
+        "no": "84",
+        "en": "Cloud Lightning",
+        "rarity": "Epic"
+      },
+      {
+        "no": "85",
+        "en": "Rabies",
+        "rarity": "Rare"
+      },
+      {
+        "no": "86",
+        "en": "Outbreak",
+        "rarity": "Epic"
+      },
+      {
+        "no": "87",
+        "en": "Comet",
+        "rarity": "Rare"
+      },
+      {
+        "no": "88",
+        "en": "Planetary Rings",
+        "rarity": "Epic"
+      },
+      {
+        "no": "89",
+        "en": "Remote Control",
+        "rarity": "Rare"
+      },
+      {
+        "no": "90",
+        "en": "Cathode Ray Tube",
+        "rarity": "Epic"
+      },
+      {
+        "no": "91",
+        "en": "Anubis",
+        "rarity": "Rare"
+      },
+      {
+        "no": "92",
+        "en": "Sphinx",
+        "rarity": "Epic"
+      },
+      {
+        "no": "93",
+        "en": "Lava Flow",
+        "rarity": "Rare"
+      },
+      {
+        "no": "94",
+        "en": "Ash Cloud",
+        "rarity": "Epic"
+      },
+      {
+        "no": "95",
+        "en": "Abduction Room",
+        "rarity": "Rare"
+      },
+      {
+        "no": "96",
+        "en": "Crop Circle",
+        "rarity": "Epic"
+      },
+      {
+        "no": "97",
+        "en": "Acorn",
+        "rarity": "Rare"
+      },
+      {
+        "no": "98",
+        "en": "Scarf",
+        "rarity": "Epic"
+      },
+      {
+        "no": "99",
+        "en": "Cauldron",
+        "rarity": "Rare"
+      },
+      {
+        "no": "100",
+        "en": "Witch Hat",
+        "rarity": "Epic"
+      },
+      {
+        "no": "101",
+        "en": "Icicle",
+        "rarity": "Rare"
+      },
+      {
+        "no": "102",
+        "en": "Sleigh Bell",
+        "rarity": "Epic"
+      },
+      {
+        "no": "103",
+        "en": "Koi Fish",
+        "rarity": "Rare"
+      },
+      {
+        "no": "104",
+        "en": "Bonsai Tree",
+        "rarity": "Epic"
+      },
+      {
+        "no": "105",
+        "en": "Tea Ceremony",
+        "rarity": "Rare"
+      },
+      {
+        "no": "106",
+        "en": "Kimono",
+        "rarity": "Epic"
+      },
+      {
+        "no": "107",
+        "en": "Lunar Cat Paw",
+        "rarity": "Rare"
+      },
+      {
+        "no": "108",
+        "en": "Pet Cat",
+        "rarity": "Epic"
+      },
+      {
+        "no": "109",
+        "en": "Confetti Ball",
+        "rarity": "Rare"
+      },
+      {
+        "no": "110",
+        "en": "Party Mask",
+        "rarity": "Epic"
+      },
+      {
+        "no": "111",
+        "en": "Summit Starlight",
+        "rarity": "Rare"
+      },
+      {
+        "no": "112",
+        "en": "Mountain Goat",
+        "rarity": "Epic"
+      },
+      {
+        "no": "113",
+        "en": "Falling Apple",
+        "rarity": "Rare"
+      },
+      {
+        "no": "114",
+        "en": "3 Body Solution",
+        "rarity": "Epic"
+      },
+      {
+        "no": "115",
+        "en": "Power Glove",
+        "rarity": "Rare"
+      },
+      {
+        "no": "116",
+        "en": "Arcade Token",
+        "rarity": "Epic"
+      },
+      {
+        "no": "117",
+        "en": "Coral Crown",
+        "rarity": "Rare"
+      },
+      {
+        "no": "118",
+        "en": "Angler Fish",
+        "rarity": "Epic"
+      },
+      {
+        "no": "119",
+        "en": "Temporal Rift",
+        "rarity": "Rare"
+      },
+      {
+        "no": "120",
+        "en": "Hourglass",
+        "rarity": "Rare"
+      },
+      {
+        "no": "121",
+        "en": "Dream Clock",
+        "rarity": "Epic"
+      },
+      {
+        "no": "122",
+        "en": "Time Compass",
+        "rarity": "Epic"
+      },
+      {
+        "no": "123",
+        "en": "Throne",
+        "rarity": "Rare"
+      },
+      {
+        "no": "124",
+        "en": "Crown",
+        "rarity": "Epic"
+      },
+      {
+        "no": "125",
+        "en": "Haunted Mirror",
+        "rarity": "Rare"
+      },
+      {
+        "no": "126",
+        "en": "Whispering Web",
+        "rarity": "Rare"
+      },
+      {
+        "no": "127",
+        "en": "Shadow Puppet",
+        "rarity": "Epic"
+      },
+      {
+        "no": "128",
+        "en": "Cursed Candle",
+        "rarity": "Epic"
+      },
+      {
+        "no": "129",
+        "en": "Pulsar Core",
+        "rarity": "Rare"
+      },
+      {
+        "no": "130",
+        "en": "Quantum Drive",
+        "rarity": "Rare"
+      },
+      {
+        "no": "131",
+        "en": "Light Speedometer",
+        "rarity": "Epic"
+      },
+      {
+        "no": "132",
+        "en": "Photon Blade",
+        "rarity": "Epic"
+      },
+      {
+        "no": "133",
+        "en": "Bloom Burst",
+        "rarity": "Rare"
+      },
+      {
+        "no": "134",
+        "en": "Mystic Bunny",
+        "rarity": "Rare"
+      },
+      {
+        "no": "135",
+        "en": "Candy Core",
+        "rarity": "Epic"
+      },
+      {
+        "no": "136",
+        "en": "Magic Egg",
+        "rarity": "Epic"
+      },
+      {
+        "no": "137",
+        "en": "Fancy Wires",
+        "rarity": "Rare"
+      },
+      {
+        "no": "138",
+        "en": "Mech Head",
+        "rarity": "Epic"
+      },
+      {
+        "no": "139",
+        "en": "Infinite Ruler",
+        "rarity": "Rare"
+      },
+      {
+        "no": "140",
+        "en": "Pi Seal",
+        "rarity": "Rare"
+      },
+      {
+        "no": "141",
+        "en": "Do While True",
+        "rarity": "Epic"
+      },
+      {
+        "no": "142",
+        "en": "Psychohistorian Brain",
+        "rarity": "Epic"
+      },
+      {
+        "no": "143",
+        "en": "UFO Beam",
+        "rarity": "Rare"
+      },
+      {
+        "no": "144",
+        "en": "Abduction Signal",
+        "rarity": "Rare"
+      },
+      {
+        "no": "145",
+        "en": "Alien Egg",
+        "rarity": "Epic"
+      },
+      {
+        "no": "146",
+        "en": "Monolith",
+        "rarity": "Epic"
+      },
+      {
+        "no": "147",
+        "en": "Honey Jar",
+        "rarity": "Rare"
+      },
+      {
+        "no": "148",
+        "en": "Heavenly Sweet",
+        "rarity": "Rare"
+      },
+      {
+        "no": "149",
+        "en": "Honey Society",
+        "rarity": "Epic"
+      },
+      {
+        "no": "150",
+        "en": "The Queen",
+        "rarity": "Epic"
+      },
+      {
+        "no": "151",
+        "en": "Duck",
+        "rarity": "Rare"
+      },
+      {
+        "no": "152",
+        "en": "Grass",
+        "rarity": "Rare"
+      },
+      {
+        "no": "153",
+        "en": "Wind",
+        "rarity": "Epic"
+      },
+      {
+        "no": "154",
+        "en": "Lilies",
+        "rarity": "Epic"
+      },
+      {
+        "no": "155",
+        "en": "Let's Mix",
+        "rarity": "Rare"
+      },
+      {
+        "no": "156",
+        "en": "Night Life",
+        "rarity": "Epic"
+      },
+      {
+        "no": "157",
+        "en": "Plasma Globe",
+        "rarity": "Rare"
+      },
+      {
+        "no": "158",
+        "en": "Plasma Vortex",
+        "rarity": "Rare"
+      },
+      {
+        "no": "159",
+        "en": "Plasma Cell",
+        "rarity": "Epic"
+      },
+      {
+        "no": "160",
+        "en": "Plasma Chamber",
+        "rarity": "Epic"
+      },
+      {
+        "no": "161",
+        "en": "Floppy Disc",
+        "rarity": "Rare"
+      },
+      {
+        "no": "162",
+        "en": "Magic Cube",
+        "rarity": "Rare"
+      },
+      {
+        "no": "163",
+        "en": "Retro Camera",
+        "rarity": "Epic"
+      },
+      {
+        "no": "164",
+        "en": "Night City",
+        "rarity": "Epic"
+      },
+      {
+        "no": "165",
+        "en": "Safe Path",
+        "rarity": "Rare"
+      },
+      {
+        "no": "166",
+        "en": "Shining Light",
+        "rarity": "Rare"
+      },
+      {
+        "no": "167",
+        "en": "Eternal Quest",
+        "rarity": "Epic"
+      },
+      {
+        "no": "168",
+        "en": "Nature's Wrath",
+        "rarity": "Epic"
+      },
+      {
+        "no": "169",
+        "en": "Fisherman Set",
+        "rarity": "Rare"
+      },
+      {
+        "no": "170",
+        "en": "Sunset Boat",
+        "rarity": "Rare"
+      },
+      {
+        "no": "171",
+        "en": "Good Catch",
+        "rarity": "Epic"
+      },
+      {
+        "no": "172",
+        "en": "River Of Plenty",
+        "rarity": "Epic"
+      },
+      {
+        "no": "173",
+        "en": "World Domination",
+        "rarity": "Rare"
+      },
+      {
+        "no": "174",
+        "en": "Brave Heroes",
+        "rarity": "Epic"
+      },
+      {
+        "no": "175",
+        "en": "Model Training",
+        "rarity": "Rare"
+      },
+      {
+        "no": "176",
+        "en": "Gnosis",
+        "rarity": "Rare"
+      },
+      {
+        "no": "177",
+        "en": "Tower Agent",
+        "rarity": "Epic"
+      },
+      {
+        "no": "178",
+        "en": "Fake Reality",
+        "rarity": "Epic"
+      },
+      {
+        "no": "179",
+        "en": "Rlyeh",
+        "rarity": "Rare"
+      },
+      {
+        "no": "180",
+        "en": "Madness Induced",
+        "rarity": "Rare"
+      },
+      {
+        "no": "181",
+        "en": "Cosmic Freedom",
+        "rarity": "Epic"
+      },
+      {
+        "no": "182",
+        "en": "Omniscience",
+        "rarity": "Epic"
+      },
+      {
+        "no": "183",
+        "en": "Breaking News",
+        "rarity": "Rare"
+      },
+      {
+        "no": "184",
+        "en": "Globalization",
+        "rarity": "Rare"
+      },
+      {
+        "no": "185",
+        "en": "No Signal",
+        "rarity": "Epic"
+      },
+      {
+        "no": "186",
+        "en": "Antenna",
+        "rarity": "Epic"
+      },
+      {
+        "no": "187",
+        "en": "Brunch",
+        "rarity": "Rare"
+      },
+      {
+        "no": "188",
+        "en": "Dry Leaves",
+        "rarity": "Rare"
+      },
+      {
+        "no": "189",
+        "en": "Glowing Mushrooms",
+        "rarity": "Epic"
+      },
+      {
+        "no": "190",
+        "en": "Warm Clothes",
+        "rarity": "Epic"
+      },
+      {
+        "no": "191",
+        "en": "Blood Monster",
+        "rarity": "Rare"
+      },
+      {
+        "no": "192",
+        "en": "Glimpse of Despair",
+        "rarity": "Epic"
+      },
+      {
+        "no": "193",
+        "en": "VR",
+        "rarity": "Rare"
+      },
+      {
+        "no": "194",
+        "en": "Holographic Ads",
+        "rarity": "Rare"
+      },
+      {
+        "no": "195",
+        "en": "Tech Weapon",
+        "rarity": "Epic"
+      },
+      {
+        "no": "196",
+        "en": "Cybernetics",
+        "rarity": "Epic"
+      },
+      {
+        "no": "197",
+        "en": "Good Hunting",
+        "rarity": "Rare"
+      },
+      {
+        "no": "198",
+        "en": "Spider Vision",
+        "rarity": "Rare"
+      },
+      {
+        "no": "199",
+        "en": "Spider Poison",
+        "rarity": "Epic"
+      },
+      {
+        "no": "200",
+        "en": "Spider Forest",
+        "rarity": "Epic"
+      },
+      {
+        "no": "201",
+        "en": "Pinball",
+        "rarity": "Rare"
+      },
+      {
+        "no": "202",
+        "en": "To Infinity",
+        "rarity": "Rare"
+      },
+      {
+        "no": "203",
+        "en": "Let's Play",
+        "rarity": "Epic"
+      },
+      {
+        "no": "204",
+        "en": "Enemies",
+        "rarity": "Epic"
+      },
+      {
+        "no": "205",
+        "en": "Explorer's Helmet",
+        "rarity": "Rare"
+      },
+      {
+        "no": "206",
+        "en": "Miner's Tools",
+        "rarity": "Rare"
+      },
+      {
+        "no": "207",
+        "en": "Crystals Bag",
+        "rarity": "Epic"
+      },
+      {
+        "no": "208",
+        "en": "Full Minecart",
+        "rarity": "Epic"
+      },
+      {
+        "no": "209",
+        "en": "Star Path",
+        "rarity": "Rare"
+      },
+      {
+        "no": "210",
+        "en": "Star Planet",
+        "rarity": "Epic"
+      },
+      {
+        "no": "211",
+        "en": "Snow Globe",
+        "rarity": "Rare"
+      },
+      {
+        "no": "212",
+        "en": "Snowflake",
+        "rarity": "Epic"
+      },
+      {
+        "no": "213",
+        "en": "Winter Gloves",
+        "rarity": "Rare"
+      },
+      {
+        "no": "214",
+        "en": "Christmas Wreath",
+        "rarity": "Epic"
+      },
+      {
+        "no": "215",
+        "en": "Party Popper",
+        "rarity": "Rare"
+      },
+      {
+        "no": "216",
+        "en": "Firework Rocket",
+        "rarity": "Epic"
+      },
+      {
+        "no": "217",
+        "en": "Champagne",
+        "rarity": "Rare"
+      },
+      {
+        "no": "218",
+        "en": "Gift Box",
+        "rarity": "Epic"
+      },
+      {
+        "no": "219",
+        "en": "Happiness Balloons",
+        "rarity": "Rare"
+      },
+      {
+        "no": "220",
+        "en": "Amazing Prizes",
+        "rarity": "Epic"
+      },
+      {
+        "no": "221",
+        "en": "Delicious Food",
+        "rarity": "Rare"
+      },
+      {
+        "no": "222",
+        "en": "Carousel Of Joy",
+        "rarity": "Epic"
+      },
+      {
+        "no": "223",
+        "en": "Sky's Curtains",
+        "rarity": "Rare"
+      },
+      {
+        "no": "224",
+        "en": "Northern Mountains",
+        "rarity": "Epic"
+      },
+      {
+        "no": "225",
+        "en": "Solar Flare",
+        "rarity": "Rare"
+      },
+      {
+        "no": "226",
+        "en": "Cosmic Impact",
+        "rarity": "Epic"
+      },
+      {
+        "no": "227",
+        "en": "Elemental Explosion",
+        "rarity": "Rare"
+      },
+      {
+        "no": "228",
+        "en": "Quasar",
+        "rarity": "Epic"
+      },
+      {
+        "no": "229",
+        "en": "Sudden Attack",
+        "rarity": "Rare"
+      },
+      {
+        "no": "230",
+        "en": "Crop Circles",
+        "rarity": "Epic"
+      },
+      {
+        "no": "231",
+        "en": "Alien Experiment",
+        "rarity": "Rare"
+      },
+      {
+        "no": "232",
+        "en": "Alien Implants",
+        "rarity": "Epic"
+      },
+      {
+        "no": "233",
+        "en": "Bouquet",
+        "rarity": "Rare"
+      },
+      {
+        "no": "234",
+        "en": "Lovely Gift",
+        "rarity": "Epic"
+      },
+      {
+        "no": "235",
+        "en": "Love Letter",
+        "rarity": "Rare"
+      },
+      {
+        "no": "236",
+        "en": "Pierced Heart",
+        "rarity": "Epic"
+      },
+      {
+        "no": "237",
+        "en": "Lighthouse",
+        "rarity": "Rare"
+      },
+      {
+        "no": "238",
+        "en": "Sailing At Night",
+        "rarity": "Epic"
+      },
+      {
+        "no": "239",
+        "en": "Night Shark",
+        "rarity": "Rare"
+      },
+      {
+        "no": "240",
+        "en": "Moonlight",
+        "rarity": "Epic"
+      },
+      {
+        "no": "241",
+        "en": "Festival Lanterns",
+        "rarity": "Rare"
+      },
+      {
+        "no": "242",
+        "en": "Ramen",
+        "rarity": "Epic"
+      },
+      {
+        "no": "243",
+        "en": "Forest Temple",
+        "rarity": "Rare"
+      },
+      {
+        "no": "244",
+        "en": "Torii",
+        "rarity": "Epic"
+      },
+      {
+        "no": "245",
+        "en": "Perfect Catch",
+        "rarity": "Rare"
+      },
+      {
+        "no": "246",
+        "en": "Collector's Spirit",
+        "rarity": "Epic"
+      },
+      {
+        "no": "247",
+        "en": "Broken Security",
+        "rarity": "Rare"
+      },
+      {
+        "no": "248",
+        "en": "Research Object",
+        "rarity": "Epic"
+      },
+      {
+        "no": "249",
+        "en": "Digital Disaster",
+        "rarity": "Rare"
+      },
+      {
+        "no": "250",
+        "en": "Instability",
+        "rarity": "Epic"
+      },
+      {
+        "no": "251",
+        "en": "Ancient Times",
+        "rarity": "Rare"
+      },
+      {
+        "no": "252",
+        "en": "Space Distortion",
+        "rarity": "Epic"
+      },
+      {
+        "no": "253",
+        "en": "Clock Tower",
+        "rarity": "Rare"
+      },
+      {
+        "no": "254",
+        "en": "Time Travel",
+        "rarity": "Epic"
+      },
+      {
+        "no": "255",
+        "en": "Nature's Fury",
+        "rarity": "Rare"
+      },
+      {
+        "no": "256",
+        "en": "Big Tornado",
+        "rarity": "Epic"
+      },
+      {
+        "no": "257",
+        "en": "Natural Fire",
+        "rarity": "Rare"
+      },
+      {
+        "no": "258",
+        "en": "Storm Planet",
+        "rarity": "Epic"
+      },
+      {
+        "no": "259",
+        "en": "Synapse",
+        "rarity": "Rare"
+      },
+      {
+        "no": "260",
+        "en": "Neural Network",
+        "rarity": "Epic"
+      },
+      {
+        "no": "261",
+        "en": "Brain Net",
+        "rarity": "Rare"
+      },
+      {
+        "no": "262",
+        "en": "Body Control",
+        "rarity": "Epic"
+      },
+      {
+        "no": "263",
+        "en": "Viral Infection",
+        "rarity": "Rare"
+      },
+      {
+        "no": "264",
+        "en": "Immunization",
+        "rarity": "Rare"
+      },
+      {
+        "no": "265",
+        "en": "Personal Care",
+        "rarity": "Epic"
+      },
+      {
+        "no": "266",
+        "en": "Global Threat",
+        "rarity": "Epic"
+      },
+      {
+        "no": "267",
+        "en": "Magic Cards",
+        "rarity": "Rare"
+      },
+      {
+        "no": "268",
+        "en": "Dangerous Tricks",
+        "rarity": "Epic"
+      },
+      {
+        "no": "269",
+        "en": "Magma River",
+        "rarity": "Rare"
+      },
+      {
+        "no": "270",
+        "en": "Obsidian",
+        "rarity": "Rare"
+      },
+      {
+        "no": "271",
+        "en": "New Island",
+        "rarity": "Epic"
+      },
+      {
+        "no": "272",
+        "en": "Geological Activity",
+        "rarity": "Epic"
+      },
+      {
+        "no": "273",
+        "en": "Big Party",
+        "rarity": "Rare"
+      },
+      {
+        "no": "274",
+        "en": "Celebration",
+        "rarity": "Epic"
+      },
+      {
+        "no": "275",
+        "en": "Mining Drone",
+        "rarity": "Rare"
+      },
+      {
+        "no": "276",
+        "en": "Precious Minerals",
+        "rarity": "Rare"
+      },
+      {
+        "no": "277",
+        "en": "Meteor Impact",
+        "rarity": "Epic"
+      },
+      {
+        "no": "278",
+        "en": "Asteroid Belt",
+        "rarity": "Epic"
+      },
+      {
+        "no": "279",
+        "en": "Prismatic Star",
+        "rarity": "Rare"
+      },
+      {
+        "no": "280",
+        "en": "Light Spectrum",
+        "rarity": "Rare"
+      },
+      {
+        "no": "281",
+        "en": "Rainbow",
+        "rarity": "Epic"
+      },
+      {
+        "no": "282",
+        "en": "Light Scattering",
+        "rarity": "Epic"
+      },
+      {
+        "no": "283",
+        "en": "Manta Ray",
+        "rarity": "Rare"
+      },
+      {
+        "no": "284",
+        "en": "Pearl Shell",
+        "rarity": "Epic"
+      },
+      {
+        "no": "285",
+        "en": "Flying Object",
+        "rarity": "Rare"
+      },
+      {
+        "no": "286",
+        "en": "Binary System",
+        "rarity": "Rare"
+      },
+      {
+        "no": "287",
+        "en": "Space Nebula",
+        "rarity": "Epic"
+      },
+      {
+        "no": "288",
+        "en": "Rogue Planet",
+        "rarity": "Epic"
+      },
+      {
+        "no": "289",
+        "en": "Cassette",
+        "rarity": "Rare"
+      },
+      {
+        "no": "290",
+        "en": "Neon Sunglasses",
+        "rarity": "Epic"
+      },
+      {
+        "no": "291",
+        "en": "Ancient Footprint",
+        "rarity": "Rare"
+      },
+      {
+        "no": "292",
+        "en": "Hunter's Realm",
+        "rarity": "Epic"
+      },
+      {
+        "no": "293",
+        "en": "Spiral Nautilus",
+        "rarity": "Rare"
+      },
+      {
+        "no": "294",
+        "en": "Tyrant's Skull",
+        "rarity": "Epic"
+      },
+      {
+        "no": "295",
+        "en": "Ancient Art",
+        "rarity": "Rare"
+      },
+      {
+        "no": "296",
+        "en": "Ancient Knowledge",
+        "rarity": "Epic"
+      },
+      {
+        "no": "297",
+        "en": "Ancient Writing",
+        "rarity": "Rare"
+      },
+      {
+        "no": "298",
+        "en": "Grand Pyramid",
+        "rarity": "Epic"
+      },
+      {
+        "no": "299",
+        "en": "Starlight Yarn",
+        "rarity": "Rare"
+      },
+      {
+        "no": "300",
+        "en": "Galactic Beverage",
+        "rarity": "Epic"
+      },
+      {
+        "no": "301",
+        "en": "Cat Tome",
+        "rarity": "Rare"
+      },
+      {
+        "no": "302",
+        "en": "Celestial Fishbones",
+        "rarity": "Epic"
+      },
+      {
+        "no": "303",
+        "en": "T:XXII Vortex",
+        "rarity": "Legendary"
+      },
+      {
+        "no": "304",
+        "en": "T:XXIII Stellar",
+        "rarity": "Legendary"
+      },
+      {
+        "no": "305",
+        "en": "T:XXIV Cosmic",
+        "rarity": "Legendary"
+      },
+      {
+        "no": "306",
+        "en": "Mythic Badge",
+        "rarity": "Legendary"
+      },
+      {
+        "no": "307",
+        "en": "Mythic Tower",
+        "rarity": "Legendary"
+      },
+      {
+        "no": "308",
+        "en": "Magic Elixir",
+        "rarity": "Rare"
+      },
+      {
+        "no": "309",
+        "en": "Elder Staff",
+        "rarity": "Epic"
+      },
+      {
+        "no": "310",
+        "en": "Automated Pen",
+        "rarity": "Rare"
+      },
+      {
+        "no": "311",
+        "en": "Gear Heart",
+        "rarity": "Epic"
+      },
+      {
+        "no": "312",
+        "en": "Gadget Glasses",
+        "rarity": "Rare"
+      },
+      {
+        "no": "313",
+        "en": "Fantasy Zeppelin",
+        "rarity": "Epic"
+      },
+      {
+        "no": "314",
+        "en": "Scary Forest",
+        "rarity": "Rare"
+      },
+      {
+        "no": "315",
+        "en": "Spiral Ghosts",
+        "rarity": "Epic"
+      },
+      {
+        "no": "316",
+        "en": "Spectral Lines",
+        "rarity": "Rare"
+      },
+      {
+        "no": "317",
+        "en": "Ritual Lines",
+        "rarity": "Epic"
+      },
+      {
+        "no": "318",
+        "en": "Alien Tools",
+        "rarity": "Rare"
+      },
+      {
+        "no": "319",
+        "en": "Massive Abduction",
+        "rarity": "Epic"
+      },
+      {
+        "no": "320",
+        "en": "Genetic Modification",
+        "rarity": "Rare"
+      },
+      {
+        "no": "321",
+        "en": "Alien Encounter",
+        "rarity": "Epic"
+      },
+      {
+        "no": "322",
+        "en": "Hex Flower",
+        "rarity": "Rare"
+      },
+      {
+        "no": "323",
+        "en": "Chained Hex",
+        "rarity": "Epic"
+      },
+      {
+        "no": "324",
+        "en": "Elite Fractal",
+        "rarity": "Rare"
+      },
+      {
+        "no": "325",
+        "en": "Fractal Core",
+        "rarity": "Epic"
+      },
+      {
+        "no": "326",
+        "en": "Cave Map",
+        "rarity": "Rare"
+      },
+      {
+        "no": "327",
+        "en": "Treasure Guardian",
+        "rarity": "Epic"
+      },
+      {
+        "no": "328",
+        "en": "Rain Gauge",
+        "rarity": "Rare"
+      },
+      {
+        "no": "329",
+        "en": "Thunder Strike",
+        "rarity": "Epic"
+      },
+      {
+        "no": "330",
+        "en": "Changing Winds",
+        "rarity": "Rare"
+      },
+      {
+        "no": "331",
+        "en": "Weather Talisman",
+        "rarity": "Epic"
+      },
+      {
+        "no": "332",
+        "en": "Turkey",
+        "rarity": "Epic"
+      },
+      {
+        "no": "333",
+        "en": "Wolf Paw",
+        "rarity": "Rare"
+      },
+      {
+        "no": "334",
+        "en": "Midnight Forest",
+        "rarity": "Epic"
+      },
+      {
+        "no": "335",
+        "en": "Fang Amulet",
+        "rarity": "Rare"
+      },
+      {
+        "no": "336",
+        "en": "Lycan Essence",
+        "rarity": "Epic"
+      },
+      {
+        "no": "337",
+        "en": "Hot Chocolate",
+        "rarity": "Rare"
+      },
+      {
+        "no": "338",
+        "en": "Polar Village",
+        "rarity": "Epic"
+      },
+      {
+        "no": "339",
+        "en": "Knitted Socks",
+        "rarity": "Rare"
+      },
+      {
+        "no": "340",
+        "en": "Warm Light",
+        "rarity": "Epic"
+      }
+    ],
+    "notesKo": "공개 목록의 식별용 명칭이다. 게임 버전별 획득 가능 여부를 의미하지 않는다."
+  },
+  "themes": {
+    "source": "https://www.tower-hub.com/wiki/system/themes-menu",
+    "items": {
+      "eventTowers": [
+        "Star",
+        "Eye of the Lord",
+        "Plasma Ball",
+        "Bee",
+        "North Spirit",
+        "Alien",
+        "Water Droplet",
+        "Cherry Blossom",
+        "Shuriken",
+        "Donut",
+        "Yin-Yang",
+        "Smile",
+        "Butterfly",
+        "Sheep",
+        "Fried Egg",
+        "Mush-mush",
+        "Turtle",
+        "Cheese",
+        "Creepy Clown",
+        "Cat",
+        "Skull",
+        "Bunny",
+        "Neo Turbo",
+        "Prisma",
+        "Panda",
+        "Tech Tree",
+        "Spider",
+        "Sentinel",
+        "Howling Wolf",
+        "Virus",
+        "Hourglass",
+        "Pumpkin",
+        "Autumn Leaf",
+        "Invader",
+        "Toast Glass",
+        "Dark Tower",
+        "Dive Helmet",
+        "Starship",
+        "Elite Tower",
+        "Fisherman",
+        "Storm Eye",
+        "Umbrella",
+        "Noise Tower",
+        "Cactus",
+        "Dragon",
+        "Rhino",
+        "Unlucky Cow",
+        "Snowman",
+        "Black Cat",
+        "Black Hole",
+        "Pocket Watch",
+        "Crown",
+        "Neon π",
+        "Mech Warrior",
+        "Marshmallow",
+        "Cthulhu",
+        "Frog",
+        "DJ",
+        "4th Anniversary",
+        "Atomic",
+        "Cyber",
+        "Eclipse",
+        "Pixel Soldier",
+        "Flying Car",
+        "Crystal",
+        "Balloon",
+        "Restless Eye",
+        "Shining Star",
+        "Heart",
+        "Glitch",
+        "Space Telescope",
+        "Bear",
+        "Brain",
+        "Rabbit In Hat",
+        "Cake",
+        "Meteorite",
+        "Baby Dino",
+        "Vortex",
+        "Stellar",
+        "Cosmic",
+        "Seahorse",
+        "Fairy",
+        "Automaton"
+      ],
+      "eventBackgrounds": [
+        "Interstellar",
+        "Volcano",
+        "Plasma Field",
+        "Honeycomb",
+        "Aurora",
+        "Alien Ship",
+        "Ocean Night",
+        "Sakura",
+        "Easter",
+        "Retrowave",
+        "Prismatic Lines",
+        "Cobweb",
+        "Matrix",
+        "Mountain Night",
+        "Virus Field",
+        "Sand Storm",
+        "Haunted House",
+        "Autumn Forest",
+        "Arcade",
+        "New Year",
+        "Dark Strands",
+        "Deep Sea",
+        "Hyper Space",
+        "Invasion",
+        "Sunset River",
+        "Hurricane",
+        "Rainfall",
+        "TV Wall",
+        "Abduction",
+        "Snowstorm",
+        "Forest of Cats",
+        "Event Horizon",
+        "Clock Tower",
+        "Throne Room",
+        "π Disk",
+        "Mech World",
+        "Camping",
+        "Cthulhu",
+        "Koi Pond",
+        "Party",
+        "Pixel Alien War",
+        "Cyberpunk",
+        "Crystal Cave",
+        "Amusement Park",
+        "Crimson Horror",
+        "Cozy Cosmos",
+        "Valentine",
+        "Glitch",
+        "Supernova",
+        "Claw Machine",
+        "Neuron",
+        "Magician",
+        "5th Anniversary",
+        "Meteor Shower",
+        "Jurassic Forest",
+        "Coral Reef",
+        "Fairy Forest",
+        "Steampunk"
+      ]
+    },
+    "notesKo": "이벤트 목록의 타워와 배경 표본. 시즌, 유료 상품, 별도 보상 등은 미포함."
+  }
+}
