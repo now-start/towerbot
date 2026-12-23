@@ -11,4 +11,5 @@
     <string name="farm_boss_bar">Barra de vida del jefe detectada</string>
     <string name="historical_rates">El historial incluye ajustes anteriores. En Estrategia puedes comparar partidas en condiciones similares.</string>
     <string name="evolution_pool">Último grupo %1$d · evaluaciones reales guardadas %2$d</string>
+    <string name="search_method">Selección de propuesta · %1$s</string>
 </resources>

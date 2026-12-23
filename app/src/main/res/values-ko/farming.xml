@@ -11,4 +11,5 @@
     <string name="farm_boss_bar">보스 체력 막대 관측</string>
     <string name="historical_rates">이전 조건을 포함한 티어 통계입니다. 현재 조건의 비교는 전략 화면에서 확인하세요.</string>
     <string name="evolution_pool">최근 후보군 %1$d개 · 저장된 실전 평가 %2$d건</string>
+    <string name="search_method">후보 선별 방식 · %1$s</string>
 </resources>
