@@ -90,6 +90,24 @@ class UpgradeDiscoveryTest {
         assertFalse(scanner.verify(slot, shot, 0, settings))
         assertTrue(scanner.calibration(cal.copy(autoPreset = null)).slots.isEmpty())
     }
+    @Test fun discoveredRowsTrackScrollButRejectAmbiguousAndClippedCells() = runTest {
+        val scanner = UpgradeDiscovery({ _, _ -> "속사 확률" }, Fake(), { 2000L }, {})
+        val original = preset()
+        scanner.scan(original, BotSettings())
+        val cal = scanner.calibration(original)
+        val slot = cal.slots.single()
+        fun locate() = scanner.locate(frame, slot, cal, area, 0.8)
+        assertEquals(0, locate())
+        fill(Box(130, 1542, 190, 1562))
+        assertNull(locate())
+        for (y in 1333 until 1353) for (x in 130 until 190) pixels[y * 1200 + x] = 0
+        assertEquals(209, locate())
+        assertFalse(scanner.verify(slot, shot, 0, BotSettings()))
+        assertTrue(scanner.verify(slot, shot, 209, BotSettings()))
+        for (y in 1655 until 1661) for (x in 90 until 590) pixels[y * 1200 + x] = 0
+        assertNull(locate())
+    }
+
     @Test fun disagreementOrManualCalibrationNeverAddsSlot() = runTest {
         val fake = Fake()
         var n = 0
