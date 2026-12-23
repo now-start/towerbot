@@ -123,6 +123,7 @@ fun StrategyScreen(onBack: () -> Unit) {
 @Composable
 private fun TierLearner(tier: Int, learner: LearnerState, available: Set<Upgrade>, minPairs: Int, maxPairs: Int, unit: String) {
     Section(stringResource(R.string.champ, tier, learner.champion.id, learner.generation)) {
+        Text(stringResource(R.string.evolution_pool, learner.populationSize, learner.evaluations.size), style = MaterialTheme.typography.bodySmall)
         PhaseTable(learner.champion, available)
         learner.champion.cards?.let { Text(stringResource(R.string.champ_cards, it.joinToString()), style = MaterialTheme.typography.bodySmall) }
         learner.challenger?.let { ch ->

@@ -10,4 +10,5 @@
     <string name="last_session_context">Statistics use the conditions of the last eligible run.</string>
     <string name="farm_boss_bar">Boss health bar observed</string>
     <string name="historical_rates">Tier history includes past settings. Open Strategy for a comparison under matching conditions.</string>
+    <string name="evolution_pool">Last pool %1$d · saved field evaluations %2$d</string>
 </resources>
