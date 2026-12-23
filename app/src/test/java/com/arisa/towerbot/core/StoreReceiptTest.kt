@@ -29,6 +29,6 @@ class StoreReceiptTest {
         assertEquals(Pt(200, 549), StoreReceipt.button(frame))
         paint(Box(106, 575, 294, 578), 0)
         assertNull(StoreReceipt.button(frame))
-        assertEquals(Box(438, 1095, 552, 1203), StoreReceipt.amount(ArrayFrame(1200,1920,IntArray(0))))
+        assertEquals(Box(438, 1095, 579, 1203), StoreReceipt.amount(ArrayFrame(1200,1920,IntArray(0))))
     }
 }

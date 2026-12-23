@@ -90,6 +90,7 @@ class BotEngine(
     private var storeNextCheckAt = 0L
     private var storeSearching = false
     private var storePages = 0
+    private var firstGameFrame = true
     private var awaitingReceipt = false
     private var expectedStoreGems = 20
     private var pendingGemBalance: Int? = null
@@ -202,6 +203,8 @@ class BotEngine(
     }
 
     private suspend fun step(shot: Shot) {
+        val atStartup = firstGameFrame
+        firstGameFrame = false
         // El cierre calibrado tiene prioridad sobre las anclas del juego que puedan
         // seguir visibles debajo de un anuncio. Nunca se pulsa una X por coordenadas a ciegas.
         val adMatch = ScreenClassifier.classify(
@@ -258,12 +261,26 @@ class BotEngine(
             if (!exitAd(shot)) say(BotEvent.EXTERNAL)
             return
         }
+        // A restart loses the pre-claim balance. Recover only the exact Korean
+        // 40-gem receipt on the first game frame and never infer a payout.
+        if (atStartup && foreground == calibration.gamePackage && calibration.storeAd != null &&
+            settings.gemAdsEnabled && settings.storeGemAdsEnabled &&
+            StoreReceipt.isForty(shot.frame) && StoreReceipt.button(shot.frame) != null) {
+            expectedStoreGems = 40
+            awaitingReceipt = true
+            storeChecked = true
+            storeNextCheckAt = now() + STORE_RECHECK_MS
+            adStartedAt = now()
+            trace("Resuming 40-gem receipt; prior balance unavailable")
+        }
         if (awaitingReceipt && foreground != null && foreground == calibration.gamePackage &&
             settings.gemAdsEnabled && settings.storeGemAdsEnabled) {
             val button = StoreReceipt.button(shot.frame)
             if (button != null) {
                 val amount = reader.read(shot, StoreReceipt.amount(shot.frame))
-                if (amount?.trim() == expectedStoreGems.toString() && device.foregroundPackage() == foreground) {
+                val exact = amount?.trim() == expectedStoreGems.toString() ||
+                    (expectedStoreGems == 40 && amount.isNullOrBlank() && StoreReceipt.isForty(shot.frame))
+                if (exact && device.foregroundPackage() == foreground) {
                     awaitingReceipt = false
                     trace("Free store receipt: $expectedStoreGems, confirming once")
                     device.tap(button)
@@ -598,6 +615,10 @@ class BotEngine(
         val layout = calibration.storeAd ?: return say(BotEvent.SHOP)
         val previous = pendingGemBalance
         pendingGemBalance = null
+        if (previous == null && storeChecked && expectedStoreGems == 40 && layout.gemBalance != null) {
+            val balance = reader.read(shot, layout.gemBalance.balanceDigits())?.let(NumberParser::parseInt)
+            trace("Free store balance after return: $balance; payout unverified")
+        }
         if (previous != null && layout.gemBalance != null) {
             val after = reader.read(shot, layout.gemBalance.balanceDigits())?.let(NumberParser::parseInt)
             if (verifiedStoreReward(previous, after, expectedStoreGems)) {
