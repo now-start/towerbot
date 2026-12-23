@@ -1,0 +1,7 @@
+<resources>
+    <string name="revision_title">Cambios del juego y datos</string>
+    <string name="revision_summary">Juego %1$s · Datos %2$s</string>
+    <string name="revision_game">Juego %1$s → %2$s</string>
+    <string name="revision_data">Datos %1$s → %2$s</string>
+    <string name="revision_unknown">Revisar nombre: %1$s</string>
+</resources>

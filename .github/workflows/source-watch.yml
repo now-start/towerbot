@@ -1,0 +1,25 @@
+name: Check farming sources
+on:
+  schedule:
+    - cron: '23 23 * * 0'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Validate bundled data and comparison tools
+        run: |
+          python3 -B tools/knowledge/validate.py
+          python3 -B -m unittest discover -s tools/updates
+          python3 -B -m unittest discover -s tools/knowledge
+      - name: Compare with public sources
+        shell: bash
+        run: python3 -B tools/knowledge/watch_sources.py --dry-run | tee -a "$GITHUB_STEP_SUMMARY"
