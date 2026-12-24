@@ -21,7 +21,7 @@ data class GrowthPolicy(
 
     fun select(tier: Int, runs: List<RunRecord>, available: Set<Upgrade>): GrowthStage? {
         if (!available.containsAll(setOf(DEF_ABS, ESPINAS, SALUD, DEF_PCT))) return null
-        val recent = runs.filter { it.tier == tier && it.endReason == "muerte" }
+        val recent = runs.filter { it.tier == tier && it.completedByBot }
             .mapNotNull { it.wave?.takeIf { wave -> wave > 0 } }.takeLast(historySize).sorted()
         val median = if (recent.isEmpty()) 0 else recent[(recent.size - 1) / 2]
         return when {

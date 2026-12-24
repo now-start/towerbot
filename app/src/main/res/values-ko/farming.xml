@@ -26,4 +26,6 @@
     <string name="coin_input">게임 기록의 코인</string>
     <string name="coin_invalid">양수 한 개만 입력하세요. 예시 1250000 또는 1.25M</string>
     <string name="coin_save_failed">저장할 수 없습니다. 봇을 정지하고 기록과 저장 상태를 확인하세요.</string>
+    <string name="stopping">정지 중…</string>
+    <string name="manual_play">정지 후 ▶가 보이면 직접 조작하고, ▶를 눌러 재개하세요. 중간에 합류한 판은 학습에서 제외됩니다.</string>
 </resources>

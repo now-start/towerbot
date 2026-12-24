@@ -17,7 +17,6 @@ import com.arisa.towerbot.core.ScreenClassifier
 import com.arisa.towerbot.ui.MainActivity
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
@@ -35,9 +34,14 @@ class BotService : AccessibilityService() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private lateinit var device: AndroidDevice
     private lateinit var overlay: Overlay
-    private var botJob: Job? = null
+    private val session = BotSession(scope, Dispatchers.Main, { overlay.setRunning(it) }) {
+        device.awaitGestureEnd()
+        Log.i(TAG, "Session stopped; manual control ready")
+    }
 
-    val isRunning get() = botJob?.isActive == true
+    val activeFlow get() = session.activeFlow
+    val stoppingFlow get() = session.stoppingFlow
+    val isRunning get() = activeFlow.value
 
     override fun onServiceConnected() {
         device = AndroidDevice(this)
@@ -102,14 +106,10 @@ class BotService : AccessibilityService() {
     }
 
     fun startBot(oneBattle: Boolean = false) {
-        if (isRunning) return
-        val store = TowerBotApp.store
-        val stopping = botJob
-        val job = scope.launch {
+        session.start engine@{
+            val store = TowerBotApp.store
             try {
-                // A cancelled engine may still be finalizing its last record.
-                stopping?.join()
-                if (store.unsafeToStart) return@launch notify(getString(R.string.storage_blocked))
+                if (store.unsafeToStart) return@engine notify(getString(R.string.storage_blocked))
                 // The overlay can start before MainActivity has prepared the new bundled data.
                 val current = store.calibration
                 if (current.autoPreset != null || current == com.arisa.towerbot.core.Calibration()) {
@@ -131,7 +131,7 @@ class BotService : AccessibilityService() {
                 val missing = calibration.missing().firstOrNull()
                 if (missing != null) {
                     notify(getString(R.string.missing, missing.description(this@BotService)))
-                    return@launch
+                    return@engine
                 }
                 withContext(Dispatchers.Main) {
                     if (device.foregroundPackage() != calibration.gamePackage) device.launchGame(calibration.gamePackage)
@@ -150,21 +150,11 @@ class BotService : AccessibilityService() {
                 throw e
             }
         }
-        botJob = job
-        overlay.setRunning(true)
-        job.invokeOnCompletion {
-            scope.launch(Dispatchers.Main) {
-                if (botJob === job) {
-                    botJob = null
-                    overlay.setRunning(false)
-                }
-            }
-        }
     }
 
     fun stopBot() {
-        if (botJob?.isActive == true) Log.i(TAG, "Stop requested")
-        botJob?.cancel()
+        if (isRunning && !stoppingFlow.value) Log.i(TAG, "Stop requested")
+        session.stop()
     }
 
     /** Captura lo que hay debajo de la burbuja y lo abre en el editor de calibración. */

@@ -123,10 +123,7 @@ object TierPlanner {
     const val SHARE_WINDOW_MS = 24 * 3_600_000L
 
     private fun usable(r: RunRecord, now: Long) =
-        r.counted && r.endReason == "muerte" && r.tier != null && r.tier > 0 &&
-            r.gained != null && r.gained.isFinite() && r.gained > 0 &&
-            r.minutes != null && r.minutes.isFinite() && r.minutes >= 0.5 &&
-            r.endedAt in (now - WINDOW_MS)..now && r.startedAt < r.endedAt
+        r.hasCoinMeasurement && r.tier != null && r.tier > 0 && r.endedAt in (now - WINDOW_MS)..now
 
     fun stats(runs: List<RunRecord>, tiers: IntRange, now: Long): List<TierStats> = tiers.map { t ->
         val data = runs.filter { it.tier == t && usable(it, now) }

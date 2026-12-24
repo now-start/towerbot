@@ -1,6 +1,6 @@
 package com.arisa.towerbot.core.simulation
 
-import com.arisa.towerbot.core.Farming
+import com.arisa.towerbot.core.hasCoinMeasurement
 import com.arisa.towerbot.core.Phase
 import com.arisa.towerbot.core.RunRecord
 import com.arisa.towerbot.core.Strategy
@@ -139,12 +139,9 @@ class FarmSimulator private constructor(
                 limits.zipWithNext().any { (a, b) -> a >= b }) return null
             val reference = champion.phases.map { mix(it, available) ?: return null }
             val rows = history.asReversed().asSequence().filter {
-                it.counted && !it.explore && it.tier == tier && it.farmingContext == context &&
-                    it.strategyId == champion.id && it.cards == champion.cards.orEmpty() &&
-                    it.endReason == "muerte" && it.learningMetric == "CPH" && (it.wave ?: 0) > 0 &&
-                    it.startedAt < it.endedAt && it.coins != null && it.coins == it.gained &&
-                    it.preparationMs != null && it.preparationMs >= 0 && it.minutes != null &&
-                    it.preparationMs / 60_000.0 < it.minutes && Farming.rate(it.gained, it.minutes) != null
+                it.learningMetric == "CPH" && it.hasCoinMeasurement && !it.explore &&
+                    it.tier == tier && it.farmingContext == context && (it.wave ?: 0) > 0 &&
+                    it.strategyId == champion.id && it.cards == champion.cards.orEmpty()
             }.distinctBy { it.endedAt }.take(24).toList()
             if (rows.size < 3) return null
             val rates = rows.map { it.gained!! / it.minutes!! * 60.0 }.sorted()

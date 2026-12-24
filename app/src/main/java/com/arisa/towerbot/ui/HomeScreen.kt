@@ -42,6 +42,8 @@ fun HomeScreen(navigate: (Route) -> Unit) {
     val context = LocalContext.current
     val store = TowerBotApp.store
     val service by BotService.instance.collectAsState()
+    val stopping = service?.stoppingFlow?.collectAsState()?.value == true
+    val active = service?.activeFlow?.collectAsState()?.value == true
     val status by TowerBotApp.status.collectAsState()
     val calibration by store.calibrationFlow.collectAsState()
     val settings by store.settingsFlow.collectAsState()
@@ -109,8 +111,10 @@ fun HomeScreen(navigate: (Route) -> Unit) {
         }
 
         Section(stringResource(R.string.bot)) {
-            if (!status.running) Text(stringResource(R.string.stopped))
-            status.message?.let { Text(it.render(context)) }
+            if (!stopping) {
+                if (!status.running) Text(stringResource(R.string.stopped))
+                status.message?.let { Text(it.render(context)) }
+            }
             if (status.running) {
                 Text(
                     stringResource(R.string.screen, status.screen) + (status.tier?.let { stringResource(R.string.tier, it) } ?: "") +
@@ -127,7 +131,12 @@ fun HomeScreen(navigate: (Route) -> Unit) {
             else stringResource(R.string.no_stop)
             Text(stringResource(R.string.charging, stop), style = MaterialTheme.typography.bodySmall)
             val ready = service != null && calibration.missing().isEmpty()
-            if (status.running) {
+            Text(stringResource(R.string.manual_play), style = MaterialTheme.typography.bodySmall)
+            if (stopping) {
+                Button(onClick = {}, enabled = false, modifier = Modifier.fillMaxWidth()) {
+                    Text(stringResource(R.string.stopping))
+                }
+            } else if (status.running || active) {
                 Button(onClick = { service?.stopBot() }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.stop)) }
             } else {
                 Button(onClick = { service?.startBot() }, enabled = ready, modifier = Modifier.fillMaxWidth()) {

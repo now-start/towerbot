@@ -52,7 +52,9 @@ class FarmSimulatorTest {
         for (invalid in listOf(r.copy(tier = 1), r.copy(farmingContext = "other"), r.copy(strategyId = "old"),
             r.copy(explore = true), r.copy(counted = false), r.copy(coins = null), r.copy(cards = listOf("A")),
             r.copy(gained = Double.NaN), r.copy(preparationMs = null), r.copy(learningMetric = "oleadas"),
-            r.copy(endReason = "stopped"), r.copy(minutes = 0.0), history.first())) {
+            r.copy(endReason = "stopped"), r.copy(minutes = 0.0), history.first(),
+            r.copy(startWave = 15), r.copy(startWave = 0), r.copy(startWave = 1, counted = false),
+            r.copy(preparationMs = 60_000), r.copy(coins = 9999.0))) {
             assertNull(fit(history.take(2) + invalid))
         }
         assertEquals(24, requireNotNull(fit((1..40).map { r.copy(endedAt = 60000L + it) })).samples)

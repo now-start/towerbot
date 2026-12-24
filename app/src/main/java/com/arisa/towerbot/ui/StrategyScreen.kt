@@ -1,5 +1,7 @@
 package com.arisa.towerbot.ui
 
+import com.arisa.towerbot.core.completedByBot
+
 import com.arisa.towerbot.R
 import androidx.compose.ui.res.stringResource
 
@@ -45,7 +47,7 @@ fun StrategyScreen(onBack: () -> Unit) {
     val available = calibration.availableUpgrades() + status.sessionUpgrades
     val current = Farming.context(settings, calibration, available)
     val runs = Farming.comparable(history, current)
-    val last = history.lastOrNull { it.counted && it.farmingContext != null }?.farmingContext
+    val last = history.lastOrNull { it.completedByBot && it.farmingContext != null }?.farmingContext
     val showPrevious = !status.running && last != null && last != current
     val resultsRuns = if (showPrevious) Farming.comparable(history, last) else runs
 

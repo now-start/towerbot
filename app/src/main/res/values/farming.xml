@@ -26,4 +26,6 @@
     <string name="coin_input">Coins in game history</string>
     <string name="coin_invalid">Enter one positive amount, e.g. 1250000 or 1.25M.</string>
     <string name="coin_save_failed">Could not save. Stop the bot and check the record and storage.</string>
+    <string name="stopping">Stopping…</string>
+    <string name="manual_play">After stopping, wait for ▶ before playing manually. Tap ▶ to resume. Runs joined in progress are excluded from learning.</string>
 </resources>

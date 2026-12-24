@@ -89,8 +89,8 @@ class BotEngine(
 
     private var run: ActiveRun? = null
     private var cycleStart: Long? = null
-    private var lastExitRole: ScreenRole? = null
-    private var lastExitRoleAt = 0L
+    // Seeing a menu does not mean we started the next battle (e.g. manual play).
+    private var battleRequestedAt: Long? = null
     private var unknownSince: Long? = null
     private var lastUnknownUpdate: Long? = null
     private var lastKnownRole: ScreenRole? = null
@@ -143,6 +143,7 @@ class BotEngine(
 
     suspend fun runLoop(stopAt: Long?, oneBattle: Boolean = false) {
         cycleStart = now()
+        battleRequestedAt = null
         singleBattle = oneBattle
         completed = false
         status.update { it.copy(running = true, message = BotMessage(BotEvent.RUNNING), sessionRuns = 0, sessionCoins = 0.0) }
@@ -203,11 +204,15 @@ class BotEngine(
                 }
             }
         } finally {
-            trace(stats.summary())
-            run?.takeIf { it.wave > 0 || it.purchaseAttempts > 0 || it.adAttempts > 0 }
-                ?.let { finishRun(it, it.wave.takeIf { w -> w > 0 }, null, "bot detenido") }
-            run = null
-            status.update { it.copy(running = false, emergency = false, sessionUpgrades = emptySet(), pendingUpgrades = 0) }
+            try {
+                trace(stats.summary())
+                run?.takeIf { it.wave > 0 || it.purchaseAttempts > 0 || it.adAttempts > 0 }
+                    ?.let { finishRun(it, it.wave.takeIf { w -> w > 0 }, null, "bot detenido") }
+            } finally {
+                run = null
+                battleRequestedAt = null
+                status.update { it.copy(running = false, emergency = false, sessionUpgrades = emptySet(), pendingUpgrades = 0) }
+            }
         }
     }
 
@@ -222,6 +227,7 @@ class BotEngine(
             notInGameSince = null
             return true
         }
+        battleRequestedAt = null
         // Tu propia app o la cortina de notificaciones: esperar sin molestar.
         if (fg == device.ownPackage() || fg == "com.android.systemui") {
             say(BotEvent.PAUSED)
@@ -339,6 +345,7 @@ class BotEngine(
             return
         }
         val screen = match.screen
+        if (screen.role != ScreenRole.IN_RUN) battleRequestedAt = null
         if (screen.role == ScreenRole.POPUP && pendingPopup == screen.id) {
             onUnknown(shot)
             return
@@ -367,10 +374,6 @@ class BotEngine(
             ScreenRole.STORE -> onStore(shot)
             ScreenRole.CARDS -> onCards()
             ScreenRole.AD_PLAYING, ScreenRole.AD_CLOSE, ScreenRole.AD_CLAIM, ScreenRole.COIN_AD_OFFER, ScreenRole.GEM_AD_OFFER -> Unit
-        }
-        if (screen.role == ScreenRole.HOME || screen.role == ScreenRole.GAME_OVER) {
-            lastExitRole = screen.role
-            lastExitRoleAt = now()
         }
     }
 
@@ -573,8 +576,7 @@ class BotEngine(
             }
         }
         say(BotEvent.START, current ?: "?")
-        device.tap(tap)
-        delay(3000)
+        requestBattle(tap)
     }
 
     private fun unlocked(tier: Int) {
@@ -636,7 +638,11 @@ class BotEngine(
         plan = current?.let { t -> choice?.takeIf { it.tier == t } ?: TierChoice(t, false) }
         val tap = screen.tap ?: return say(BotEvent.RETRY)
         delay(1000)
-        device.tap(tap)
+        requestBattle(tap)
+    }
+
+    private suspend fun requestBattle(tap: Pt) {
+        battleRequestedAt = if (device.tapBattle(tap)) now() else null
         delay(3000)
     }
 
@@ -891,8 +897,8 @@ class BotEngine(
 
     private suspend fun startRun(screen: ScreenDef, shot: Shot): ActiveRun {
         // Una partida sólo cuenta para aprender si el bot la vio empezar.
-        val clean = (lastExitRole == ScreenRole.HOME || lastExitRole == ScreenRole.GAME_OVER) &&
-            now() - lastExitRoleAt < 90_000
+        val clean = battleRequestedAt?.let { now() - it in 0L until 90_000L } == true
+        battleRequestedAt = null
         val planned = plan?.takeIf { clean }
         plan = null
         stats.runStarted()?.let { trace("Entre partidas: %.1f s hasta la nueva partida".format(it / 1000.0)) }
@@ -946,7 +952,7 @@ class BotEngine(
                 it.control = active.champion
             }
             val controlRun = if (it.strategyTrial) memory.runs.lastOrNull { row ->
-                row.tier == tier && row.counted && !row.explore && row.farmingContext == it.learningContext
+                row.tier == tier && row.completedByBot && !row.explore && row.farmingContext == it.learningContext
             }?.startedAt else null
             trace("Policy start id=$started tier=$tier stage=$stage clean=$clean explore=$explore controlRun=$controlRun " +
                 "context=${it.learningContext.hashCode()} strategy=${strategy.id} trial=${it.strategyTrial} " +
@@ -1208,7 +1214,7 @@ class BotEngine(
             ),
         )
         // Los niveles se desbloquean de uno en uno: una partida en el siguiente prueba que ya lo tienes.
-        r.tier?.takeIf { reason == "muerte" && it == settings.maxTier + 1 }?.let(::unlocked)
+        r.tier?.takeIf { r.clean && reason == "muerte" && it == settings.maxTier + 1 }?.let(::unlocked)
         if (counted && !r.explore && !memory.unsafeToStart) {
             val learner = Learner(settings.minPairs, settings.maxPairs, random = random)
             val brain = memory.brain
