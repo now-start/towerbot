@@ -119,4 +119,61 @@ class UpgradeDiscoveryTest {
         assertTrue(n >= 2)
         assertTrue(scanner.calibration(cal).slots.isEmpty())
     }
+
+    @Test fun missingTabsRotateWithinTwoAttemptsThenNormalScheduleResumes() {
+        val clock = DiscoverySchedule()
+        fun poll(t: Long) = clock.poll(t) { setOf(Tab.ATTACK, Tab.UTILITY) }
+        assertEquals(Tab.ATTACK, poll(0))
+        assertNull(poll(19_999))
+        assertEquals(Tab.DEFENSE, poll(20_000))
+        assertEquals(Tab.UTILITY, poll(40_000))
+        assertNull(poll(69_999))
+        assertEquals(Tab.ATTACK, poll(70_000))
+        assertNull(poll(99_999))
+        assertEquals(Tab.UTILITY, poll(100_000))
+        assertNull(poll(130_000))
+        assertNull(poll(999_999))
+        assertEquals(Tab.ATTACK, poll(1_000_000))
+        assertNull(poll(1_044_999))
+        assertEquals(Tab.DEFENSE, poll(1_045_000))
+        assertEquals(Tab.UTILITY, poll(1_090_000))
+        assertNull(poll(1_120_000))
+    }
+
+    @Test fun retryOnlyForStillMissingRowsAndNeverTrustHistoryAsASlot() = runTest {
+        val fake = Fake()
+        var time = 0L
+        var label: String? = null
+        val scanner = UpgradeDiscovery({ _, _ -> label }, fake, { time }, {})
+        val cal = preset()
+        val settings = BotSettings()
+        suspend fun scanAt(t: Long, expected: Set<Upgrade> = setOf(Upgrade.FUEGO_RAPIDO_PROB)) {
+            time = t
+            scanner.scan(cal, settings, expected)
+        }
+        scanAt(0)
+        scanAt(20_000)
+        scanAt(40_000)
+        scanAt(70_000)
+        assertEquals(2, fake.drags)
+        assertTrue(scanner.calibration(cal).slots.isEmpty())
+        label = "속사 확률"
+        scanAt(100_000)
+        assertEquals(3, fake.drags)
+        assertEquals(Upgrade.FUEGO_RAPIDO_PROB, scanner.calibration(cal).slots.single().upgrade)
+        scanAt(130_000, setOf(Upgrade.MULTI_PROB))
+        assertEquals(3, fake.drags)
+
+        scanner.invalidate()
+        assertTrue(scanner.calibration(cal).slots.isEmpty())
+        scanAt(140_000)
+        scanAt(160_000)
+        scanAt(180_000)
+        scanAt(210_000)
+        assertEquals(4, fake.drags)
+        scanner.scan(cal, settings.copy(adaptiveGrowth = false))
+        assertTrue(scanner.calibration(cal).slots.isEmpty())
+        scanAt(211_000)
+        assertEquals(5, fake.drags)
+    }
 }

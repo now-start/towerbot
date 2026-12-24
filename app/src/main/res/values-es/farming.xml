@@ -14,4 +14,9 @@
     <string name="search_method">Selección de propuesta · %1$s</string>
     <string name="simulated_cph">Monedas/h simuladas a partir de %1$d partidas · mínimo %2$s · central %3$s · máximo %4$s</string>
     <string name="executed_trial">Prueba real · %1$s · referencia %2$s · %3$d compras sin urgencia · %4$d decisiones distintas</string>
+    <string name="storage_notice">Almacenamiento</string>
+    <string name="storage_blocked">Automatización detenida. Revisa los archivos guardados. Se conservan los originales.</string>
+    <string name="storage_recovered">Restaurado desde la copia. Revisa los últimos registros.</string>
+    <string name="slot_recovery">Se mantiene la estrategia anterior · verificando %1$d mejoras</string>
+    <string name="q_champion">Campeona elegida por Q-learning</string>
 </resources>

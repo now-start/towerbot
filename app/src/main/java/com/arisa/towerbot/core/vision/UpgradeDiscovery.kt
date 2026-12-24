@@ -71,6 +71,45 @@ internal object UpgradeRows {
     }
 }
 
+/** One startup sweep, at most two extra tabs, then ordinary periodic sweeps.
+ * Charge the attempt before touching the screen so a timeout also consumes the budget. */
+internal class DiscoverySchedule {
+    private var nextTabAt = 0L
+    private var index = 0
+    private var firstSweep = true
+    private var retriesLeft = 0
+    private var retryAt = 0L
+    private var lastRetry: Tab? = null
+
+    fun poll(time: Long, missing: () -> Set<Tab>): Tab? {
+        if (time >= nextTabAt) {
+            retriesLeft = 0
+            val tab = Tab.entries[index++]
+            if (index == Tab.entries.size) {
+                index = 0
+                if (firstSweep) {
+                    firstSweep = false
+                    retriesLeft = 2
+                    retryAt = time + 30_000L
+                }
+                nextTabAt = time + 900_000L
+            } else {
+                nextTabAt = time + if (firstSweep) 20_000L else 45_000L
+            }
+            return tab
+        }
+        if (retriesLeft == 0 || time < retryAt) return null
+        val pending = missing()
+        val tab = Tab.entries.firstOrNull { it in pending && it != lastRetry }
+            ?: lastRetry?.takeIf { it in pending } ?: return null
+        lastRetry = tab
+        retriesLeft--
+        retryAt = time + 30_000L
+        nextTabAt = time + 900_000L
+        return tab
+    }
+}
+
 /** Session-only overlays never overwrite a manual calibration or the bundled preset. */
 internal class UpgradeDiscovery(
     private val reader: UpgradeLabelReader?,
@@ -81,22 +120,22 @@ internal class UpgradeDiscovery(
     fun invalidate() {
         base = null
         fitted = null
+        scanSettings = null
+        schedule = DiscoverySchedule()
         seen.clear()
     }
 
     private var base: Calibration? = null
     private var fitted: Calibration? = null
-    private var nextScan = 0L
-    private var tabIndex = 0
+    private var scanSettings: BotSettings? = null
+    private var schedule = DiscoverySchedule()
     private val seen = mutableSetOf<String>()
 
     fun calibration(original: Calibration): Calibration {
         if (base !== original) {
+            invalidate()
             base = original
             fitted = original
-            nextScan = 0
-            tabIndex = 0
-            seen.clear()
         }
         return fitted ?: original
     }
@@ -144,15 +183,18 @@ internal class UpgradeDiscovery(
     }
 
     /** Inspect one tab at a time, with bounded scrolling and a hard deadline. No purchase gestures. */
-    suspend fun scan(original: Calibration, settings: BotSettings) {
+    suspend fun scan(original: Calibration, settings: BotSettings, expected: Set<Upgrade> = emptySet()) {
+        if (scanSettings != null && scanSettings != settings) invalidate()
         val cal = calibration(original)
+        scanSettings = settings
         if (reader == null || !settings.adaptiveGrowth || cal.autoPreset?.startsWith("ko-") != true ||
-            now() < nextScan || cal.gamePackage != "com.TechTreeGames.TheTower") return
+            cal.gamePackage != "com.TechTreeGames.TheTower") return
         val area = cal.upgradeList ?: return
         if (area != area.clampTo(cal.screenWidth, cal.screenHeight) || area.width < 400 || area.height < 150) return
-        val tab = Tab.entries[tabIndex]
-        tabIndex = (tabIndex + 1) % Tab.entries.size
-        nextScan = now() + if (tabIndex == 0) 900_000L else 45_000L
+        // Prior history can prioritize an OCR pass, never supply a slot or authorize a tap.
+        val tab = schedule.poll(now()) {
+            expected.asSequence().filter { it.tab in cal.tabs && cal.slotFor(it) == null }.map { it.tab }.toSet()
+        } ?: return
         val target = cal.tabs[tab] ?: return
         if (target.y < area.bottom || target.y >= cal.screenHeight || target.x !in 0 until cal.screenWidth) return
         val candidates = mutableMapOf<Upgrade, UpgradeSlot>()

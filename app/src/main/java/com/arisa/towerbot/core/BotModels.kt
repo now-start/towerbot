@@ -82,6 +82,7 @@ data class RunRecord(
     val lastHealthRatio: Double? = null,
     // Origin of the executed strategy. Old records do not identify the selector.
     val trialMethod: String? = null,
+    val qChampion: Boolean = false,
     val controlId: String? = null,
     val policyPurchases: Int? = null,
     val changedChoices: Int? = null,
@@ -91,6 +92,7 @@ data class RunRecord(
 
 data class BotStatus(
     val sessionUpgrades: Set<Upgrade> = emptySet(),
+    val pendingUpgrades: Int = 0,
     val running: Boolean = false,
     val screen: String = "—",
     val tier: Int? = null,

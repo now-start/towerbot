@@ -432,6 +432,30 @@ class BotEngineTest {
         assertTrue(memory.runs.isNotEmpty() && memory.runs.none { it.strategyTrial || it.counted })
     }
 
+    @Test fun coldStartUsesSavedChampionWithoutInventingMissingButtonsOrCreditingAPartialRun() = runTest {
+        val game = FakeGame(mapOf(1 to 150), mapOf(1 to 1500.0))
+        val settings = BotSettings(tierMode = TierMode.FIXED, adaptiveGrowth = true)
+        val memory = FakeMemory(calibration().copy(autoPreset = "ko-test"), settings)
+        val full = Farming.context(settings, memory.calibration.availableUpgrades() + Upgrade.MONEDAS_MUERTE, null)
+        val plan = Strategy("g5", listOf(Phase(Int.MAX_VALUE, mapOf(Upgrade.DEF_PCT to 1.0))), note = "Q-learning")
+        val active = LearnerState(plan, championScores = listOf(40_000.0), populationContext = full)
+        val original = BrainState(tiers = mapOf(1 to active), learningContext = full,
+            adPolicy = "${settings.coinAdsEnabled}:${settings.gemAdsEnabled}")
+        memory.brain = original
+        val events = mutableListOf<String>()
+        BotEngine(game, memory, reader(game), MutableStateFlow(BotStatus()), now = { testScheduler.currentTime },
+            trace = { events.add(it) }).runLoop(10 * 60_000L, oneBattle = true)
+        assertEquals(original, memory.brain)
+        assertTrue(events.any { it.startsWith("Recovery pending") })
+        val row = memory.runs.single()
+        assertTrue(row.qChampion)
+        assertEquals("g5", row.strategyId)
+        assertFalse(row.counted)
+        assertFalse(row.strategyTrial)
+        assertTrue(row.purchases > 0)
+        assertEquals(setOf(Upgrade.DEF_PCT), row.upgradePurchases.keys)
+    }
+
     private fun calibration(): Calibration {
         fun anchor(color: Int) = listOf(Template.sample(solidFrame(color, W, H), anchorBox))
         return Calibration(
