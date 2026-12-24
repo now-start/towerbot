@@ -14,6 +14,7 @@ import com.arisa.towerbot.core.DeadlineDevice
 import com.arisa.towerbot.core.DeadlineReader
 import com.arisa.towerbot.core.NumberParser
 import com.arisa.towerbot.core.ScreenClassifier
+import com.arisa.towerbot.core.vision.BattleTier
 import com.arisa.towerbot.ui.MainActivity
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -208,6 +209,8 @@ class BotService : AccessibilityService() {
                     val text = reader.read(shot, box)
                     getString(R.string.reading, getString(R.string.level), text ?: "—",
                         text?.let(NumberParser::parseTier) ?: "?")
+                } ?: BattleTier.read(shot, screen, store.calibration.autoPreset, reader)?.let { tier ->
+                    getString(R.string.reading, getString(R.string.level), tier.toString(), tier)
                 },
             ).joinToString("") { "\n$it" }
         }.orEmpty()

@@ -424,6 +424,47 @@ class BotEngineTest {
         assertTrue(events.any { it.startsWith("Policy result") })
     }
 
+    @Test fun conflictingHomeAndHudTierCannotProvideTrainingCredit() = runTest {
+        val game = FakeGame(mapOf(2 to 150), mapOf(2 to 3600.0), tier = 2)
+        val memory = FakeMemory(calibration(), BotSettings(tierMode = TierMode.FIXED))
+        val honest = reader(game)
+        val conflicting = NumberReader { shot, box ->
+            if (box == tierBox && game.state == "home") "Tier 1" else honest.read(shot, box)
+        }
+        BotEngine(game, memory, conflicting, MutableStateFlow(BotStatus()), now = { testScheduler.currentTime })
+            .runLoop(600_000L, oneBattle = true)
+        val row = memory.runs.single()
+        assertEquals(2, row.tier)
+        assertEquals("muerte", row.endReason)
+        assertFalse(row.counted || row.strategyTrial)
+    }
+
+    @Test fun midRunJoinNeverFallsBackToAnotherTiersChampionOrChallenge() = runTest {
+        for (known in listOf(true, false)) {
+            val game = FakeGame(mapOf(2 to 140), mapOf(2 to 3600.0), tier = 2).apply { state = "run" }
+            val base = calibration()
+            val cal = base.copy(screens = base.screens.map {
+                if (known || it.role != ScreenRole.IN_RUN) it else it.copy(tierBox = null)
+            })
+            val memory = FakeMemory(cal, BotSettings(tierMode = TierMode.FIXED))
+            val context = Farming.context(memory.settings, cal)
+            val first = DefaultStrategy.create().copy(id = "first", note = "Q-learning")
+            val second = DefaultStrategy.create().copy(id = "second")
+            val pending = second.copy(id = "untried")
+            val saved = BrainState(tiers = mapOf(1 to LearnerState(first),
+                2 to LearnerState(second, pending, listOf(1.0), populationContext = context)),
+                learningContext = context, adPolicy = "true:true")
+            memory.brain = saved
+            BotEngine(game, memory, reader(game), MutableStateFlow(BotStatus()), now = { testScheduler.currentTime })
+                .runLoop(testScheduler.currentTime + 600_000L, oneBattle = true)
+            val row = memory.runs.single()
+            assertEquals(2, row.tier) // even when only the final screen supplies this value
+            assertEquals(if (known) "second" else "unverified-tier", row.strategyId)
+            assertFalse(row.qChampion || row.counted || row.strategyTrial)
+            assertEquals(saved, memory.brain)
+        }
+    }
+
     @Test fun joiningMidRunDoesNotCreateAnIncompleteContextOrDiscardAPendingTrial() = runTest {
         val game = FakeGame(mapOf(1 to 500), mapOf(1 to 1500.0)).apply { state = "run" }
         val memory = FakeMemory(calibration(), BotSettings(tierMode = TierMode.FIXED))
