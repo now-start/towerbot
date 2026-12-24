@@ -5,6 +5,7 @@ import com.arisa.towerbot.core.growth.PurchasePlanner
 import com.arisa.towerbot.core.vision.UpgradeDiscovery
 import com.arisa.towerbot.core.vision.UpgradeLabelReader
 import com.arisa.towerbot.core.vision.BattleHud
+import com.arisa.towerbot.core.vision.BattleTier
 import com.arisa.towerbot.core.vision.BattleSignals
 import com.arisa.towerbot.core.vision.FloatingGemTracker
 
@@ -46,7 +47,7 @@ class BotEngine(
         val strategy: Strategy,
         val startedAt: Long,
         val clean: Boolean,
-        val learnerTier: Int,
+        val learnerTier: Int?,
         var tier: Int?,
         val explore: Boolean,
         val adPolicy: String,
@@ -897,20 +898,25 @@ class BotEngine(
 
     private suspend fun startRun(screen: ScreenDef, shot: Shot): ActiveRun {
         // Una partida sólo cuenta para aprender si el bot la vio empezar.
-        val clean = battleRequestedAt?.let { now() - it in 0L until 90_000L } == true
+        val requested = battleRequestedAt?.let { now() - it in 0L until 90_000L } == true
         battleRequestedAt = null
-        val planned = plan?.takeIf { clean }
+        val planned = plan?.takeIf { requested }
         plan = null
         stats.runStarted()?.let { trace("Entre partidas: %.1f s hasta la nueva partida".format(it / 1000.0)) }
-        val tier = readTier(shot, inRunBox(screen) { it.tierBox }) ?: planned?.tier
-        val explore = planned?.explore == true && planned.tier == tier
-        val learnerTier = tier ?: 1
+        val box = inRunBox(screen) { it.tierBox }
+        val observed = if (box != null) readTier(shot, box)
+            else BattleTier.read(shot, screen, calibration.autoPreset, reader)
+        val tier = observed ?: planned?.tier
+        val clean = requested && tier != null && (planned == null || planned.tier == tier)
+        val explore = clean && planned?.explore == true
+        // Never borrow a learned strategy, trial or deck from a guessed tier.
+        val learnerTier = tier
         val policy = policy()
-        val verified = clean && cardsVerified && preparedTier == tier && preparedStrategy != null &&
+        val verified = learnerTier != null && clean && cardsVerified && preparedTier == tier && preparedStrategy != null &&
             memory.brain.learningContext == learningContext() && memory.brain.adPolicy == policy &&
             (!explore || preparedStrategy == memory.brain.learner(learnerTier).champion)
         // One provisional champion per cold start. Never try an unconfirmed candidate.
-        val recovery = if (!recoveryAttempted && !cardsEnabled() && settings.adaptiveGrowth &&
+        val recovery = if (learnerTier != null && !recoveryAttempted && !cardsEnabled() && settings.adaptiveGrowth &&
             calibration.autoPreset?.startsWith("ko-") == true && !explore) {
             RecoveryPlan.find(memory.brain, learningContext(), policy, learnerTier, memory.runs)
         } else null
@@ -922,6 +928,7 @@ class BotEngine(
         // A mid-run restart rediscovering slots is not a new experiment. Never replace
         // the saved duel with one for the temporary, incomplete set of visible buttons.
         val strategy = when {
+            learnerTier == null -> DefaultStrategy.create().copy(id = "unverified-tier")
             recovery != null -> recovery.champion
             !clean -> {
                 val joined = memory.brain.joinContext(learningContext(), policy,
@@ -935,7 +942,7 @@ class BotEngine(
         preparedStrategy = null
         preparedTier = null
         cardsVerified = false
-        val stage = if (recovery != null) recovery.stage else memory.brain.stages[learnerTier]
+        val stage = if (recovery != null) recovery.stage else learnerTier?.let { memory.brain.stages[it] }
         status.update { it.copy(strategyId = strategy.id, tier = tier, wave = 0, runPurchases = 0, purchaseAttempts = 0,
             stage = stage, emergency = false, pendingUpgrades = recovery?.missing(calibration.availableUpgrades())?.size ?: 0) }
         if (clean) say(if (explore) BotEvent.EXPLORE_RUN else BotEvent.NEW_RUN, tier ?: "?", strategy.id)
@@ -945,6 +952,10 @@ class BotEngine(
         return ActiveRun(strategy, started, clean, learnerTier, tier, explore, policy, targetContext, verified, stage).also {
             it.recovery = recovery
             it.preparationMs = started - (cycleStart ?: started)
+            if (learnerTier == null) {
+                trace("Policy unverified id=$started tier=null clean=false trial=false strategy=${strategy.id}")
+                return@also
+            }
             val active = recovery?.learner ?: memory.brain.learner(learnerTier)
             it.strategyTrial = recovery == null && clean && active.challenger == strategy
             if (it.strategyTrial) {
@@ -1170,8 +1181,8 @@ class BotEngine(
         val metric = if (settings.waveLearningEnabled) "oleadas" else "CPH"
         val score = if (settings.waveLearningEnabled) wave?.takeIf { it > 0 }?.toDouble() else if (whole) cpm?.times(60.0) else null
         val brainAtEnd = memory.brain
-        val active = brainAtEnd.learner(r.learnerTier)
-        val aligned = brainAtEnd.learningContext == r.learningContext && brainAtEnd.adPolicy == r.adPolicy &&
+        val active = r.learnerTier?.let { brainAtEnd.learner(it) }
+        val aligned = active != null && brainAtEnd.learningContext == r.learningContext && brainAtEnd.adPolicy == r.adPolicy &&
             brainAtEnd.stages[r.learnerTier] == r.stage &&
             (if (r.strategyTrial) active.challenger == r.strategy else active.champion == r.strategy)
         val recoveryOk = !r.contextLost && (r.recovery?.eligible ?: true)
@@ -1215,7 +1226,7 @@ class BotEngine(
         )
         // Los niveles se desbloquean de uno en uno: una partida en el siguiente prueba que ya lo tienes.
         r.tier?.takeIf { r.clean && reason == "muerte" && it == settings.maxTier + 1 }?.let(::unlocked)
-        if (counted && !r.explore && !memory.unsafeToStart) {
+        if (counted && active != null && r.learnerTier != null && !r.explore && !memory.unsafeToStart) {
             val learner = Learner(settings.minPairs, settings.maxPairs, random = random)
             val brain = memory.brain
             val updated = learner.report(active, r.strategy.id, score, metric)
