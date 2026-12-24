@@ -56,9 +56,20 @@ def pairs(rows):
             previous[key] = row
         else:
             control = previous.pop(key, None)
-            if (control and row["trial"] == "true" and row["strategy"] == row["candidate"]
-                    and "Q-learning" in row.get("method", "").split("+")
-                    and int(control["id"]) < int(row["id"])):
+            if not control:
+                continue
+            try:
+                index = int(control["pairs"])
+                # Repeated controls replace only the unmatched slot. Fail closed on log gaps,
+                # including gaps within a single pair when the last control is missing.
+                if (index < 0 or int(control["controls"]) not in (index, index + 1)
+                        or int(row["pairs"]) != index or int(row["controls"]) != index + 1
+                        or row["controlRun"] != control["id"] or int(control["id"]) >= int(row["id"])):
+                    continue
+            except (KeyError, ValueError):
+                continue
+            if (row["trial"] == "true" and row["strategy"] == row["candidate"]
+                    and "Q-learning" in row.get("method", "").split("+")):
                 yield control, row
 
 

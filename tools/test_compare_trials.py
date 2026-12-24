@@ -4,7 +4,8 @@ from compare_trials import match_history, pairs, parse, rate
 
 def logs(i, trial=False, **changes):
     identity = dict(id=i, strategy="B" if trial else "A", tier=1, trial=str(trial).lower(), context=777)
-    start = dict(identity, clean="true", stage="BLENDER", champion="A", candidate="B", method="SIM+Q-learning")
+    start = dict(identity, clean="true", stage="BLENDER", champion="A", candidate="B", method="SIM+Q-learning",
+                 pairs=0, controls=int(trial), controlRun=i - 1 if trial else "null")
     end = dict(identity, metric="CPH", explore="false", counted="true", aligned="true",
                complete="true", score=120 if trial else 100, wave=55, coins=120 if trial else 100, minutes=60)
     end.update(changes)
@@ -29,6 +30,14 @@ class TestCompareTrials(unittest.TestCase):
         for field in ("tier", "context", "stage", "candidate", "champion"):
             a, b = parse(logs(1) + logs(2, True))
             self.assertFalse(list(pairs([a, dict(b, **{field: "other"})])))
+
+    def test_missing_controls_and_dropped_pairs_cannot_substitute_older_baselines(self):
+        a, b = parse(logs(1) + logs(2, True))
+        self.assertFalse(list(pairs([a, dict(b, pairs="1", controls="2")])))
+        self.assertFalse(list(pairs([a, dict(b, controlRun="unseen")])))
+        self.assertFalse(list(pairs([a, dict(b, pairs="?")])))
+        self.assertFalse(list(pairs([a, {k: v for k, v in b.items() if k != "controls"}])))
+        self.assertTrue(list(pairs([dict(a, controls="1"), b])))
 
     def test_ambiguous_game_rows_do_not_count(self):
         rows = list(parse(logs(1) + logs(2)))

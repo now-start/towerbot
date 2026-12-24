@@ -951,7 +951,10 @@ class BotEngine(
                 it.trialMethod = active.selectionMethod
                 it.control = active.champion
             }
-            trace("Policy start id=$started tier=$tier stage=$stage clean=$clean explore=$explore " +
+            val controlRun = if (it.strategyTrial) memory.runs.lastOrNull { row ->
+                row.tier == tier && row.counted && !row.explore && row.farmingContext == it.learningContext
+            }?.startedAt else null
+            trace("Policy start id=$started tier=$tier stage=$stage clean=$clean explore=$explore controlRun=$controlRun " +
                 "context=${it.learningContext.hashCode()} strategy=${strategy.id} trial=${it.strategyTrial} " +
                 "champion=${active.champion.id} candidate=${active.challenger?.id} " +
                 "method=${active.selectionMethod.replace(" ", "")} pairs=${active.challengerScores.size} " +
