@@ -19,7 +19,7 @@ class HomeTierTest {
             override val width = w
             override val height = 1920
             override fun argb(x: Int, y: Int): Int {
-                if (t == null || !t.box.covers(Pt(x, y))) return 0
+                if (t == null || x !in t.box.left until t.box.right || y !in t.box.top until t.box.bottom) return 0
                 val col = ((x - t.box.left + 1) * t.cols - 1) / t.box.width
                 val row = ((y - t.box.top + 1) * t.rows - 1) / t.box.height
                 return t.rgb[row * t.cols + col]
@@ -68,6 +68,22 @@ class HomeTierTest {
             delay(2000)
             "티어 4"
         }).tier)
+    }
+
+    @Test fun blankKoreanReaderRequiresTwoMatchingNumericCropsAndAnUnchangedRow() = runTest {
+        val frame = shot()
+        val blank = UpgradeLabelReader { _, _ -> null }
+        val result = HomeTier.read(frame, home, preset, NumberReader { _, _ -> "14" }, blank)
+        assertEquals(14, result.tier)
+        assertTrue(result.unchanged(shot().frame))
+        assertFalse(result.unchanged(shot(home.tierDigits.getValue(3)).frame))
+        assertFalse(result.unchanged(shot(w = 1080).frame))
+        for (other in listOf("1", "4", "14 15", "14K", null)) {
+            val conflict = NumberReader { _, box -> if (box == home.tierBox) "14" else other }
+            assertNull(HomeTier.read(frame, home, preset, conflict, blank).tier)
+        }
+        val noisy = UpgradeLabelReader { _, _ -> "최고 웨이브 14" }
+        assertNull(HomeTier.read(frame, home, preset, NumberReader { _, _ -> "14" }, noisy).tier)
     }
 
     @Test fun customCalibrationOtherSizesAndNonHomeScreensDoNotReadFixedLabels() = runTest {
