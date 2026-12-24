@@ -9,6 +9,11 @@ interface Shot {
 interface Device {
     suspend fun capture(): Shot?
     suspend fun tap(p: Pt)
+    /** A battle is eligible only after our start/retry touch has completed. */
+    suspend fun tapBattle(p: Pt): Boolean {
+        tap(p)
+        return true
+    }
     suspend fun swipe(from: Pt, to: Pt, durationMs: Long)
 
     /** Arrastra despacio y se queda quieto antes de soltar, para que la lista no siga deslizándose. */

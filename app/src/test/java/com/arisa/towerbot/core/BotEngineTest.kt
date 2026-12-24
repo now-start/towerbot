@@ -184,6 +184,11 @@ class BotEngineTest {
                 taps += p
                 if (p != close) game.tap(p)
             }
+            // Kotlin's "by game" also forwards the interface default, bypassing this tap spy.
+            override suspend fun tapBattle(p: Pt): Boolean {
+                tap(p)
+                return true
+            }
         }
         BotEngine(device, memory, reader(game), MutableStateFlow(BotStatus()), now = { testScheduler.currentTime })
             .runLoop(10_000L)
@@ -200,6 +205,7 @@ class BotEngineTest {
         val taps = mutableListOf<Pt>()
         val guarded = object : Device by game {
             override suspend fun tap(p: Pt) { taps += p }
+            override suspend fun tapBattle(p: Pt): Boolean { tap(p); return true }
         }
         val status = MutableStateFlow(BotStatus())
         val bot = launch {
@@ -244,6 +250,7 @@ class BotEngineTest {
         var touches = 0
         val guarded = object : Device by game {
             override suspend fun tap(p: Pt) { touches++ }
+            override suspend fun tapBattle(p: Pt): Boolean { tap(p); return true }
             override suspend fun swipe(from: Pt, to: Pt, durationMs: Long) { touches++ }
             override suspend fun drag(from: Pt, to: Pt, durationMs: Long) { touches++ }
             override fun keepCapture(shot: Shot, name: String) { capturesSaved++ }
@@ -552,6 +559,43 @@ class BotEngineTest {
         assertTrue(resultFrames >= 4)
         assertEquals(1, game.played.size)
         assertEquals(1500.0, memory.runs.single().coins!!, 0.0)
+    }
+
+    @Test fun seeingHomeWithoutRequestingTheBattleDoesNotCreditManualPlay() = runTest {
+        val game = FakeGame(mapOf(1 to 100), mapOf(1 to 1500.0))
+        val memory = FakeMemory(calibration(), BotSettings())
+        val honest = reader(game)
+        val manual = NumberReader { shot, box ->
+            if (box == tierBox && game.state == "home") {
+                game.state = "run" // the user starts while tier recognition is unresolved
+                null
+            } else honest.read(shot, box)
+        }
+        BotEngine(game, memory, manual, MutableStateFlow(BotStatus()), now = { testScheduler.currentTime })
+            .runLoop(300_000L, oneBattle = true)
+        assertTrue(game.played.isEmpty())
+        assertEquals("muerte", memory.runs.single().endReason)
+        assertFalse(memory.runs.single().counted)
+        assertFalse(memory.runs.single().strategyTrial)
+        assertEquals(0, FarmSummary.between(memory.runs, 0, testScheduler.currentTime).cycles)
+    }
+
+    @Test fun rejectedOrUnansweredStartDoesNotCreditAnUnrelatedBattle() = runTest {
+        for (timeout in listOf(false, true)) {
+            val game = FakeGame(mapOf(1 to 110), mapOf(1 to 1500.0))
+            val memory = FakeMemory(calibration(), BotSettings(tierMode = TierMode.FIXED))
+            val device = object : Device by game {
+                override suspend fun tapBattle(p: Pt): Boolean {
+                    game.state = "run"
+                    if (timeout) awaitCancellation()
+                    return false
+                }
+            }
+            BotEngine(device, memory, reader(game), MutableStateFlow(BotStatus()), now = { testScheduler.currentTime })
+                .runLoop(testScheduler.currentTime + 300_000L, oneBattle = true)
+            assertEquals("muerte", memory.runs.single().endReason)
+            assertFalse(memory.runs.single().counted)
+        }
     }
 
     @Test fun singleBattleStopsOnFirstDefeat() = runTest {

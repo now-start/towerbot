@@ -1,5 +1,7 @@
 package com.arisa.towerbot.core.advice
 
+import com.arisa.towerbot.core.completedByBot
+
 import com.arisa.towerbot.core.RunRecord
 
 /** User statements only. Never treat a bundled calibration as proof of ownership. */
@@ -20,7 +22,7 @@ object InvestmentGuide {
     /** Last ten eligible runs on the most recent tier. Use real elapsed time and a single context. */
     fun plan(history: List<RunRecord>, answers: Map<AccountFact, Boolean>, now: Long): InvestmentPlan {
         val valid = history.asReversed().filter {
-            it.counted && it.endReason == "muerte" && (it.tier ?: 0) > 0 &&
+            it.completedByBot && (it.tier ?: 0) > 0 &&
                 it.farmingContext != null && it.endedAt in (now - 7L * 86_400_000)..now &&
                 it.endedAt > it.startedAt && it.minutes != null && it.minutes.isFinite() && it.minutes >= 0.5 &&
                 it.gained != null && it.gained.isFinite() && it.gained > 0

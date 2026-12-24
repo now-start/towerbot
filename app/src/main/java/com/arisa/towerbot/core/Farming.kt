@@ -20,7 +20,7 @@ internal object Farming {
     }
 
     fun comparable(history: List<RunRecord>, context: String) =
-        history.filter { it.counted && it.farmingContext == context }
+        history.filter { it.completedByBot && it.farmingContext == context }
 
     fun context(s: BotSettings, calibration: Calibration, available: Set<Upgrade> = calibration.availableUpgrades()) =
         context(s, available, if (s.cardStrategiesEnabled) calibration.cards?.fingerprint() else null)

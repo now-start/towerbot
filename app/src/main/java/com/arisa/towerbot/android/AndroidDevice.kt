@@ -21,6 +21,7 @@ import com.arisa.towerbot.core.Frame
 import com.arisa.towerbot.core.Pt
 import com.arisa.towerbot.core.Shot
 import kotlinx.coroutines.CancellableContinuation
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.suspendCancellableCoroutine
 import java.io.File
@@ -97,9 +98,17 @@ class AndroidDevice(private val service: AccessibilityService) : Device {
         return null
     }
 
-    override suspend fun tap(p: Pt) {
+    private val gestures = GestureGate(Dispatchers.Main, SystemClock::elapsedRealtime)
+
+    suspend fun awaitGestureEnd() = gestures.awaitGestureEnd()
+
+    override suspend fun tap(p: Pt) { submitTap(p) }
+
+    override suspend fun tapBattle(p: Pt) = submitTap(p)
+
+    private suspend fun submitTap(p: Pt): Boolean {
         val path = Path().apply { moveTo(p.x.toFloat(), p.y.toFloat()) }
-        dispatch(GestureDescription.StrokeDescription(path, 0, 60))
+        return dispatch(GestureDescription.StrokeDescription(path, 0, 60))
     }
 
     override suspend fun swipe(from: Pt, to: Pt, durationMs: Long) {
@@ -116,27 +125,20 @@ class AndroidDevice(private val service: AccessibilityService) : Device {
             lineTo(to.x.toFloat(), to.y.toFloat())
         }
         val move = GestureDescription.StrokeDescription(path, 0, durationMs, true)
-        dispatch(move)
+        if (!dispatch(move)) return
         // El dedo se queda quieto un rato: sin velocidad al soltar, la lista no sigue sola.
         val still = Path().apply { moveTo(to.x.toFloat(), to.y.toFloat()) }
         dispatch(move.continueStroke(still, 0, 250, false))
     }
 
-    private suspend fun dispatch(stroke: GestureDescription.StrokeDescription) {
+    private suspend fun dispatch(stroke: GestureDescription.StrokeDescription): Boolean {
         val gesture = GestureDescription.Builder().addStroke(stroke).build()
-        suspendCancellableCoroutine { cont ->
-            val pending = AtomicReference<CancellableContinuation<Unit>?>(cont)
+        return gestures.dispatch(stroke.duration) { complete ->
             val callback = object : AccessibilityService.GestureResultCallback() {
-                override fun onCompleted(gestureDescription: GestureDescription?) {
-                    pending.getAndSet(null)?.resume(Unit)
-                }
-
-                override fun onCancelled(gestureDescription: GestureDescription?) {
-                    pending.getAndSet(null)?.resume(Unit)
-                }
+                override fun onCompleted(gestureDescription: GestureDescription?) = complete(true)
+                override fun onCancelled(gestureDescription: GestureDescription?) = complete(false)
             }
-            if (!service.dispatchGesture(gesture, callback, null)) pending.getAndSet(null)?.resume(Unit)
-            cont.invokeOnCancellation { pending.set(null) }
+            service.dispatchGesture(gesture, callback, null)
         }
     }
 

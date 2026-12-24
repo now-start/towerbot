@@ -26,4 +26,6 @@
     <string name="coin_input">Monedas del historial</string>
     <string name="coin_invalid">Indica una cantidad positiva, por ejemplo 1250000 o 1,25M.</string>
     <string name="coin_save_failed">No se pudo guardar. Detén el bot y revisa el registro y el almacenamiento.</string>
+    <string name="stopping">Deteniendo…</string>
+    <string name="manual_play">Tras parar, espera a que aparezca ▶ para jugar a mano. Pulsa ▶ para reanudar. Las partidas ya iniciadas se excluyen del aprendizaje.</string>
 </resources>

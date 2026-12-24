@@ -23,6 +23,16 @@ class GrowthTest {
         assertNull(policy.select(1, runs, emptySet()))
     }
 
+    @Test fun partialHistoryCannotChangeStageOrStrategyResults() {
+        val joined = runAt(300).copy(startWave = 110)
+        val history = listOf(runAt(17), joined, joined.copy(startWave = 1, counted = false),
+            joined.copy(startWave = 1, endReason = "bot detenido"), joined.copy(startWave = 0))
+        assertEquals(GrowthStage.STARTER, policy.select(1, history, all))
+        val result = StrategyResults.summarize(history).single()
+        assertEquals(1, result.runs)
+        assertEquals(17, result.best)
+    }
+
     @Test fun restoresEarlierChampionWithoutStaleScores() {
         val original = BrainState().forStage(1, GrowthStage.STARTER)
         val trained = original.with(1, original.learner(1).copy(generation = 7, championScores = listOf(1.0)))

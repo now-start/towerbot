@@ -63,6 +63,7 @@ class MeasuredDevice(private val inner: Device, private val stats: FlowStats, pr
     }
 
     override suspend fun tap(p: Pt) { stats.tapped(); inner.tap(p) }
+    override suspend fun tapBattle(p: Pt): Boolean { stats.tapped(); return inner.tapBattle(p) }
     override suspend fun swipe(from: Pt, to: Pt, durationMs: Long) { stats.swiped(); inner.swipe(from, to, durationMs) }
     override suspend fun drag(from: Pt, to: Pt, durationMs: Long) { stats.swiped(); inner.drag(from, to, durationMs) }
 }

@@ -17,6 +17,8 @@ class DeadlineDevice(private val inner: Device, private val trace: (String) -> U
     }
 
     override suspend fun tap(p: Pt) = gesture("el toque en $p", 0) { inner.tap(p) }
+    override suspend fun tapBattle(p: Pt): Boolean =
+        withTimeoutOrNull(GESTURE_MARGIN_MS) { inner.tapBattle(p) } == true
     override suspend fun swipe(from: Pt, to: Pt, durationMs: Long) = gesture("el deslizamiento", durationMs) { inner.swipe(from, to, durationMs) }
     override suspend fun drag(from: Pt, to: Pt, durationMs: Long) = gesture("el arrastre", durationMs) { inner.drag(from, to, durationMs) }
 

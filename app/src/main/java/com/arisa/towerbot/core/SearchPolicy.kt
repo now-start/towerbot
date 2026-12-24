@@ -21,7 +21,7 @@ internal class SearchPolicy(
         val pending = state.challenger ?: return state
         if (state.populationContext != context || state.challengerScores.isNotEmpty() ||
             state.forecast != null || "Q-learning" in state.selectionMethod ||
-            runs.any { it.counted && it.tier == tier && it.farmingContext == context && it.strategyId == pending.id }
+            runs.any { it.completedByBot && it.tier == tier && it.farmingContext == context && it.strategyId == pending.id }
         ) return state
         val selected = select(state.champion, listOf(pending), state.evaluations) ?: return state
         if ("Q-learning" !in method || selected === pending) return state

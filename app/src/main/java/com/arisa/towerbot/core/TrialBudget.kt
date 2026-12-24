@@ -10,7 +10,7 @@ internal object TrialBudget {
         history: List<RunRecord>, tier: Int, exploringTier: Boolean, state: LearnerState? = null,
     ): Boolean {
         if (exploringTier) return false
-        val eligible = history.asReversed().asSequence().filter { it.counted && !it.explore }
+        val eligible = history.asReversed().asSequence().filter { it.completedByBot && !it.explore }
         // Include the prospective trial in both rolling windows. Switching tiers does not reset the cap.
         if (eligible.take(WINDOW - 1).count { it.strategyTrial } >= MAX_TRIALS) return false
         val recent = eligible.filter { it.tier == tier }.take(WINDOW - 1).toList()
