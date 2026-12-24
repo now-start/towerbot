@@ -6,6 +6,7 @@ import com.arisa.towerbot.core.vision.UpgradeDiscovery
 import com.arisa.towerbot.core.vision.UpgradeLabelReader
 import com.arisa.towerbot.core.vision.BattleHud
 import com.arisa.towerbot.core.vision.BattleTier
+import com.arisa.towerbot.core.vision.HomeTier
 import com.arisa.towerbot.core.vision.BattleSignals
 import com.arisa.towerbot.core.vision.FloatingGemTracker
 
@@ -34,7 +35,8 @@ class BotEngine(
 ) {
     val stats = FlowStats(now)
     private val device: Device = MeasuredDevice(DeadlineDevice(device, trace), stats, now)
-    private val discovery = UpgradeDiscovery(reader as? UpgradeLabelReader, this.device, now, trace)
+    private val labels = reader as? UpgradeLabelReader
+    private val discovery = UpgradeDiscovery(labels, this.device, now, trace)
     private var observedRevision = Farming.revisionKey
     private var recoveryAttempted = false
     private val reader: NumberReader = MeasuredReader(DeadlineReader(reader, trace), stats, now)
@@ -510,9 +512,7 @@ class BotEngine(
         stats.runOver()
         val tap = screen.tap ?: return say(BotEvent.BATTLE)
         // Use the frame that matched HOME so a new dialog cannot supply the tier.
-        val visual = screen.visualTier(shot.frame)
-        val current = visual ?: readTier(shot, screen.tierBox)
-        if (visual != null) trace("Home tier confirmed visually: $visual")
+        val current = HomeTier.read(shot, screen, calibration.autoPreset, reader, labels, trace).tier
         if (current == null && settings.tierMode == TierMode.AUTO && calibration.canChooseTier()) {
             status.update { it.copy(tier = null) }
             say(BotEvent.READ_TIER)
