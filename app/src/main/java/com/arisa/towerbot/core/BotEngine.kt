@@ -55,6 +55,10 @@ class BotEngine(
         val stage: GrowthStage?,
     ) {
         var strategyTrial = false
+        var trialMethod: String? = null
+        var control: Strategy? = null
+        var policyPurchases = 0
+        var changedChoices = 0
         var cash: Double? = null
         var bossBarSeen = false
         var peakNearby: Int? = null
@@ -781,11 +785,13 @@ class BotEngine(
     private fun chooseStrategy(tier: Int, exploringTier: Boolean = plan?.explore == true): Strategy {
         val context = learningContext()
         val policy = policy()
-        var brain = memory.brain.switchContext(context, policy,
+        val previous = memory.brain
+        var brain = previous.switchContext(context, policy,
             calibration.cards.takeIf { settings.cardStrategiesEnabled })
         val stage = if (settings.adaptiveGrowth) GrowthPolicy.default.select(tier, comparableRuns(), calibration.availableUpgrades()) else null
         brain = brain.forStage(tier, stage)
-        trace("Plan tier=$tier stage=$stage")
+        trace("Plan tier=$tier stage=$stage context=${context.hashCode()} slots=${calibration.availableUpgrades().size} " +
+            "restored=${previous.archive.any { it.key == context && it.policy == policy }}")
         var current = brain.learner(tier)
         val layout = calibration.cards.takeIf { settings.cardStrategiesEnabled }
         if (layout != null) {
@@ -803,7 +809,8 @@ class BotEngine(
         val search = if (!settings.waveLearningEnabled) SearchPolicy(memory.runs, tier, context, calibration.availableUpgrades()) else null
         val (next, proposal) = Learner(settings.minPairs, settings.maxPairs, random = random,
             context = context, ranker = search).next(
-            current, calibration.availableUpgrades(), deathWaves(tier, current.champion.id), layout,
+            search?.refreshPending(current, random) ?: current, calibration.availableUpgrades(),
+            deathWaves(tier, current.champion.id), layout,
         )
         val state = if (next.challenger?.id != current.challenger?.id) {
             val method = search?.method ?: "evolution"
@@ -812,7 +819,8 @@ class BotEngine(
         } else next
         memory.brain = brain.with(tier, state)
         val trial = proposal.id != state.champion.id
-        if (trial && !TrialBudget.allow(comparableRuns(), tier, exploringTier)) {
+        if (trial && !TrialBudget.allow(comparableRuns(), tier, exploringTier, state)) {
+            trace("Trial deferred tier=$tier candidate=${proposal.id} exploring=$exploringTier")
             return state.champion
         }
         return proposal
@@ -911,8 +919,21 @@ class BotEngine(
         val explore = planned?.explore == true && planned.tier == tier
         val learnerTier = tier ?: 1
         val policy = policy()
-        val verified = clean && cardsVerified && preparedTier == tier && preparedStrategy != null
-        val strategy = if (verified) preparedStrategy!! else chooseStrategy(learnerTier, explore)
+        val verified = clean && cardsVerified && preparedTier == tier && preparedStrategy != null &&
+            memory.brain.learningContext == learningContext() && memory.brain.adPolicy == policy &&
+            (!explore || preparedStrategy == memory.brain.learner(learnerTier).champion)
+        // A mid-run restart rediscovering slots is not a new experiment. Never replace
+        // the saved duel with one for the temporary, incomplete set of visible buttons.
+        val strategy = when {
+            !clean -> {
+                val joined = memory.brain.joinContext(learningContext(), policy,
+                    calibration.cards.takeIf { settings.cardStrategiesEnabled })
+                if (joined !== memory.brain) memory.brain = joined
+                joined.learner(learnerTier).champion
+            }
+            verified -> preparedStrategy!!
+            else -> chooseStrategy(learnerTier, explore)
+        }
         preparedStrategy = null
         preparedTier = null
         cardsVerified = false
@@ -924,7 +945,20 @@ class BotEngine(
         val started = now()
         return ActiveRun(strategy, started, clean, learnerTier, tier, explore, policy, learningContext(), verified, stage).also {
             it.preparationMs = started - (cycleStart ?: started)
-            it.strategyTrial = memory.brain.learner(learnerTier).challenger?.id == strategy.id
+            val active = memory.brain.learner(learnerTier)
+            it.strategyTrial = clean && active.challenger == strategy
+            if (it.strategyTrial) {
+                it.trialMethod = active.selectionMethod
+                it.control = active.champion
+            }
+            val controlRun = if (it.strategyTrial) memory.runs.lastOrNull { row ->
+                row.tier == tier && row.counted && !row.explore && row.farmingContext == it.learningContext
+            }?.startedAt else null
+            trace("Policy start id=$started tier=$tier stage=$stage clean=$clean explore=$explore controlRun=$controlRun " +
+                "context=${it.learningContext.hashCode()} strategy=${strategy.id} trial=${it.strategyTrial} " +
+                "champion=${active.champion.id} candidate=${active.challenger?.id} " +
+                "method=${active.selectionMethod.replace(" ", "")} pairs=${active.challengerScores.size} " +
+                "controls=${active.championScores.size} samples=${active.forecast?.samples}")
         }
     }
 
@@ -947,7 +981,7 @@ class BotEngine(
             val t = now()
             val ready = cal.slots.map { it.upgrade }
                 .filter { it !in r.maxed && (r.cooldownUntil[it] ?: 0L) <= t }.toSet()
-            val choice = r.planner.choose(r.wave, ready)
+            val choice = r.planner.choose(r.wave, ready, r.control)
             if (choice == null) {
                 trace("Fase ${r.planner.phaseIndex + 1}: nada que comprar ahora (en espera o al máximo)")
                 return
@@ -1002,6 +1036,12 @@ class BotEngine(
             }
             if (change >= settings.buyChangeThreshold) {
                 trace("Comprado ${choice.label} (cambio ${"%.3f".format(change)}, oleada ${r.wave})")
+                if (!r.planner.urgent) r.policyPurchases++
+                if (r.planner.differsFromControl) {
+                    r.changedChoices++
+                    if (r.changedChoices == 1) trace("Policy applied id=${r.startedAt} strategy=${r.strategy.id} " +
+                        "wave=${r.wave} choice=${choice.name} method=${r.trialMethod?.replace(" ", "")}")
+                }
                 r.planner.purchased(choice)
                 r.brokeTone -= choice
                 r.greyStreak -= choice
@@ -1124,11 +1164,19 @@ class BotEngine(
         val cpm = if (whole || !r.clean) Farming.rate(gained, minutes) else null
         val metric = if (settings.waveLearningEnabled) "oleadas" else "CPH"
         val score = if (settings.waveLearningEnabled) wave?.takeIf { it > 0 }?.toDouble() else if (whole) cpm?.times(60.0) else null
-        val counted = r.clean && reason == "muerte" && score != null && r.tier != null && r.tier == r.learnerTier &&
+        val brainAtEnd = memory.brain
+        val active = brainAtEnd.learner(r.learnerTier)
+        val aligned = brainAtEnd.learningContext == r.learningContext && brainAtEnd.adPolicy == r.adPolicy &&
+            brainAtEnd.stages[r.learnerTier] == r.stage &&
+            (if (r.strategyTrial) active.challenger == r.strategy else active.champion == r.strategy)
+        val counted = aligned && r.clean && reason == "muerte" && score != null && r.tier != null && r.tier == r.learnerTier &&
             r.adPolicy == policy() && r.learningContext == learningContext() &&
             (!cardsEnabled() || r.preparedCards)
         trace("Run summary tier=${r.tier} metric=$metric counted=$counted score=$score " +
-            "complete=$whole sameContext=${r.learningContext == learningContext()} prepMs=${r.preparationMs}")
+            "complete=$whole sameContext=${r.learningContext == learningContext()} prepMs=${r.preparationMs} " +
+            "id=${r.startedAt} strategy=${r.strategy.id} trial=${r.strategyTrial} explore=${r.explore} " +
+            "aligned=$aligned wave=$wave coins=$coins minutes=$minutes policyBuys=${r.policyPurchases} " +
+            "changed=${r.changedChoices} context=${r.learningContext.hashCode()} reason=${reason.replace(" ", "_")}")
         memory.addRun(
             RunRecord(
                 r.startedAt, end, wave, coins, cpm, r.strategy.id, counted, r.purchases, reason,
@@ -1144,6 +1192,8 @@ class BotEngine(
                 preparationMs = r.preparationMs,
                 farmingContext = r.learningContext,
                 strategyTrial = r.strategyTrial,
+                trialMethod = r.trialMethod, controlId = r.control?.id,
+                policyPurchases = r.policyPurchases, changedChoices = r.changedChoices,
                 upgradePurchases = r.planner.totalBought.toMap(),
                 emergencyCount = r.planner.emergencyCount,
                 lastCashSample = r.cash,
@@ -1161,7 +1211,11 @@ class BotEngine(
         if (counted && !r.explore) {
             val learner = Learner(settings.minPairs, settings.maxPairs, random = random)
             val brain = memory.brain
-            memory.brain = brain.with(r.learnerTier, learner.report(brain.learner(r.learnerTier), r.strategy.id, score, metric))
+            val updated = learner.report(active, r.strategy.id, score, metric)
+            memory.brain = brain.with(r.learnerTier, updated)
+            trace("Policy result id=${r.startedAt} strategy=${r.strategy.id} champion=${updated.champion.id} " +
+                "candidate=${updated.challenger?.id} controls=${updated.championScores.size} pairs=${updated.challengerScores.size} " +
+                "promoted=${active.champion != updated.champion} generation=${updated.generation}")
         }
         status.update {
             it.copy(

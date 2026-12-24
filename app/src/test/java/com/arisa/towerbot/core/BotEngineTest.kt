@@ -390,6 +390,48 @@ class BotEngineTest {
         assertTrue(memory.brain.log.any { Journal.decode(it)?.third?.firstOrNull() == "4" })
     }
 
+    @Test fun completedControlAndQTrialAlternateAndRecordTheExecutedMethod() = runTest {
+        val game = FakeGame(mapOf(1 to 150), mapOf(1 to 1500.0))
+        val settings = BotSettings(tierMode = TierMode.FIXED, adaptiveGrowth = false)
+        val memory = FakeMemory(calibration(), settings)
+        val context = Farming.context(settings, memory.calibration)
+        val champion = DefaultStrategy.create().copy(id = "A",
+            phases = listOf(Phase(Int.MAX_VALUE, mapOf(Upgrade.SALUD to 1.0))))
+        val trial = champion.copy(id = "B", parentId = "A", note = "Q-learning",
+            phases = listOf(Phase(Int.MAX_VALUE, mapOf(Upgrade.DEF_PCT to 1.0))))
+        val state = LearnerState(champion, trial, selectionMethod = "SIM + Q-learning",
+            forecast = com.arisa.towerbot.core.simulation.Forecast(3, 100.0, 98.0, 105.0, 110.0, 0.01),
+            populationContext = context)
+        memory.brain = BrainState(tiers = mapOf(1 to state), learningContext = context,
+            adPolicy = "${settings.coinAdsEnabled}:${settings.gemAdsEnabled}")
+        val events = mutableListOf<String>()
+        BotEngine(game, memory, reader(game), MutableStateFlow(BotStatus()), now = { testScheduler.currentTime },
+            trace = { events.add(it) }).runLoop(25 * 60_000L)
+        val rows = memory.runs.filter { it.counted }.take(4)
+        assertEquals(listOf("A", "B", "A", "B"), rows.map { it.strategyId })
+        assertEquals(listOf(false, true, false, true), rows.map { it.strategyTrial })
+        assertTrue(rows.filter { it.strategyTrial }.all {
+            it.trialMethod == "SIM + Q-learning" && it.controlId == "A" && requireNotNull(it.changedChoices) > 0
+        })
+        assertTrue(events.any { it.startsWith("Policy applied") })
+        assertTrue(events.any { it.startsWith("Policy result") })
+    }
+
+    @Test fun joiningMidRunDoesNotCreateAnIncompleteContextOrDiscardAPendingTrial() = runTest {
+        val game = FakeGame(mapOf(1 to 500), mapOf(1 to 1500.0)).apply { state = "run" }
+        val memory = FakeMemory(calibration(), BotSettings(tierMode = TierMode.FIXED))
+        val champion = DefaultStrategy.create()
+        val full = Farming.context(memory.settings, memory.calibration.availableUpgrades() + Upgrade.SALUD, null)
+        val state = LearnerState(champion, champion.copy(id = "B"), listOf(1.0), populationContext = full)
+        val original = BrainState(tiers = mapOf(1 to state), learningContext = full,
+            adPolicy = "${memory.settings.coinAdsEnabled}:${memory.settings.gemAdsEnabled}")
+        memory.brain = original
+        BotEngine(game, memory, reader(game), MutableStateFlow(BotStatus()), now = { testScheduler.currentTime })
+            .runLoop(45_000L)
+        assertEquals(original, memory.brain)
+        assertTrue(memory.runs.isNotEmpty() && memory.runs.none { it.strategyTrial || it.counted })
+    }
+
     private fun calibration(): Calibration {
         fun anchor(color: Int) = listOf(Template.sample(solidFrame(color, W, H), anchorBox))
         return Calibration(

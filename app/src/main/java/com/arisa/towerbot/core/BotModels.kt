@@ -80,6 +80,11 @@ data class RunRecord(
     val unchangedButtons: Int = 0,
     val discoveredUpgrades: List<Upgrade> = emptyList(),
     val lastHealthRatio: Double? = null,
+    // Origin of the executed strategy. Old records do not identify the selector.
+    val trialMethod: String? = null,
+    val controlId: String? = null,
+    val policyPurchases: Int? = null,
+    val changedChoices: Int? = null,
 ) {
     val coinsPerHour: Double? get() = coinsPerMinute?.times(60.0)?.takeIf { it.isFinite() }
 }

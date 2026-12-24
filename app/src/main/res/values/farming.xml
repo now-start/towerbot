@@ -13,4 +13,5 @@
     <string name="evolution_pool">Last pool %1$d · saved field evaluations %2$d</string>
     <string name="search_method">Candidate selection · %1$s</string>
     <string name="simulated_cph">Simulated coins/hour based on %1$d runs · low %2$s · central %3$s · high %4$s</string>
+    <string name="executed_trial">Live trial · %1$s · control %2$s · %3$d non-emergency purchases · %4$d decisions different from control</string>
 </resources>

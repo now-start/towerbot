@@ -69,17 +69,27 @@ internal class PurchasePlanner(private val strategy: Strategy, private val stage
         return true
     }
 
-    fun choose(wave: Int, ready: Set<Upgrade>): Upgrade? {
+    var differsFromControl = false
+        private set
+
+    fun choose(wave: Int, ready: Set<Upgrade>, control: Strategy? = null): Upgrade? {
         val index = strategy.phaseIndexFor(wave)
         if (phaseIndex != index) {
             phaseIndex = index
             bought.clear()
         }
-        val targets = if (urgent && stage != null) GrowthProfiles.emergency(stage) else strategy.phases[index].weights
-        val weights = if (stage == null) targets else prices.adjust(
-            GrowthProfiles.adapt(targets, ready, wave, stage, urgent, lastHealthRatio)
-        )
-        return Allocator.choose(weights, if (urgent) urgentBuys else bought, ready)
+        fun decision(targets: Map<Upgrade, Double>): Upgrade? {
+            val weights = if (stage == null) targets else prices.adjust(
+                GrowthProfiles.adapt(targets, ready, wave, stage, urgent, lastHealthRatio)
+            )
+            return Allocator.choose(weights, if (urgent) urgentBuys else bought, ready)
+        }
+        val choice = decision(if (urgent && stage != null) GrowthProfiles.emergency(stage) else strategy.phases[index].weights)
+        // A one-step counterfactual with identical cash constraints and purchase history.
+        // Count only differences in confirmed purchases, never emergency overrides.
+        differsFromControl = !urgent && choice != null && control != null &&
+            choice != decision(control.phases[control.phaseIndexFor(wave)].weights)
+        return choice
     }
 
     fun observePrice(choice: Upgrade, raw: String?) = prices.observe(choice, raw)
