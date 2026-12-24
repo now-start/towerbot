@@ -86,6 +86,8 @@ data class RunRecord(
     val controlId: String? = null,
     val policyPurchases: Int? = null,
     val changedChoices: Int? = null,
+    /** First OCR reading, retained even if a correction is undone. */
+    val originalCoins: Double? = null,
 ) {
     val coinsPerHour: Double? get() = coinsPerMinute?.times(60.0)?.takeIf { it.isFinite() }
 }

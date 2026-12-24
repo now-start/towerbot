@@ -531,6 +531,29 @@ class BotEngineTest {
         assertEquals(1, game.played.first())
     }
 
+    @Test fun summaryDisappearingWhileSettlingCannotSupplyCoinsOrTriggerATap() = runTest {
+        val game = FakeGame(mapOf(1 to 80), mapOf(1 to 1500.0))
+        val memory = FakeMemory(calibration(), BotSettings(tierMode = TierMode.FIXED))
+        var resultFrames = 0
+        val device = object : Device by game {
+            override suspend fun capture(): Shot {
+                val shot = game.capture()
+                if (game.state == "over" && ++resultFrames == 2)
+                    return object : Shot { override val frame = solidFrame(RED, W, H) }
+                return shot
+            }
+        }
+        val honest = reader(game)
+        val check = NumberReader { shot, box ->
+            if (box == coinsBox && resultFrames < 4) "999M" else honest.read(shot, box)
+        }
+        BotEngine(device, memory, check, MutableStateFlow(BotStatus()), now = { testScheduler.currentTime })
+            .runLoop(300_000L, oneBattle = true)
+        assertTrue(resultFrames >= 4)
+        assertEquals(1, game.played.size)
+        assertEquals(1500.0, memory.runs.single().coins!!, 0.0)
+    }
+
     @Test fun singleBattleStopsOnFirstDefeat() = runTest {
         val game = FakeGame(mapOf(1 to 45), mapOf(1 to 1500.0))
         val memory = FakeMemory(calibration(), BotSettings(tierMode = TierMode.FIXED))

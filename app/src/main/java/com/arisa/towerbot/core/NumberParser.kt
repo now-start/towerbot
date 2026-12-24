@@ -58,6 +58,10 @@ object NumberParser {
         return normalized.toDoubleOrNull()
     }
 
+    // The game displays two decimal places after abbreviation (10.03M steps by 10,000).
+    internal fun displayStep(value: Double): Double =
+        suffixes.values.lastOrNull { value >= it }?.div(100.0) ?: 1.0
+
     fun format(value: Double): String {
         var v = value
         var suffix = ""

@@ -7,7 +7,9 @@ import kotlinx.coroutines.flow.MutableStateFlow
 class TowerBotApp : Application() {
     override fun onCreate() {
         super.onCreate()
-        store = Store(filesDir)
+        store = Store(filesDir, trace = { android.util.Log.d("TowerBot", it) }) {
+            status.value.running || BotService.instance.value?.isRunning == true
+        }
     }
 
     companion object {

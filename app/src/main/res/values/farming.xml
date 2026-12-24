@@ -19,4 +19,11 @@
     <string name="storage_recovered">Restored from backup. Check your latest records.</string>
     <string name="slot_recovery">Keeping the previous strategy · rechecking %1$d upgrades</string>
     <string name="q_champion">Champion selected from Q-learning</string>
+    <string name="coin_check">Check coins</string>
+    <string name="coin_current">Current coins %1$s</string>
+    <string name="coin_source">First reading %1$s</string>
+    <string name="coin_check_hint">Check the game battle history. The first reading is kept. Enter it again to restore it. Completed strategy generations stay unchanged.</string>
+    <string name="coin_input">Coins in game history</string>
+    <string name="coin_invalid">Enter one positive amount, e.g. 1250000 or 1.25M.</string>
+    <string name="coin_save_failed">Could not save. Stop the bot and check the record and storage.</string>
 </resources>

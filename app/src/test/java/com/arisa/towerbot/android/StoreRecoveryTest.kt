@@ -1,6 +1,8 @@
 package com.arisa.towerbot.android
 
 import com.arisa.towerbot.core.BrainState
+import com.arisa.towerbot.core.DefaultStrategy
+import com.arisa.towerbot.core.LearnerState
 import com.arisa.towerbot.core.RunRecord
 import org.junit.Assert.*
 import org.junit.Rule
@@ -11,6 +13,72 @@ import java.io.File
 class StoreRecoveryTest {
     @get:Rule val folder = TemporaryFolder()
     private val run = RunRecord(1, 60001, 20, 100.0, 100.0, "test", true, 1, "muerte")
+
+    private val measured = run.copy(tier = 2, gained = 100.0, startWave = 1, minutes = 1.0,
+        learningMetric = "CPH", preparationMs = 0, farmingContext = "cycle2:test")
+
+    @Test fun onlyStoppedBotMayCorrectAndRestoreWithMirrors() {
+        val dir = folder.newFolder()
+        var running = true
+        val store = Store(dir) { running }
+        store.addRun(measured)
+        assertFalse(store.confirmCoins(1, 130.0))
+        running = false
+        assertFalse(store.confirmCoins(1, Double.NaN))
+        assertFalse(store.confirmCoins(1, 100.0))
+        assertTrue(store.confirmCoins(1, 130.0))
+        assertFalse(File(dir, "coin-correction.json").exists())
+        File(dir, "runs.json").writeText("{")
+        val restored = Store(dir)
+        assertEquals(measured.copy(originalCoins = 100.0, coins = 130.0, gained = 130.0,
+            coinsPerMinute = 130.0), restored.runs.single())
+        assertTrue(restored.confirmCoins(1, 100.0))
+        assertEquals(measured.copy(originalCoins = 100.0), Store(dir).runs.single())
+    }
+
+    @Test fun interruptedLedgerWriteReplaysOnceAfterScoreCommit() {
+        val dir = folder.newFolder()
+        val store = Store(dir)
+        store.addRun(measured)
+        val champion = DefaultStrategy.create().copy(id = measured.strategyId)
+        store.brain = BrainState(learningContext = measured.farmingContext!!, tiers = mapOf(2 to
+            LearnerState(champion, champion.copy(id = "trial"), listOf(6000.0),
+                populationContext = requireNotNull(measured.farmingContext))))
+        val blocked = File(dir, "runs.json.tmp")
+        assertTrue(blocked.mkdir())
+        assertFalse(store.confirmCoins(1, 130.0))
+        assertTrue(store.unsafeToStart)
+        assertEquals(listOf(7800.0), store.brain.learner(2).championScores)
+        assertEquals(measured, store.runs.single())
+        val receipt = File(dir, "coin-correction.json")
+        val raw = receipt.readText()
+        assertTrue(blocked.delete())
+        val restored = Store(dir)
+        assertFalse(restored.unsafeToStart)
+        assertFalse(receipt.exists())
+        assertEquals(130.0, restored.runs.single().coins!!, 0.0)
+        assertEquals(100.0, restored.runs.single().originalCoins!!, 0.0)
+        assertEquals(store.brain, restored.brain)
+        receipt.writeText(raw) // power lost after both writes but before journal deletion
+        val reopened = Store(dir)
+        assertEquals(restored.brain, reopened.brain)
+        assertEquals(restored.runs, reopened.runs)
+        assertFalse(reopened.unsafeToStart)
+        assertFalse(receipt.exists())
+    }
+
+    @Test fun invalidOrStaleReceiptDoesNotOverwriteHistory() {
+        val dir = folder.newFolder()
+        Store(dir).addRun(measured)
+        for (raw in listOf("{", """{"start":1,"before":90.0,"after":130.0}""")) {
+            File(dir, "coin-correction.json").writeText(raw)
+            val blocked = Store(dir)
+            assertTrue(blocked.unsafeToStart)
+            assertFalse(blocked.confirmCoins(1, 120.0))
+            assertEquals(measured, blocked.runs.single())
+            assertEquals(raw, File(dir, "coin-correction.json").readText())
+        }
+    }
 
     @Test fun corruptPrimaryAndMissingPrimaryRecoverWithoutDroppingData() {
         val dir = folder.newFolder()

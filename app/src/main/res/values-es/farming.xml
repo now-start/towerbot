@@ -19,4 +19,11 @@
     <string name="storage_recovered">Restaurado desde la copia. Revisa los últimos registros.</string>
     <string name="slot_recovery">Se mantiene la estrategia anterior · verificando %1$d mejoras</string>
     <string name="q_champion">Campeona elegida por Q-learning</string>
+    <string name="coin_check">Revisar monedas</string>
+    <string name="coin_current">Monedas actuales %1$s</string>
+    <string name="coin_source">Lectura inicial %1$s</string>
+    <string name="coin_check_hint">Compara el importe con el historial del juego. Se conserva la lectura inicial. Vuelve a introducirla para restaurarla. Las generaciones anteriores no cambian.</string>
+    <string name="coin_input">Monedas del historial</string>
+    <string name="coin_invalid">Indica una cantidad positiva, por ejemplo 1250000 o 1,25M.</string>
+    <string name="coin_save_failed">No se pudo guardar. Detén el bot y revisa el registro y el almacenamiento.</string>
 </resources>

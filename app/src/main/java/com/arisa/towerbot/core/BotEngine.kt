@@ -327,8 +327,7 @@ class BotEngine(
                 return
             }
         }
-        val match = ScreenClassifier.classify(shot.frame, calibration.screens, settings.matchThreshold, settings.matchShape)
-            ?: stretchedGameOver(shot)
+        val match = classify(shot)
         status.update { it.copy(screen = match?.screen?.name ?: "—") }
         if (match == null) {
             if (adStartedAt != null) {
@@ -584,19 +583,25 @@ class BotEngine(
         memory.brain = memory.brain.withLog(Journal.UNLOCK.line(tier, time = clock(now())))
     }
 
-    private suspend fun onGameOver(screen: ScreenDef) {
+    private fun classify(shot: Shot): ScreenMatch? =
+        ScreenClassifier.classify(shot.frame, calibration.screens, settings.matchThreshold, settings.matchShape)
+            ?: stretchedGameOver(shot)
+
+    private suspend fun onGameOver(detected: ScreenDef) {
         val r = run
         stats.runOver()
-        var shot: Shot? = null
+        val shot: Shot?
+        val screen: ScreenDef
         if (r != null) {
-            // Los números del resumen pueden estar animándose: espera y vuelve a mirar.
+            // Never score or tap a different screen that appeared while the result settled.
             delay(2000)
-            shot = device.capture()
-            val wave = shot?.let { s -> screen.waveBox?.let { reader.read(s, it) } }
+            shot = device.capture() ?: return
+            if (device.foregroundPackage()?.let { it != calibration.gamePackage } == true) return
+            screen = classify(shot)?.screen?.takeIf { it.role == ScreenRole.GAME_OVER } ?: return
+            val wave = screen.waveBox?.let { reader.read(shot, it) }
                 ?.let(NumberParser::parseInt)?.takeIf { it > 0 && (r.wave == 0 || it in r.wave..r.wave + 30) }
                 ?: r.wave.takeIf { it > 0 }
-            val coins = shot?.let { s -> screen.coinsBox?.let { reader.read(s, it) } }
-                ?.let(NumberParser::parse)
+            val coins = ResultCoins.read(shot, screen, calibration.autoPreset, reader, r.coins.minimumTotal(), trace)
             if (r.tier == null) r.tier = readTier(shot, screen.tierBox)
             finishRun(r, wave, coins, "muerte")
             run = null
@@ -608,6 +613,9 @@ class BotEngine(
             preparedStrategy = null
             preparedTier = null
             cardsVerified = false
+        } else {
+            shot = null
+            screen = detected
         }
         val current = readTier(shot ?: device.capture(), screen.tierBox)
         val choice = decideTier(current)
