@@ -13,4 +13,5 @@
     <string name="evolution_pool">최근 후보군 %1$d개 · 저장된 실전 평가 %2$d건</string>
     <string name="search_method">후보 선별 방식 · %1$s</string>
     <string name="simulated_cph">실전 %1$d판 기반 모의 코인/시간 · 최저 %2$s · 기준 %3$s · 최고 %4$s</string>
+    <string name="executed_trial">실전 후보 · %1$s · 대조 %2$s · 비긴급 구매 %3$d회 · 대조와 다른 선택 %4$d회</string>
 </resources>

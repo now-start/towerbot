@@ -53,11 +53,19 @@ data class BrainState(
         if (stages[tier] == stage) return this
         val key = "$tier:${stages[tier]}"
         val saved = tiers[tier]?.let { savedPlans + (key to it) } ?: savedPlans
-        val plan = saved["$tier:$stage"] ?: LearnerState(stage?.let(GrowthProfiles::initial) ?: DefaultStrategy.create())
+        val prior = saved["$tier:$stage"]
+        val plan = when {
+            prior == null -> LearnerState(stage?.let(GrowthProfiles::initial) ?: DefaultStrategy.create())
+            prior.populationContext == learningContext && learningContext.startsWith("cycle") -> prior
+            // Older files have no provenance for suspended comparisons. Keep the learned plan.
+            else -> prior.copy(challenger = null, championScores = emptyList(), challengerScores = emptyList(),
+                evaluations = emptyList(), populationSize = 0, populationContext = learningContext,
+                selectionMethod = "evolution", forecast = null)
+        }
         return copy(
             stages = if (stage == null) stages - tier else stages + (tier to stage),
             savedPlans = saved - "$tier:$stage",
-            tiers = tiers + (tier to plan.copy(challenger = null, championScores = emptyList(), challengerScores = emptyList())),
+            tiers = tiers + (tier to plan),
         )
     }
     fun learner(tier: Int) = tiers[tier] ?: LearnerState(DefaultStrategy.create())

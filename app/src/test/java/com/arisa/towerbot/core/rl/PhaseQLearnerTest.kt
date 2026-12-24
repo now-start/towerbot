@@ -72,6 +72,26 @@ class PhaseQLearnerTest {
         assertTrue(state.challengerScores.isEmpty())
     }
 
+    @Test fun firstUsableBaselineReconsidersOnlyAnUntriedNominee() {
+        val active = setOf(MONEDAS_MUERTE, BONUS_DINERO)
+        val champion = base.copy(phases = listOf(Phase(Int.MAX_VALUE,
+            mapOf(BONUS_DINERO to 1.0, MONEDAS_MUERTE to 1.0))))
+        val pending = champion.copy(id = "cash", phases = listOf(Phase(Int.MAX_VALUE, mapOf(BONUS_DINERO to 1.0))))
+        val state = com.arisa.towerbot.core.LearnerState(champion, pending, listOf(60_000.0),
+            populationContext = "context")
+        val search = com.arisa.towerbot.core.SearchPolicy(history, 1, "context", active)
+        val random = kotlin.random.Random(2)
+        val next = search.refreshPending(state, random)
+        assertTrue("Q-learning" in next.selectionMethod)
+        assertEquals(state.championScores, next.championScores)
+        assertSame(next, search.refreshPending(next, random))
+        val inProgress = state.copy(challengerScores = listOf(62_000.0))
+        assertSame(inProgress, search.refreshPending(inProgress, random))
+        val rejected = state.copy(evaluations = listOf(com.arisa.towerbot.core.Evaluation(
+            requireNotNull(next.challenger), 48_000.0)))
+        assertSame(rejected, search.refreshPending(rejected, random))
+    }
+
     @Test fun deterministicPolicyOnlyChangesAvailableWeightsAndRequiresPositiveStressGain() {
         val active = setOf(MONEDAS_MUERTE, BONUS_DINERO)
         val champion = base.copy(phases = listOf(Phase(Int.MAX_VALUE,
