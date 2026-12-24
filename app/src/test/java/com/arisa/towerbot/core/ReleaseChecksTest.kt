@@ -102,7 +102,7 @@ class ReleaseChecksTest {
 
     @Test fun distinguishesTabletTierDigitsWithoutGuessing() {
         val home = tablet.screensOf(ScreenRole.HOME).single()
-        assertEquals(setOf(1, 2), home.tierDigits.keys)
+        assertEquals(setOf(1, 2, 3), home.tierDigits.keys)
         for ((tier, digit) in home.tierDigits) assertEquals(tier, home.visualTier(render(digit)))
         assertNull(home.visualTier(render()))
         val one = home.tierDigits.getValue(1)

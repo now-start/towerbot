@@ -6,6 +6,7 @@ import com.arisa.towerbot.core.vision.UpgradeDiscovery
 import com.arisa.towerbot.core.vision.UpgradeLabelReader
 import com.arisa.towerbot.core.vision.BattleHud
 import com.arisa.towerbot.core.vision.BattleTier
+import com.arisa.towerbot.core.vision.HomeTier
 import com.arisa.towerbot.core.vision.BattleSignals
 import com.arisa.towerbot.core.vision.FloatingGemTracker
 
@@ -34,7 +35,8 @@ class BotEngine(
 ) {
     val stats = FlowStats(now)
     private val device: Device = MeasuredDevice(DeadlineDevice(device, trace), stats, now)
-    private val discovery = UpgradeDiscovery(reader as? UpgradeLabelReader, this.device, now, trace)
+    private val labels = reader as? UpgradeLabelReader
+    private val discovery = UpgradeDiscovery(labels, this.device, now, trace)
     private var observedRevision = Farming.revisionKey
     private var recoveryAttempted = false
     private val reader: NumberReader = MeasuredReader(DeadlineReader(reader, trace), stats, now)
@@ -510,9 +512,16 @@ class BotEngine(
         stats.runOver()
         val tap = screen.tap ?: return say(BotEvent.BATTLE)
         // Use the frame that matched HOME so a new dialog cannot supply the tier.
-        val visual = screen.visualTier(shot.frame)
-        val current = visual ?: readTier(shot, screen.tierBox)
-        if (visual != null) trace("Home tier confirmed visually: $visual")
+        val reading = HomeTier.read(shot, screen, calibration.autoPreset, reader, labels, trace)
+        if (reading.row != null) {
+            val fresh = device.capture() ?: return
+            if (device.foregroundPackage() != calibration.gamePackage ||
+                classify(fresh)?.screen?.id != screen.id || !reading.unchanged(fresh.frame)) {
+                trace("Home tier changed during OCR, waiting for a new frame")
+                return
+            }
+        }
+        val current = reading.tier
         if (current == null && settings.tierMode == TierMode.AUTO && calibration.canChooseTier()) {
             status.update { it.copy(tier = null) }
             say(BotEvent.READ_TIER)
@@ -945,7 +954,7 @@ class BotEngine(
         val stage = if (recovery != null) recovery.stage else learnerTier?.let { memory.brain.stages[it] }
         status.update { it.copy(strategyId = strategy.id, tier = tier, wave = 0, runPurchases = 0, purchaseAttempts = 0,
             stage = stage, emergency = false, pendingUpgrades = recovery?.missing(calibration.availableUpgrades())?.size ?: 0) }
-        if (clean) say(if (explore) BotEvent.EXPLORE_RUN else BotEvent.NEW_RUN, tier ?: "?", strategy.id)
+        if (clean) say(if (explore) BotEvent.EXPLORE_RUN else BotEvent.NEW_RUN, tier, strategy.id)
         else say(BotEvent.JOINED, tier ?: "?")
         val started = now()
         val targetContext = recovery?.target ?: learningContext()
@@ -1226,7 +1235,7 @@ class BotEngine(
         )
         // Los niveles se desbloquean de uno en uno: una partida en el siguiente prueba que ya lo tienes.
         r.tier?.takeIf { r.clean && reason == "muerte" && it == settings.maxTier + 1 }?.let(::unlocked)
-        if (counted && active != null && r.learnerTier != null && !r.explore && !memory.unsafeToStart) {
+        if (counted && !r.explore && !memory.unsafeToStart) {
             val learner = Learner(settings.minPairs, settings.maxPairs, random = random)
             val brain = memory.brain
             val updated = learner.report(active, r.strategy.id, score, metric)
