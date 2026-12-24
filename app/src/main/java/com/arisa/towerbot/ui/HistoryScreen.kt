@@ -89,6 +89,7 @@ fun HistoryScreen(onBack: () -> Unit) {
                             (if (r.counted) stringResource(R.string.counted) else ""),
                         style = MaterialTheme.typography.bodySmall,
                     )
+                    if (r.qChampion) Text(stringResource(R.string.q_champion), style = MaterialTheme.typography.bodySmall)
                     r.trialMethod?.let { method ->
                         Text(stringResource(R.string.executed_trial, method, r.controlId ?: "—",
                             r.policyPurchases ?: 0, r.changedChoices ?: 0), style = MaterialTheme.typography.bodySmall)

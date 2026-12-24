@@ -1,6 +1,5 @@
 package com.arisa.towerbot.core
 
-import com.arisa.towerbot.core.growth.GrowthPolicy
 import com.arisa.towerbot.core.growth.GrowthStage
 import com.arisa.towerbot.core.growth.PurchasePlanner
 import com.arisa.towerbot.core.vision.UpgradeDiscovery
@@ -36,6 +35,7 @@ class BotEngine(
     private val device: Device = MeasuredDevice(DeadlineDevice(device, trace), stats, now)
     private val discovery = UpgradeDiscovery(reader as? UpgradeLabelReader, this.device, now, trace)
     private var observedRevision = Farming.revisionKey
+    private var recoveryAttempted = false
     private val reader: NumberReader = MeasuredReader(DeadlineReader(reader, trace), stats, now)
     private var lastSummaryAt = 0L
     /**
@@ -54,6 +54,8 @@ class BotEngine(
         val preparedCards: Boolean,
         val stage: GrowthStage?,
     ) {
+        var recovery: RecoveryPlan? = null
+        var contextLost = false
         var strategyTrial = false
         var trialMethod: String? = null
         var control: Strategy? = null
@@ -146,6 +148,10 @@ class BotEngine(
         status.update { it.copy(running = true, message = BotMessage(BotEvent.RUNNING), sessionRuns = 0, sessionCoins = 0.0) }
         try {
             while (currentCoroutineContext().isActive) {
+                if (memory.unsafeToStart) {
+                    trace("Storage unavailable; stopping automation")
+                    break
+                }
                 if (stopAt != null && now() >= stopAt) {
                     say(BotEvent.DEADLINE)
                     break
@@ -162,7 +168,9 @@ class BotEngine(
                     break
                 }
                 if (observedRevision != revision) {
+                    run?.contextLost = true
                     discovery.invalidate()
+                    recoveryAttempted = false
                     observedRevision = revision
                     preparedStrategy = null
                     cardsVerified = false
@@ -199,7 +207,7 @@ class BotEngine(
             run?.takeIf { it.wave > 0 || it.purchaseAttempts > 0 || it.adAttempts > 0 }
                 ?.let { finishRun(it, it.wave.takeIf { w -> w > 0 }, null, "bot detenido") }
             run = null
-            status.update { it.copy(running = false, emergency = false, sessionUpgrades = emptySet()) }
+            status.update { it.copy(running = false, emergency = false, sessionUpgrades = emptySet(), pendingUpgrades = 0) }
         }
     }
 
@@ -782,49 +790,8 @@ class BotEngine(
 
     private fun comparableRuns() = Farming.comparable(memory.runs, learningContext())
 
-    private fun chooseStrategy(tier: Int, exploringTier: Boolean = plan?.explore == true): Strategy {
-        val context = learningContext()
-        val policy = policy()
-        val previous = memory.brain
-        var brain = previous.switchContext(context, policy,
-            calibration.cards.takeIf { settings.cardStrategiesEnabled })
-        val stage = if (settings.adaptiveGrowth) GrowthPolicy.default.select(tier, comparableRuns(), calibration.availableUpgrades()) else null
-        brain = brain.forStage(tier, stage)
-        trace("Plan tier=$tier stage=$stage context=${context.hashCode()} slots=${calibration.availableUpgrades().size} " +
-            "restored=${previous.archive.any { it.key == context && it.policy == policy }}")
-        var current = brain.learner(tier)
-        val layout = calibration.cards.takeIf { settings.cardStrategiesEnabled }
-        if (layout != null) {
-            // Un mazo que no se puede poner (carta leída mal, espacio nuevo) nunca tuvo partidas que conservar.
-            val deck = layout.fit(current.champion.cards)
-            if (deck != current.champion.cards) current = current.copy(
-                champion = current.champion.copy(cards = deck), challenger = null, forecast = null,
-                championScores = emptyList(), challengerScores = emptyList(), evaluations = emptyList())
-            val challenger = current.challenger
-            if (challenger != null && layout.fit(challenger.cards) != challenger.cards) {
-                current = current.copy(challenger = null, championScores = emptyList(), challengerScores = emptyList())
-                    .withLog(Journal.MISSING.line(challenger.id))
-            }
-        }
-        val search = if (!settings.waveLearningEnabled) SearchPolicy(memory.runs, tier, context, calibration.availableUpgrades()) else null
-        val (next, proposal) = Learner(settings.minPairs, settings.maxPairs, random = random,
-            context = context, ranker = search).next(
-            search?.refreshPending(current, random) ?: current, calibration.availableUpgrades(),
-            deathWaves(tier, current.champion.id), layout,
-        )
-        val state = if (next.challenger?.id != current.challenger?.id) {
-            val method = search?.method ?: "evolution"
-            trace("Candidate tier=$tier method=$method pool=${next.populationSize} evaluations=${next.evaluations.size}")
-            next.copy(selectionMethod = method, forecast = search?.forecast)
-        } else next
-        memory.brain = brain.with(tier, state)
-        val trial = proposal.id != state.champion.id
-        if (trial && !TrialBudget.allow(comparableRuns(), tier, exploringTier, state)) {
-            trace("Trial deferred tier=$tier candidate=${proposal.id} exploring=$exploringTier")
-            return state.champion
-        }
-        return proposal
-    }
+    private fun chooseStrategy(tier: Int, exploringTier: Boolean = plan?.explore == true) =
+        StrategySelector(memory, random, trace).choose(tier, exploringTier, calibration, policy())
 
     private fun inRunBox(screen: ScreenDef, pick: (ScreenDef) -> Box?): Box? =
         pick(screen) ?: calibration.screensOf(ScreenRole.IN_RUN).firstNotNullOfOrNull(pick)
@@ -894,19 +861,25 @@ class BotEngine(
         }
         if (urgent || now() - r.lastBuyAt >= settings.buyIntervalMs) {
             if (!r.planner.urgent) {
-                discovery.scan(memory.calibration, settings)
-                status.update { it.copy(sessionUpgrades = calibration.availableUpgrades()) }
+                val recovery = r.recovery
+                discovery.scan(memory.calibration, settings, recovery?.expected.orEmpty())
+                val visible = calibration.availableUpgrades()
+                if (recovery != null && !recovery.resolved) {
+                    val restored = recovery.observe(learningContext(), policy(), memory.brain)
+                    if (restored != null) {
+                        if (memory.brain !== restored) memory.brain = restored
+                        trace("Recovery confirmed id=${r.startedAt} slots=${visible.size} strategy=${r.strategy.id} " +
+                            "equivalent=${recovery.equivalent}")
+                    } else if (recovery.resolved) trace("Recovery incompatible id=${r.startedAt}")
+                }
+                status.update { it.copy(sessionUpgrades = visible,
+                    pendingUpgrades = if (recovery?.resolved == false) recovery.missing(visible).size else 0) }
             }
             buyStep(r)
             r.lastBuyAt = now()
             status.update { it.copy(runPurchases = r.purchases, purchaseAttempts = r.purchaseAttempts) }
         }
     }
-
-    /** Dónde murió [strategyId] en sus últimas partidas de [tier]: orienta la próxima retadora. */
-    private fun deathWaves(tier: Int, strategyId: String) =
-        comparableRuns().filter { it.tier == tier && it.strategyId == strategyId && it.endReason == "muerte" }
-            .mapNotNull { it.wave }.takeLast(6)
 
     private suspend fun startRun(screen: ScreenDef, shot: Shot): ActiveRun {
         // Una partida sólo cuenta para aprender si el bot la vio empezar.
@@ -922,9 +895,20 @@ class BotEngine(
         val verified = clean && cardsVerified && preparedTier == tier && preparedStrategy != null &&
             memory.brain.learningContext == learningContext() && memory.brain.adPolicy == policy &&
             (!explore || preparedStrategy == memory.brain.learner(learnerTier).champion)
+        // One provisional champion per cold start. Never try an unconfirmed candidate.
+        val recovery = if (!recoveryAttempted && !cardsEnabled() && settings.adaptiveGrowth &&
+            calibration.autoPreset?.startsWith("ko-") == true && !explore) {
+            RecoveryPlan.find(memory.brain, learningContext(), policy, learnerTier, memory.runs)
+        } else null
+        if (recovery != null) {
+            recoveryAttempted = true
+            trace("Recovery pending tier=$learnerTier strategy=${recovery.champion.id} " +
+                "visible=${calibration.availableUpgrades().size} expected=${recovery.expected.size}")
+        }
         // A mid-run restart rediscovering slots is not a new experiment. Never replace
         // the saved duel with one for the temporary, incomplete set of visible buttons.
         val strategy = when {
+            recovery != null -> recovery.champion
             !clean -> {
                 val joined = memory.brain.joinContext(learningContext(), policy,
                     calibration.cards.takeIf { settings.cardStrategiesEnabled })
@@ -937,16 +921,18 @@ class BotEngine(
         preparedStrategy = null
         preparedTier = null
         cardsVerified = false
-        val stage = memory.brain.stages[learnerTier]
+        val stage = if (recovery != null) recovery.stage else memory.brain.stages[learnerTier]
         status.update { it.copy(strategyId = strategy.id, tier = tier, wave = 0, runPurchases = 0, purchaseAttempts = 0,
-            stage = stage, emergency = false) }
+            stage = stage, emergency = false, pendingUpgrades = recovery?.missing(calibration.availableUpgrades())?.size ?: 0) }
         if (clean) say(if (explore) BotEvent.EXPLORE_RUN else BotEvent.NEW_RUN, tier ?: "?", strategy.id)
         else say(BotEvent.JOINED, tier ?: "?")
         val started = now()
-        return ActiveRun(strategy, started, clean, learnerTier, tier, explore, policy, learningContext(), verified, stage).also {
+        val targetContext = recovery?.target ?: learningContext()
+        return ActiveRun(strategy, started, clean, learnerTier, tier, explore, policy, targetContext, verified, stage).also {
+            it.recovery = recovery
             it.preparationMs = started - (cycleStart ?: started)
-            val active = memory.brain.learner(learnerTier)
-            it.strategyTrial = clean && active.challenger == strategy
+            val active = recovery?.learner ?: memory.brain.learner(learnerTier)
+            it.strategyTrial = recovery == null && clean && active.challenger == strategy
             if (it.strategyTrial) {
                 it.trialMethod = active.selectionMethod
                 it.control = active.champion
@@ -956,6 +942,7 @@ class BotEngine(
             }?.startedAt else null
             trace("Policy start id=$started tier=$tier stage=$stage clean=$clean explore=$explore controlRun=$controlRun " +
                 "context=${it.learningContext.hashCode()} strategy=${strategy.id} trial=${it.strategyTrial} " +
+                "qChampion=${!it.strategyTrial && strategy.note == "Q-learning"} " +
                 "champion=${active.champion.id} candidate=${active.challenger?.id} " +
                 "method=${active.selectionMethod.replace(" ", "")} pairs=${active.challengerScores.size} " +
                 "controls=${active.championScores.size} samples=${active.forecast?.samples}")
@@ -973,6 +960,9 @@ class BotEngine(
 
     private suspend fun buyAll(r: ActiveRun) {
         val cal = calibration
+        // If slots transiently disappear, even a later exact match cannot validate
+        // decisions taken in the gap. Cold-start equivalence is checked separately.
+        if (r.recovery?.resolved != false && r.learningContext != learningContext()) r.contextLost = true
         var buys = 0
         var attempts = 0
         wakeAffordable(r)
@@ -982,6 +972,7 @@ class BotEngine(
             val ready = cal.slots.map { it.upgrade }
                 .filter { it !in r.maxed && (r.cooldownUntil[it] ?: 0L) <= t }.toSet()
             val choice = r.planner.choose(r.wave, ready, r.control)
+            r.recovery?.checkChoice(cal.availableUpgrades(), r.planner, r.wave, ready, choice)
             if (choice == null) {
                 trace("Fase ${r.planner.phaseIndex + 1}: nada que comprar ahora (en espera o al máximo)")
                 return
@@ -1169,13 +1160,14 @@ class BotEngine(
         val aligned = brainAtEnd.learningContext == r.learningContext && brainAtEnd.adPolicy == r.adPolicy &&
             brainAtEnd.stages[r.learnerTier] == r.stage &&
             (if (r.strategyTrial) active.challenger == r.strategy else active.champion == r.strategy)
-        val counted = aligned && r.clean && reason == "muerte" && score != null && r.tier != null && r.tier == r.learnerTier &&
+        val recoveryOk = !r.contextLost && (r.recovery?.eligible ?: true)
+        val counted = recoveryOk && aligned && r.clean && reason == "muerte" && score != null && r.tier != null && r.tier == r.learnerTier &&
             r.adPolicy == policy() && r.learningContext == learningContext() &&
             (!cardsEnabled() || r.preparedCards)
         trace("Run summary tier=${r.tier} metric=$metric counted=$counted score=$score " +
             "complete=$whole sameContext=${r.learningContext == learningContext()} prepMs=${r.preparationMs} " +
             "id=${r.startedAt} strategy=${r.strategy.id} trial=${r.strategyTrial} explore=${r.explore} " +
-            "aligned=$aligned wave=$wave coins=$coins minutes=$minutes policyBuys=${r.policyPurchases} " +
+            "aligned=$aligned recoveryOk=$recoveryOk wave=$wave coins=$coins minutes=$minutes policyBuys=${r.policyPurchases} " +
             "changed=${r.changedChoices} context=${r.learningContext.hashCode()} reason=${reason.replace(" ", "_")}")
         memory.addRun(
             RunRecord(
@@ -1193,6 +1185,7 @@ class BotEngine(
                 farmingContext = r.learningContext,
                 strategyTrial = r.strategyTrial,
                 trialMethod = r.trialMethod, controlId = r.control?.id,
+                qChampion = !r.strategyTrial && r.strategy.note == "Q-learning",
                 policyPurchases = r.policyPurchases, changedChoices = r.changedChoices,
                 upgradePurchases = r.planner.totalBought.toMap(),
                 emergencyCount = r.planner.emergencyCount,
@@ -1208,7 +1201,7 @@ class BotEngine(
         )
         // Los niveles se desbloquean de uno en uno: una partida en el siguiente prueba que ya lo tienes.
         r.tier?.takeIf { reason == "muerte" && it == settings.maxTier + 1 }?.let(::unlocked)
-        if (counted && !r.explore) {
+        if (counted && !r.explore && !memory.unsafeToStart) {
             val learner = Learner(settings.minPairs, settings.maxPairs, random = random)
             val brain = memory.brain
             val updated = learner.report(active, r.strategy.id, score, metric)

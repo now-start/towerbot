@@ -92,6 +92,13 @@ internal class PurchasePlanner(private val strategy: Strategy, private val stage
         return choice
     }
 
+    /** Same phase and purchase history, with hypothetical availability; never issues a tap. */
+    fun preview(wave: Int, ready: Set<Upgrade>): Upgrade? {
+        val before = differsFromControl
+        check(phaseIndex == strategy.phaseIndexFor(wave))
+        return choose(wave, ready).also { differsFromControl = before }
+    }
+
     fun observePrice(choice: Upgrade, raw: String?) = prices.observe(choice, raw)
 
     fun purchased(choice: Upgrade) {

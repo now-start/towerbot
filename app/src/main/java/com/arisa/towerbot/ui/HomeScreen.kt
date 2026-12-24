@@ -47,6 +47,7 @@ fun HomeScreen(navigate: (Route) -> Unit) {
     val settings by store.settingsFlow.collectAsState()
     val runs by store.runsFlow.collectAsState()
     val brain by store.brainFlow.collectAsState()
+    val warnings by store.storageWarnings.collectAsState()
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         Row(
@@ -85,6 +86,12 @@ fun HomeScreen(navigate: (Route) -> Unit) {
             }
         }
 
+        if (warnings.isNotEmpty()) {
+            Section(stringResource(R.string.storage_notice)) {
+                Text(stringResource(if (store.unsafeToStart) R.string.storage_blocked else R.string.storage_recovered))
+                Text(warnings.sorted().joinToString(), style = MaterialTheme.typography.bodySmall)
+            }
+        }
         Section(stringResource(R.string.calibration)) {
             calibration.autoPreset?.let { file ->
                 val language = java.util.Locale.forLanguageTag(file.substringBeforeLast('-'))
@@ -112,6 +119,7 @@ fun HomeScreen(navigate: (Route) -> Unit) {
                 )
                 Text(stringResource(R.string.strategy_id, status.strategyId ?: "—"))
                 status.stage?.let { Text(stringResource(it.titleId())) }
+                if (status.pendingUpgrades > 0) Text(stringResource(R.string.slot_recovery, status.pendingUpgrades))
                 if (status.emergency) Text(stringResource(R.string.urgent))
                 Text(stringResource(R.string.session, status.sessionRuns, NumberParser.format(status.sessionCoins)))
             }

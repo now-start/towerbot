@@ -33,6 +33,7 @@ fun interface NumberReader {
 
 /** Donde el bot guarda lo que necesita entre noches. */
 interface BotMemory {
+    val unsafeToStart: Boolean get() = false
     val calibration: Calibration
     val settings: BotSettings
     var brain: BrainState

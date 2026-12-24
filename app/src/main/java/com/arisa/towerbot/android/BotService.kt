@@ -104,8 +104,12 @@ class BotService : AccessibilityService() {
     fun startBot(oneBattle: Boolean = false) {
         if (isRunning) return
         val store = TowerBotApp.store
+        val stopping = botJob
         val job = scope.launch {
             try {
+                // A cancelled engine may still be finalizing its last record.
+                stopping?.join()
+                if (store.unsafeToStart) return@launch notify(getString(R.string.storage_blocked))
                 // The overlay can start before MainActivity has prepared the new bundled data.
                 val current = store.calibration
                 if (current.autoPreset != null || current == com.arisa.towerbot.core.Calibration()) {
@@ -138,6 +142,7 @@ class BotService : AccessibilityService() {
                     RevisionMonitor.observeTrace(applicationContext, it)
                 })
                 engine.runLoop(store.nextStopAt(), oneBattle)
+                if (store.unsafeToStart) notify(getString(R.string.storage_blocked))
             } catch (e: kotlinx.coroutines.CancellationException) {
                 throw e
             } catch (e: Throwable) {
