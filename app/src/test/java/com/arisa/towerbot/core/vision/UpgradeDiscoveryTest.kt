@@ -140,6 +140,23 @@ class UpgradeDiscoveryTest {
         assertNull(poll(1_120_000))
     }
 
+    @Test fun tierAndBatterySettingsDoNotDropVerifiedSlotsOrRestartTheSchedule() = runTest {
+        val fake = Fake()
+        var label: String? = "속사 확률"
+        val scanner = UpgradeDiscovery({ _, _ -> label }, fake, { 0L }, {})
+        val cal = preset()
+        val settings = BotSettings()
+        scanner.scan(cal, settings)
+        val before = scanner.calibration(cal)
+        assertEquals(Upgrade.FUEGO_RAPIDO_PROB, before.slots.single().upgrade)
+        label = null
+        scanner.scan(cal, settings.copy(maxTier = settings.maxTier + 1, maxBatteryTempC = 40f))
+        assertTrue(before === scanner.calibration(cal))
+        assertEquals(1, fake.drags)
+        scanner.scan(cal, settings.copy(matchThreshold = 0.08))
+        assertTrue(scanner.calibration(cal).slots.isEmpty())
+    }
+
     @Test fun retryOnlyForStillMissingRowsAndNeverTrustHistoryAsASlot() = runTest {
         val fake = Fake()
         var time = 0L

@@ -55,6 +55,7 @@ class BotEngine(
         val stage: GrowthStage?,
     ) {
         var recovery: RecoveryPlan? = null
+        var contextLost = false
         var strategyTrial = false
         var trialMethod: String? = null
         var control: Strategy? = null
@@ -167,6 +168,7 @@ class BotEngine(
                     break
                 }
                 if (observedRevision != revision) {
+                    run?.contextLost = true
                     discovery.invalidate()
                     recoveryAttempted = false
                     observedRevision = revision
@@ -958,6 +960,9 @@ class BotEngine(
 
     private suspend fun buyAll(r: ActiveRun) {
         val cal = calibration
+        // If slots transiently disappear, even a later exact match cannot validate
+        // decisions taken in the gap. Cold-start equivalence is checked separately.
+        if (r.recovery?.resolved != false && r.learningContext != learningContext()) r.contextLost = true
         var buys = 0
         var attempts = 0
         wakeAffordable(r)
@@ -1155,7 +1160,7 @@ class BotEngine(
         val aligned = brainAtEnd.learningContext == r.learningContext && brainAtEnd.adPolicy == r.adPolicy &&
             brainAtEnd.stages[r.learnerTier] == r.stage &&
             (if (r.strategyTrial) active.challenger == r.strategy else active.champion == r.strategy)
-        val recoveryOk = r.recovery?.eligible ?: true
+        val recoveryOk = !r.contextLost && (r.recovery?.eligible ?: true)
         val counted = recoveryOk && aligned && r.clean && reason == "muerte" && score != null && r.tier != null && r.tier == r.learnerTier &&
             r.adPolicy == policy() && r.learningContext == learningContext() &&
             (!cardsEnabled() || r.preparedCards)

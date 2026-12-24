@@ -127,7 +127,9 @@ internal class UpgradeDiscovery(
 
     private var base: Calibration? = null
     private var fitted: Calibration? = null
-    private var scanSettings: BotSettings? = null
+    // Only recognition inputs affect a verified slot. New tiers and temperature limits do not.
+    private data class ScanSettings(val adaptive: Boolean, val threshold: Double, val shape: Double)
+    private var scanSettings: ScanSettings? = null
     private var schedule = DiscoverySchedule()
     private val seen = mutableSetOf<String>()
 
@@ -184,9 +186,10 @@ internal class UpgradeDiscovery(
 
     /** Inspect one tab at a time, with bounded scrolling and a hard deadline. No purchase gestures. */
     suspend fun scan(original: Calibration, settings: BotSettings, expected: Set<Upgrade> = emptySet()) {
-        if (scanSettings != null && scanSettings != settings) invalidate()
+        val inputs = ScanSettings(settings.adaptiveGrowth, settings.matchThreshold, settings.matchShape)
+        if (scanSettings != null && scanSettings != inputs) invalidate()
         val cal = calibration(original)
-        scanSettings = settings
+        scanSettings = inputs
         if (reader == null || !settings.adaptiveGrowth || cal.autoPreset?.startsWith("ko-") != true ||
             cal.gamePackage != "com.TechTreeGames.TheTower") return
         val area = cal.upgradeList ?: return
