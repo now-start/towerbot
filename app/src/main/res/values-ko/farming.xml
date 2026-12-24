@@ -19,4 +19,11 @@
     <string name="storage_recovered">백업에서 복구했습니다. 최근 기록을 확인하세요.</string>
     <string name="slot_recovery">기존 전략 유지 중 · 강화 항목 %1$d개 재확인 중</string>
     <string name="q_champion">Q 학습에서 채택된 기준 전략</string>
+    <string name="coin_check">코인 대조</string>
+    <string name="coin_current">현재 코인 %1$s</string>
+    <string name="coin_source">최초 판독 %1$s</string>
+    <string name="coin_check_hint">게임 전투 기록과 대조해 입력하세요. 최초 판독값은 보존되며 그 값을 다시 입력하면 복원됩니다. 이미 확정된 전략 세대는 바뀌지 않습니다.</string>
+    <string name="coin_input">게임 기록의 코인</string>
+    <string name="coin_invalid">양수 한 개만 입력하세요. 예시 1250000 또는 1.25M</string>
+    <string name="coin_save_failed">저장할 수 없습니다. 봇을 정지하고 기록과 저장 상태를 확인하세요.</string>
 </resources>

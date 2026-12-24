@@ -63,6 +63,15 @@ class CoinTracker {
         }
     }
 
+    // A continuous, reasonably long HUD segment can veto an implausibly small total.
+    // Never use the estimate as the result. Allow two display steps and 8% slack.
+    internal fun minimumTotal(): Double? {
+        val f = first ?: return null
+        val l = last ?: return null
+        if (bankedMs > 0 || l.t - f.t < 90_000L || f.v <= 0 || !l.v.isFinite()) return null
+        return ((l.v - f.v - 2 * NumberParser.displayStep(l.v)) / 1.08).takeIf { it > 0 }
+    }
+
     /** Minutos que abarcan esas monedas. */
     fun minutes(): Double? {
         val f = first

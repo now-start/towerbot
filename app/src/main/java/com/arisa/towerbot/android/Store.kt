@@ -4,6 +4,8 @@ import com.arisa.towerbot.core.BotMemory
 import com.arisa.towerbot.core.BotSettings
 import com.arisa.towerbot.core.BrainState
 import com.arisa.towerbot.core.Calibration
+import com.arisa.towerbot.core.CoinCorrection
+import com.arisa.towerbot.core.Correction
 import com.arisa.towerbot.core.RunRecord
 import com.arisa.towerbot.core.CardLayout
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -18,7 +20,11 @@ import java.nio.file.StandardCopyOption.REPLACE_EXISTING
 import java.util.Calendar
 
 /** Todo lo que el bot recuerda, en archivos JSON dentro de la app. */
-class Store(private val dir: File) : BotMemory {
+class Store(
+    private val dir: File,
+    private val trace: (String) -> Unit = {},
+    private val busy: () -> Boolean = { false },
+) : BotMemory {
     private val json = Json {
         ignoreUnknownKeys = true
         encodeDefaults = true
@@ -87,6 +93,51 @@ class Store(private val dir: File) : BotMemory {
     @Synchronized
     fun updateSettings(change: (BotSettings) -> BotSettings) {
         commit("settings.json", BotSettings.serializer(), _settings, change(settings), explicit = true)
+    }
+
+    // An interrupted manual correction must not leave the pending duel and ledger out of sync.
+    @kotlinx.serialization.Serializable
+    private data class Receipt(val start: Long, val before: Double, val after: Double)
+    private val receipt = File(dir, "coin-correction.json")
+
+    init {
+        if (receipt.exists()) {
+            val done = try {
+                finishCorrection(json.decodeFromString(Receipt.serializer(), receipt.readText()))
+            } catch (_: Exception) {
+                false
+            }
+            if (!done) warn(receipt.name, block = true)
+        }
+    }
+
+    @Synchronized
+    fun confirmCoins(startedAt: Long, amount: Double): Boolean {
+        if (busy() || unsafeToStart) return false
+        val old = runs.singleOrNull { it.startedAt == startedAt }?.coins ?: return false
+        val change = CoinCorrection.apply(runs, brain, startedAt, amount) ?: return false
+        val entry = Receipt(startedAt, old, amount)
+        if (!replace(receipt, json.encodeToString(Receipt.serializer(), entry))) return false
+        val scoreChanged = change.brain != brain
+        val done = finishCorrection(entry, change)
+        if (!done) warn(receipt.name, block = true)
+        else trace("Coin confirmed id=$startedAt old=$old new=$amount pendingScoreChanged=$scoreChanged")
+        return done
+    }
+
+    private fun finishCorrection(entry: Receipt, prepared: Correction? = null): Boolean {
+        if (unsafeToStart) return false
+        val current = runs.singleOrNull { it.startedAt == entry.start } ?: return false
+        if (current.coins != entry.after) {
+            if (current.coins != entry.before) return false
+            val update = prepared ?: CoinCorrection.apply(runs, brain, entry.start, entry.after) ?: return false
+            // Score replacement only matches the exact old value and is idempotent on recovery.
+            if (update.brain != brain) brain = update.brain
+            if (unsafeToStart) return false
+            commit("runs.json", ListSerializer(RunRecord.serializer()), _runs, update.runs)
+            if (unsafeToStart) return false
+        }
+        return runCatching { Files.deleteIfExists(receipt.toPath()) }.getOrDefault(false)
     }
 
     /** An intentional reset must not leave an old learner as the recovery copy. */
