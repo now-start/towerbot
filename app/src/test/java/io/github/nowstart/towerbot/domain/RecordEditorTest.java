@@ -12,6 +12,8 @@ public class RecordEditorTest implements RecordRepository {
     Consumer<Boolean> reply;
     final RecordEditor editor = new RecordEditor(this);
 
+    public void load(Consumer<String> done) {}
+
     public void save(String id, String text, Consumer<Boolean> done) {
         writes++;
         key = id;

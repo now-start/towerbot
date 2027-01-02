@@ -20,5 +20,9 @@
         <Button android:id="@+id/discard" android:layout_width="match_parent"
             android:layout_height="wrap_content" android:text="@string/discard"
             style="?android:attr/borderlessButtonStyle"/>
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="@string/history" android:layout_marginTop="24dp" android:textStyle="bold"/>
+        <TextView android:id="@+id/latest" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:paddingVertical="12dp"/>
     </LinearLayout>
 </ScrollView>

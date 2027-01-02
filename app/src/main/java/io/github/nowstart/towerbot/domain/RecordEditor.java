@@ -29,7 +29,22 @@ public final class RecordEditor {
         if (view != null) view.accept(next);
     }
 
-    public void loaded(boolean ok) {
+    private String latest = "";
+
+    public String latest() { return latest; }
+
+    public void load() {
+        if (state.phase != Phase.LOADING && state.phase != Phase.READ_ERROR) return;
+        UiState attempt = new UiState(Phase.LOADING, "");
+        show(attempt);
+        repository.load(value -> {
+            if (state != attempt) return;
+            if (value != null) latest = value;
+            loaded(value != null);
+        });
+    }
+
+    void loaded(boolean ok) {
         if (state.phase == Phase.LOADING || state.phase == Phase.READ_ERROR) {
             show(new UiState(ok ? Phase.READY : Phase.READ_ERROR, ""));
         }
@@ -51,7 +66,10 @@ public final class RecordEditor {
         repository.save(requestId, attempt.draft, ok -> {
             // A retry shares the key but has a distinct attempt.
             if (state != attempt) return;
-            if (ok) requestId = null;
+            if (ok) {
+                latest = attempt.draft;
+                requestId = null;
+            }
             show(new UiState(ok ? Phase.SAVED : Phase.SAVE_ERROR, ok ? "" : attempt.draft));
         });
     }
