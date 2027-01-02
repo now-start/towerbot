@@ -17,7 +17,7 @@ python3 -m unittest discover tests
 ```
 
 디버그 APK는 app/build/outputs/apk/debug/app-debug.apk, 서명 전 APK는 app/build/outputs/apk/release/app-release-unsigned.apk에 생성됩니다.
-Gradle 8.11.1 배포본의 SHA-256을 고정했습니다. gradlew와 wrapper JAR의 출처는 [Gradle v8.11.1](https://github.com/gradle/gradle/tree/v8.11.1)이며 Apache 2.0 고지는 GRADLE-LICENSE.txt에 있습니다. 기존 앱 소스는 포함하지 않았습니다.
+Gradle 8.11.1 배포본의 SHA-256을 고정했습니다. gradlew와 wrapper JAR의 출처는 [Gradle v8.11.1](https://github.com/gradle/gradle/tree/v8.11.1)이며 Apache 2.0 고지는 [gradle/wrapper/LICENSE.txt](gradle/wrapper/LICENSE.txt)에 있습니다. 기존 앱 소스는 포함하지 않았습니다.
 
 ## CI
 
