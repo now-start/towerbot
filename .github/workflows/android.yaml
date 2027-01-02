@@ -11,3 +11,39 @@ permissions:
 jobs:
   ci:
     uses: now-start/gitops/.github/workflows/reusable-android-ci.yaml@0b0f7bd9fd7a629bb1bcd1cb579037cdf1d146f8
+
+  verify:
+    needs: ci
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: ${{ needs.ci.outputs.artifact }}
+          path: apk
+      - name: Check isolation and unsigned APK identity
+        run: |
+          set -euo pipefail
+          python3 -B -m unittest discover tests
+          bin="$ANDROID_HOME/build-tools/35.0.0"
+          if [[ ! -x "$bin/aapt" ]]; then
+            "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "build-tools;35.0.0"
+          fi
+          "$bin/aapt" dump badging apk/unsigned.apk > metadata
+          grep -F "package: name='io.github.nowstart.towerbot' versionCode='1' versionName='0.1.0'" metadata
+          if grep -Eq '^(application-debuggable|uses-permission)' metadata; then exit 1; fi
+          if "$bin/apksigner" verify apk/unsigned.apk 2>/dev/null; then exit 1; fi
+          sha256sum apk/unsigned.apk > SHA256SUMS
+          sha256sum -c SHA256SUMS
+      - name: Smoke test certificate parsing on the debug APK only
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          set -euo pipefail
+          ./gradlew --no-daemon :app:assembleDebug
+          bin="$ANDROID_HOME/build-tools/35.0.0"
+          "$bin/apksigner" verify --print-certs app/build/outputs/apk/debug/app-debug.apk > certificates
+          digest=$(awk '/^Signer #[0-9]+ certificate SHA-256 digest:/ {print $NF}' certificates)
+          [[ "$digest" =~ ^[a-fA-F0-9]{64}$ ]]

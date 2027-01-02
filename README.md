@@ -22,10 +22,17 @@ Gradle 8.11.1 배포본의 SHA-256을 고정했습니다. gradlew와 wrapper JAR
 ## CI
 
 [GitOps 공통 Android CI](https://github.com/now-start/gitops/pull/697)의 병합 커밋을 고정해 main 푸시와 PR에서 빌드합니다.
-서명과 배포는 연결하지 않았습니다. 기존 키를 가져오지 마세요.
+릴리스 서명과 배포는 연결하지 않았습니다. 수동 실행에서는 디버그 APK로 인증서 지문 파싱을 추가 검증합니다. 기존 키를 가져오지 마세요.
 
 ## 이전 프로젝트
 
 [기존 포크](https://github.com/now-start/towerbot-legacy)는 별도 저장소에 보존했습니다.
 이전 프로젝트의 MIT 저작권 고지(Copyright (c) 2026 IvanSalas12)는 [LEGACY-MIT.txt](LEGACY-MIT.txt)에 보존했습니다.
 이 고지는 기존 프로젝트에 해당합니다. 새 앱에는 해당 앱 소스가 포함되지 않습니다.
+
+### 기존 PC 업데이트 도구 사용 중단
+
+기존 클론의 `tools/deploy/release.py`는 `now-start/towerbot`을 고정 주소로 사용합니다.
+현재 이 주소는 새 앱의 저장소입니다. 기존 클론의 배포 스크립트와 과거 문서의 업데이트 명령을 실행하지 마세요.
+기존 앱의 기록은 [보존된 릴리스](https://github.com/now-start/towerbot-legacy/releases)에서 확인할 수 있습니다.
+새 APK는 기존 앱을 교체하지 않습니다. 기존 앱 데이터 삭제나 마이그레이션도 필요하지 않습니다.
