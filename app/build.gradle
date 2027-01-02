@@ -1,0 +1,16 @@
+plugins { id 'com.android.application' version '8.9.2' }
+
+android {
+    namespace 'io.github.nowstart.towerbot'
+    compileSdk 35
+    buildToolsVersion '35.0.0'
+    buildFeatures { buildConfig true }
+    defaultConfig {
+        applicationId 'io.github.nowstart.towerbot'
+        minSdk 26
+        targetSdk 35
+        versionCode 1
+        versionName '0.1.0'
+    }
+}
+dependencies { testImplementation 'junit:junit:4.13.2' }

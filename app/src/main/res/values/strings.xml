@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">TowerBot Next</string>
+    <string name="welcome">TowerBot Next  ·  %1$s\n\n이 앱은 별도 공간에서 시작합니다.\n기존 앱의 설정과 기록은 그대로 유지됩니다.\n\n%2$s</string>
+</resources>

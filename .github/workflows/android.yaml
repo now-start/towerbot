@@ -1,0 +1,13 @@
+name: Android
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    uses: now-start/gitops/.github/workflows/reusable-android-ci.yaml@1b8111d5591a4cf73fb88e487a74c23737f389b0
