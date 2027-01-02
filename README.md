@@ -5,6 +5,8 @@ applicationId와 namespace는 모두 `io.github.nowstart.towerbot`이며 version
 설정·기록 가져오기, 외부 저장소 접근, 네트워크 통신, 설치 및 업데이트 기능이 없습니다.
 기존 앱을 삭제하거나 초기화할 필요가 없습니다.
 
+[앱 설계도와 첫 구현 계획](docs/architecture.md) · [그림 크게 보기](docs/architecture.svg)
+
 ## 빌드와 테스트
 
 JDK 17, Android SDK Command-line Tools, Python 3를 준비하고 ANDROID_HOME을 SDK 경로로 설정합니다.
@@ -26,5 +28,5 @@ Gradle 8.11.1 배포본의 SHA-256을 고정했습니다. gradlew와 wrapper JAR
 
 ## 기존 PC 업데이트 도구 사용 중단
 
-기존 클론의 `tools/deploy/release.py`는 주소가 바뀐 저장소를 가리킵니다. 기존 스크립트와 과거 문서의 업데이트 명령을 실행하지 마세요.
+기존 클론의 `tools/deploy/release.py`는 이제 새 앱이 사용하는 주소를 가리킵니다. 기존 스크립트와 과거 문서의 업데이트 명령을 실행하지 마세요.
 [읽기 전용 보관소](https://github.com/now-start/towerbot-legacy)에서 [기존 릴리스](https://github.com/now-start/towerbot-legacy/releases)를 확인할 수 있습니다.

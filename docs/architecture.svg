@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1260" height="928" viewBox="0 0 1260 928" role="img" aria-labelledby="title summary">
+<title id="title">TowerBot Next · 앱 구조 설계안</title>
+<desc id="summary">사용자 입력은 화면과 상태, 도메인을 거쳐 내부 저장소로 전달된다. 저장 결과는 상태를 통해 화면으로 돌아간다. 실패 시 초안을 유지하고 수동으로 재시도한다. 테스트와 CI는 앱 밖에서 실행한다.</desc>
+<defs>
+<marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path fill="#175d61" d="M0 0L10 5 0 10Z"/></marker>
+<style>text{font-family:"Malgun Gothic","Apple SD Gothic Neo","Noto Sans CJK KR",sans-serif;fill:#132f44}.title{font-size:37px;font-weight:700}.label{font-size:19px;font-weight:700;letter-spacing:1px;fill:#176261}.h{font-size:25px;font-weight:700}.body{font-size:20px;fill:#324d60}.light{font-size:20px;fill:white}.note{font-size:18px;fill:#496375}</style>
+</defs>
+<rect x="0" y="0" width="1260" height="928" rx="0" fill="#f2f6f8" stroke="none" stroke-width="2"/>
+<text x="48" y="51" class="label">TOWERBOT NEXT     /     ANDROID     •     설계안</text>
+<text x="48" y="104" class="title">저장 요청 한 건이 화면으로 돌아오기까지</text>
+<text x="48" y="142" class="body">첫 구현 예시  ·  사용자가 직접 메모를 저장합니다. 현재 0.1.0에는 시작 화면만 구현되어 있습니다.</text>
+<rect x="44" y="178" width="1172" height="478" rx="24" fill="#ffffff" stroke="#c5d4dd" stroke-width="2"/>
+<text x="76" y="220" class="label">앱 내부     /     io.github.nowstart.towerbot</text>
+<rect x="76" y="250" width="240" height="144" rx="18" fill="#ebf2f7" stroke="none" stroke-width="2"/>
+<text x="95" y="294" class="h">01   화면</text>
+<text x="95" y="335" class="body">입력 · 저장 · 취소</text>
+<text x="95" y="366" class="body">화면 갱신은 읽기만</text>
+<path d="M318 321h38" stroke="#175d61" stroke-width="3" fill="none" marker-end="url(#head)"/>
+<rect x="360" y="250" width="240" height="144" rx="18" fill="#d9f3ed" stroke="none" stroke-width="2"/>
+<text x="379" y="294" class="h">02   상태</text>
+<text x="379" y="335" class="body">준비 → 저장 중</text>
+<text x="379" y="366" class="body">완료 또는 오류 표시</text>
+<path d="M602 321h38" stroke="#175d61" stroke-width="3" fill="none" marker-end="url(#head)"/>
+<rect x="644" y="250" width="240" height="144" rx="18" fill="#ebf2f7" stroke="none" stroke-width="2"/>
+<text x="663" y="294" class="h">03   도메인</text>
+<text x="663" y="335" class="body">입력과 요청 ID 검사</text>
+<text x="663" y="366" class="body">중복 요청 차단</text>
+<path d="M886 321h38" stroke="#175d61" stroke-width="3" fill="none" marker-end="url(#head)"/>
+<rect x="928" y="250" width="240" height="144" rx="18" fill="#ebf2f7" stroke="none" stroke-width="2"/>
+<text x="947" y="294" class="h">04   저장</text>
+<text x="947" y="335" class="body">앱 전용 SQLite</text>
+<text x="947" y="366" class="body">스키마 1 · 일괄 저장</text>
+<path d="M1048 395V441H480V398" stroke="#175d61" stroke-width="3" fill="none" marker-end="url(#head)"/>
+<text x="653" y="431" class="label">확정된 결과만 상태에 반영</text>
+<path d="M401 394V441H195V397" stroke="#175d61" stroke-width="3" fill="none" marker-end="url(#head)"/>
+<text x="245" y="431" class="note">다시 표시</text>
+<rect x="76" y="482" width="518" height="146" rx="18" fill="#fff2df" stroke="none" stroke-width="2"/>
+<text x="98" y="521" class="h">저장 실패 또는 응답 누락</text>
+<text x="98" y="563" class="body">초안 유지  ·  성공 표시와 후속 작업 중단</text>
+<text x="98" y="598" class="body">사용자가 재시도하면 같은 요청 ID로 먼저 조회</text>
+<rect x="616" y="482" width="552" height="146" rx="18" fill="#eff1fc" stroke="none" stroke-width="2"/>
+<text x="640" y="521" class="h">진단과 복구</text>
+<text x="640" y="563" class="body">최소 진단 정보만 기록  ·  본문과 식별자 제외</text>
+<text x="640" y="598" class="body">모르는 스키마는 쓰기 중지  ·  원본 보존</text>
+<text x="48" y="710" class="label">앱 외부     /     구현 단계별 검증 기준</text>
+<rect x="44" y="736" width="1172" height="148" rx="18" fill="#173c51" stroke="none" stroke-width="2"/>
+<text x="78" y="791" class="light">01   상태 테스트</text>
+<text x="78" y="839" class="light">연속 저장 2회 → 쓰기 1회</text>
+<text x="460" y="791" class="light">02   복구 테스트</text>
+<text x="460" y="839" class="light">재시작 후 중복 기록 0건</text>
+<path d="M435 767v86" stroke="#628091" stroke-width="2"/>
+<text x="842" y="791" class="light">03   CI</text>
+<text x="842" y="839" class="light">lint · 단위 테스트 · APK 검사</text>
+<path d="M817 767v86" stroke="#628091" stroke-width="2"/>
+</svg>
