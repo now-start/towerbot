@@ -1,6 +1,6 @@
 # TowerBot Next 0.1.0
 
-기존 앱과 분리된 Android 앱의 첫 버전입니다. 수동 입력 예시로 임시 저장과 취소를 검증합니다.
+기존 앱과 분리된 Android 앱의 첫 버전입니다. 수동 입력 예시로 앱 내부 SQLite 저장과 복구를 검증합니다.
 applicationId와 namespace는 모두 `io.github.nowstart.towerbot`이며 versionCode는 1입니다.
 설정·기록 가져오기, 외부 저장소 접근, 네트워크 통신, 설치 및 업데이트 기능이 없습니다.
 기존 앱을 삭제하거나 초기화할 필요가 없습니다.

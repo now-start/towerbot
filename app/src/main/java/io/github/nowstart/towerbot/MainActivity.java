@@ -7,8 +7,7 @@ import android.text.TextWatcher;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.TextView;
-import java.util.HashMap;
-import java.util.Map;
+import io.github.nowstart.towerbot.data.LocalRecords;
 import io.github.nowstart.towerbot.domain.RecordEditor;
 import io.github.nowstart.towerbot.ui.UiState;
 import io.github.nowstart.towerbot.ui.UiState.Phase;
@@ -25,19 +24,18 @@ public final class MainActivity extends Activity {
         save = findViewById(R.id.save);
         editor = (RecordEditor) getLastNonConfigurationInstance();
         if (editor == null) {
-            Map<String, String> rows = new HashMap<>();
-            editor = new RecordEditor((id, text, done) -> {
-                rows.putIfAbsent(id, text);
-                done.accept(text.equals(rows.get(id)));
-            });
-            editor.loaded(true);
+            editor = new RecordEditor(new LocalRecords(this));
+            editor.load();
         }
         body.addTextChangedListener(new TextWatcher() {
             public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
             public void onTextChanged(CharSequence s, int start, int before, int count) {}
             public void afterTextChanged(Editable s) { editor.edit(s.toString()); }
         });
-        save.setOnClickListener(v -> editor.save());
+        save.setOnClickListener(v -> {
+            if (editor.state().phase == Phase.READ_ERROR) editor.load();
+            else editor.save();
+        });
         findViewById(R.id.discard).setOnClickListener(v -> editor.cancel());
         editor.observe(this::render);
     }
@@ -46,8 +44,9 @@ public final class MainActivity extends Activity {
         if (!state.draft.contentEquals(body.getText())) body.setText(state.draft);
         body.setEnabled(state.editable());
         findViewById(R.id.discard).setEnabled(state.editable() && !state.draft.isEmpty());
-        save.setEnabled(state.canSave());
-        save.setText(state.phase == Phase.SAVE_ERROR ? R.string.retry : R.string.save);
+        ((TextView) findViewById(R.id.latest)).setText(editor.latest());
+        save.setEnabled(state.canSave() || state.phase == Phase.READ_ERROR);
+        save.setText(state.phase == Phase.SAVE_ERROR || state.phase == Phase.READ_ERROR ? R.string.retry : R.string.save);
         int label;
         switch (state.phase) {
             case LOADING: label = R.string.loading; break;
