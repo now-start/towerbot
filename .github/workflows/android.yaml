@@ -10,4 +10,4 @@ permissions:
 
 jobs:
   ci:
-    uses: now-start/gitops/.github/workflows/reusable-android-ci.yaml@1b8111d5591a4cf73fb88e487a74c23737f389b0
+    uses: now-start/gitops/.github/workflows/reusable-android-ci.yaml@0b0f7bd9fd7a629bb1bcd1cb579037cdf1d146f8

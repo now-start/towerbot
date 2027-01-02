@@ -21,5 +21,11 @@ Gradle 8.11.1 배포본의 SHA-256을 고정했습니다. gradlew와 wrapper JAR
 
 ## CI
 
-공통 빌드는 [GitOps PR 697](https://github.com/now-start/gitops/pull/697)의 커밋으로 고정했습니다. 병합 후 검토된 커밋으로 갱신할 수 있습니다.
+[GitOps 공통 Android CI](https://github.com/now-start/gitops/pull/697)의 병합 커밋을 고정해 main 푸시와 PR에서 빌드합니다.
 서명과 배포는 연결하지 않았습니다. 기존 키를 가져오지 마세요.
+
+## 이전 프로젝트
+
+[기존 포크](https://github.com/now-start/towerbot-legacy)는 별도 저장소에 보존했습니다.
+이전 프로젝트의 MIT 저작권 고지(Copyright (c) 2026 IvanSalas12)는 [LEGACY-MIT.txt](LEGACY-MIT.txt)에 보존했습니다.
+이 고지는 기존 프로젝트에 해당합니다. 새 앱에는 해당 앱 소스가 포함되지 않습니다.
