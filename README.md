@@ -5,7 +5,7 @@ applicationId와 namespace는 모두 `io.github.nowstart.towerbot`이며 version
 설정·기록 가져오기, 외부 저장소 접근, 네트워크 통신, 설치 및 업데이트 기능이 없습니다.
 기존 앱을 삭제하거나 초기화할 필요가 없습니다.
 
-[앱 설계도와 첫 구현 계획](docs/architecture.md) · [그림 크게 보기](docs/architecture.svg)
+[앱 설계도와 검증 기준](docs/architecture.md) · [그림 크게 보기](docs/architecture.svg)
 
 ## 빌드와 테스트
 

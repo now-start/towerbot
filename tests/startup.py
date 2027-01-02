@@ -43,6 +43,7 @@ def measure(size):
             log = adb("logcat", "-d", "-s", "RecordStatus:I")
             if "result=READY" in log:
                 break
+        print("ready", "result=READY" in log, "disk", "UI_DISK" in log, "read_error", "READ_ERROR" in log)
         if "result=READY" not in log or "synthetic-secret" in log or "UI_DISK" in log:
             raise RuntimeError("Recovery, privacy or main-thread I/O check failed")
     median = statistics.median(samples)

@@ -85,6 +85,21 @@ public class RecordEditorTest implements RecordRepository {
         assertEquals(Phase.SAVED, editor.state().phase);
     }
 
+    @Test public void detachedViewAndFailedRefreshDoNotRepeatSave() {
+        editor.load();
+        editor.edit("draft");
+        editor.save();
+        editor.observe(null);
+        failRead = true;
+        reply.accept(true);
+        assertEquals(Phase.READ_ERROR, editor.state().phase);
+        assertEquals("", editor.state().draft);
+        failRead = false;
+        editor.load();
+        editor.observe(state -> assertEquals(Phase.SAVED, state.phase));
+        assertEquals(1, writes);
+    }
+
     @Test public void changedDraftGetsFreshId() {
         failRead = false;
         editor.load();
