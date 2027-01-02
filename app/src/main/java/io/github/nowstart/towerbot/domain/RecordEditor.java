@@ -1,6 +1,7 @@
 package io.github.nowstart.towerbot.domain;
 
 import java.util.UUID;
+import io.github.nowstart.towerbot.data.Page;
 import java.util.function.Consumer;
 import io.github.nowstart.towerbot.data.RecordRepository;
 import io.github.nowstart.towerbot.ui.UiState;
@@ -8,12 +9,14 @@ import io.github.nowstart.towerbot.ui.UiState.Phase;
 
 // All events, including repository replies, run on the UI thread.
 public final class RecordEditor {
+    private final Diagnostics diagnostics;
     private final RecordRepository repository;
     private UiState state = new UiState(Phase.LOADING, "");
     private Consumer<UiState> view;
     private String requestId;
 
-    public RecordEditor(RecordRepository repository) {
+    public RecordEditor(RecordRepository repository, Diagnostics diagnostics) {
+        this.diagnostics = diagnostics;
         this.repository = repository;
     }
 
@@ -26,28 +29,36 @@ public final class RecordEditor {
 
     private void show(UiState next) {
         state = next;
+        diagnostics.transition(next.phase);
         if (view != null) view.accept(next);
     }
 
-    private String latest = "";
+    private Page page = Page.EMPTY;
+    private long cursor;
+    private Phase afterRead = Phase.READY;
 
-    public String latest() { return latest; }
+    public Page page() { return page; }
+    public boolean browsing() { return cursor != 0; }
 
     public void load() {
-        if (state.phase != Phase.LOADING && state.phase != Phase.READ_ERROR) return;
-        UiState attempt = new UiState(Phase.LOADING, "");
-        show(attempt);
-        repository.load(value -> {
-            if (state != attempt) return;
-            if (value != null) latest = value;
-            loaded(value != null);
-        });
+        if (state.phase == Phase.LOADING || state.phase == Phase.READ_ERROR) read();
     }
 
-    void loaded(boolean ok) {
-        if (state.phase == Phase.LOADING || state.phase == Phase.READ_ERROR) {
-            show(new UiState(ok ? Phase.READY : Phase.READ_ERROR, ""));
-        }
+    public void browse(boolean older) {
+        if (!state.editable() || (older && page.next == 0)) return;
+        cursor = older ? page.next : 0;
+        afterRead = state.phase == Phase.SAVE_ERROR ? Phase.SAVE_ERROR : Phase.READY;
+        read();
+    }
+
+    private void read() {
+        UiState attempt = new UiState(Phase.LOADING, state.draft);
+        show(attempt);
+        repository.load(cursor, value -> {
+            if (state != attempt) return;
+            if (value != null) page = value;
+            show(new UiState(value == null ? Phase.READ_ERROR : afterRead, attempt.draft));
+        });
     }
 
     public void edit(String draft) {
@@ -67,10 +78,14 @@ public final class RecordEditor {
             // A retry shares the key but has a distinct attempt.
             if (state != attempt) return;
             if (ok) {
-                latest = attempt.draft;
                 requestId = null;
+                cursor = 0;
+                afterRead = Phase.SAVED;
+                show(new UiState(Phase.SAVED, ""));
+                read();
+            } else {
+                show(new UiState(Phase.SAVE_ERROR, attempt.draft));
             }
-            show(new UiState(ok ? Phase.SAVED : Phase.SAVE_ERROR, ok ? "" : attempt.draft));
         });
     }
 }

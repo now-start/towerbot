@@ -35,6 +35,14 @@ public class MainActivityTest {
             awaitEnabled(body);
             TextView status = activity.findViewById(R.id.status);
             assertEquals(activity.getString(R.string.saved), status.getText().toString());
+            body.setText("unsaved");
+            for (int i = 0; i < 10; i++) {
+                screen.recreate();
+                EditText rotated = screen.get().findViewById(R.id.body);
+                assertEquals("unsaved", rotated.getText().toString());
+            }
+            body = screen.get().findViewById(R.id.body);
+            screen.get().findViewById(R.id.discard).performClick();
             assertEquals("", body.getText().toString());
         }
         try (org.robolectric.android.controller.ActivityController<MainActivity> again =

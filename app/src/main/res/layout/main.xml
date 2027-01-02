@@ -24,5 +24,9 @@
             android:text="@string/history" android:layout_marginTop="24dp" android:textStyle="bold"/>
         <TextView android:id="@+id/latest" android:layout_width="match_parent"
             android:layout_height="wrap_content" android:paddingVertical="12dp"/>
+        <Button android:id="@+id/older" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:text="@string/older"/>
+        <Button android:id="@+id/first" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:text="@string/first"/>
     </LinearLayout>
 </ScrollView>

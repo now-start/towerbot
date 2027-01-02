@@ -3,6 +3,7 @@ package io.github.nowstart.towerbot.domain;
 import org.junit.Test;
 import static org.junit.Assert.*;
 import java.util.function.Consumer;
+import io.github.nowstart.towerbot.data.Page;
 import io.github.nowstart.towerbot.data.RecordRepository;
 import io.github.nowstart.towerbot.ui.UiState.Phase;
 
@@ -10,9 +11,17 @@ public class RecordEditorTest implements RecordRepository {
     int writes;
     String key;
     Consumer<Boolean> reply;
-    final RecordEditor editor = new RecordEditor(this);
+    boolean failRead;
+    boolean failDiagnostics;
+    final StringBuilder log = new StringBuilder();
+    final RecordEditor editor = new RecordEditor(this, new Diagnostics(line -> {
+        if (failDiagnostics) throw new IllegalStateException();
+        log.append(line);
+    }));
 
-    public void load(Consumer<String> done) {}
+    public void load(long before, Consumer<Page> done) {
+        done.accept(failRead ? null : Page.EMPTY);
+    }
 
     public void save(String id, String text, Consumer<Boolean> done) {
         writes++;
@@ -23,10 +32,12 @@ public class RecordEditorTest implements RecordRepository {
     @Test public void gatesInputAndRejectsBlankOrCancelledDraft() {
         editor.edit("early");
         editor.save();
-        editor.loaded(false);
+        failRead = true;
+        editor.load();
         editor.save();
         assertEquals(Phase.READ_ERROR, editor.state().phase);
-        editor.loaded(true);
+        failRead = false;
+        editor.load();
         editor.edit("  ");
         editor.save();
         editor.edit("draft");
@@ -37,7 +48,8 @@ public class RecordEditorTest implements RecordRepository {
     }
 
     @Test public void doubleTapFailureRetryAndStaleCallback() {
-        editor.loaded(true);
+        failRead = false;
+        editor.load();
         editor.edit("draft");
         editor.save();
         editor.save();
@@ -59,8 +71,38 @@ public class RecordEditorTest implements RecordRepository {
         assertEquals(2, writes);
     }
 
+    @Test public void diagnosticsNeverExposePayloadAndCannotBreakRetry() {
+        editor.load();
+        editor.edit("synthetic-secret");
+        editor.save();
+        reply.accept(false);
+        assertTrue(log.toString().contains("SAVE_ERROR"));
+        assertFalse(log.toString().contains(key));
+        assertFalse(log.toString().contains("synthetic-secret"));
+        failDiagnostics = true;
+        editor.save();
+        reply.accept(true);
+        assertEquals(Phase.SAVED, editor.state().phase);
+    }
+
+    @Test public void detachedViewAndFailedRefreshDoNotRepeatSave() {
+        editor.load();
+        editor.edit("draft");
+        editor.save();
+        editor.observe(null);
+        failRead = true;
+        reply.accept(true);
+        assertEquals(Phase.READ_ERROR, editor.state().phase);
+        assertEquals("", editor.state().draft);
+        failRead = false;
+        editor.load();
+        editor.observe(state -> assertEquals(Phase.SAVED, state.phase));
+        assertEquals(1, writes);
+    }
+
     @Test public void changedDraftGetsFreshId() {
-        editor.loaded(true);
+        failRead = false;
+        editor.load();
         editor.edit("a");
         editor.save();
         reply.accept(false);

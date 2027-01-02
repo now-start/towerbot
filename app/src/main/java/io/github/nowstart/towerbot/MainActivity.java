@@ -19,12 +19,20 @@ public final class MainActivity extends Activity {
 
     @Override protected void onCreate(Bundle bundle) {
         super.onCreate(bundle);
+        if (BuildConfig.DEBUG && android.os.Build.VERSION.SDK_INT >= 28) {
+            android.os.StrictMode.setThreadPolicy(new android.os.StrictMode.ThreadPolicy.Builder()
+                    .detectDiskReads().detectDiskWrites()
+                    .penaltyListener(Runnable::run, violation ->
+                            android.util.Log.e("RecordStatus", "UI_DISK")).build());
+        }
         setContentView(R.layout.main);
         body = findViewById(R.id.body);
         save = findViewById(R.id.save);
         editor = (RecordEditor) getLastNonConfigurationInstance();
         if (editor == null) {
-            editor = new RecordEditor(new LocalRecords(this));
+            editor = new RecordEditor(new LocalRecords(this),
+                    new io.github.nowstart.towerbot.domain.Diagnostics(
+                            line -> android.util.Log.i("RecordStatus", line)));
             editor.load();
         }
         body.addTextChangedListener(new TextWatcher() {
@@ -37,6 +45,8 @@ public final class MainActivity extends Activity {
             else editor.save();
         });
         findViewById(R.id.discard).setOnClickListener(v -> editor.cancel());
+        findViewById(R.id.older).setOnClickListener(v -> editor.browse(true));
+        findViewById(R.id.first).setOnClickListener(v -> editor.browse(false));
         editor.observe(this::render);
     }
 
@@ -44,7 +54,10 @@ public final class MainActivity extends Activity {
         if (!state.draft.contentEquals(body.getText())) body.setText(state.draft);
         body.setEnabled(state.editable());
         findViewById(R.id.discard).setEnabled(state.editable() && !state.draft.isEmpty());
-        ((TextView) findViewById(R.id.latest)).setText(editor.latest());
+        TextView latest = findViewById(R.id.latest);
+        if (!editor.page().text.contentEquals(latest.getText())) latest.setText(editor.page().text);
+        findViewById(R.id.older).setEnabled(state.editable() && editor.page().next != 0);
+        findViewById(R.id.first).setEnabled(state.editable() && editor.browsing());
         save.setEnabled(state.canSave() || state.phase == Phase.READ_ERROR);
         save.setText(state.phase == Phase.SAVE_ERROR || state.phase == Phase.READ_ERROR ? R.string.retry : R.string.save);
         int label;

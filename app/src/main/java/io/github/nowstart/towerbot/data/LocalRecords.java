@@ -21,6 +21,7 @@ public final class LocalRecords implements RecordRepository {
 
     private <T> void submit(Supplier<T> operation, T failure, Consumer<T> done) {
         IO.execute(() -> {
+            if (Looper.myLooper() == Looper.getMainLooper()) throw new IllegalStateException();
             try {
                 T result = operation.get();
                 main.post(() -> done.accept(result));
@@ -30,8 +31,8 @@ public final class LocalRecords implements RecordRepository {
         });
     }
 
-    public void load(Consumer<String> done) {
-        submit(() -> store().latest(), null, done);
+    public void load(long before, Consumer<Page> done) {
+        submit(() -> store().page(before), null, done);
     }
 
     public void save(String id, String body, Consumer<Boolean> done) {
