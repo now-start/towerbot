@@ -2,6 +2,7 @@ plugins { id 'com.android.application' version '8.9.2' }
 
 android {
     namespace 'io.github.nowstart.towerbot'
+    testOptions { unitTests.includeAndroidResources = true }
     compileSdk 35
     buildToolsVersion '35.0.0'
     buildFeatures { buildConfig true }
@@ -13,4 +14,7 @@ android {
         versionName '0.1.0'
     }
 }
-dependencies { testImplementation 'junit:junit:4.13.2' }
+dependencies {
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.robolectric:robolectric:4.14.1'
+}

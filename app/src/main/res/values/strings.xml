@@ -1,4 +1,14 @@
 <resources>
     <string name="app_name">TowerBot Next</string>
-    <string name="welcome">TowerBot Next  ·  %1$s\n\n이 앱은 별도 공간에서 시작합니다.\n기존 앱의 설정과 기록은 그대로 유지됩니다.\n\n%2$s</string>
+    <string name="scope">저장 흐름 테스트 · 화면을 닫으면 임시 기록이 사라집니다.</string>
+    <string name="hint">테스트 메모 입력 (최대 500자)</string>
+    <string name="save">저장</string>
+    <string name="discard">입력 취소</string>
+    <string name="retry">다시 시도</string>
+    <string name="ready">개인정보나 비밀번호는 입력하지 마세요.</string>
+    <string name="loading">기록을 확인하고 있습니다.</string>
+    <string name="saving">저장 중입니다.</string>
+    <string name="saved">임시 저장했습니다.</string>
+    <string name="save_error">저장 결과를 확인하지 못했습니다. 다시 시도하세요.</string>
+    <string name="read_error">기록을 열 수 없어 저장을 중지했습니다.</string>
 </resources>
