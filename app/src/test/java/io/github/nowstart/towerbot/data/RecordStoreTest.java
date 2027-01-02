@@ -25,19 +25,19 @@ public class RecordStoreTest {
     private SQLiteDatabase open() { return SQLiteDatabase.openOrCreateDatabase(file(), null); }
 
     @Test public void rollbackBeforeCommitAndLostResponseAfterCommit() {
-        assertEquals("", reopen().latest());
+        assertEquals("", reopen().page(0).text);
         try (SQLiteDatabase db = open()) {
             db.execSQL("CREATE TRIGGER fail AFTER INSERT ON records BEGIN SELECT RAISE(ABORT,'stop'); END");
         }
         assertThrows(SQLiteException.class, () -> reopen().save("key", "test"));
-        assertEquals("", reopen().latest());
+        assertEquals("", reopen().page(0).text);
         try (SQLiteDatabase db = open()) {
             assertEquals(0, DatabaseUtils.queryNumEntries(db, "records"));
             db.execSQL("DROP TRIGGER fail");
         }
         reopen().save("key", "test"); // Discard acknowledgement.
         for (int i = 0; i < 2; i++) {
-            assertEquals("test", reopen().latest());
+            assertEquals("test", reopen().page(0).text);
             assertTrue(reopen().save("key", "test"));
             assertFalse(reopen().save("key", "other"));
         }
@@ -47,7 +47,7 @@ public class RecordStoreTest {
     }
 
     @Test public void concurrentRetriesLeaveOneRow() throws Exception {
-        reopen().latest();
+        reopen().page(0);
         java.util.concurrent.ExecutorService workers = java.util.concurrent.Executors.newFixedThreadPool(2);
         try {
             java.util.concurrent.CountDownLatch start = new java.util.concurrent.CountDownLatch(1);
@@ -71,7 +71,7 @@ public class RecordStoreTest {
     @Test public void newerSchemaBlocksReadsAndWrites() {
         reopen().save("key", "original");
         try (SQLiteDatabase db = open()) { db.setVersion(2); }
-        assertThrows(SQLiteException.class, () -> reopen().latest());
+        assertThrows(SQLiteException.class, () -> reopen().page(0));
         assertThrows(SQLiteException.class, () -> reopen().save("new", "test"));
         try (SQLiteDatabase db = open()) {
             assertEquals(2, db.getVersion());
@@ -79,11 +79,27 @@ public class RecordStoreTest {
         }
     }
 
+    @Test public void pagesStayStableAcrossConcurrentInsert() {
+        assertEquals(0, reopen().page(0).count);
+        try (SQLiteDatabase db = open()) {
+            db.execSQL("WITH RECURSIVE n(x) AS (VALUES(1) UNION ALL SELECT x+1 FROM n WHERE x<3000)"
+                    + " INSERT INTO records SELECT x,x,0 FROM n");
+        }
+        Page first = reopen().page(0);
+        assertEquals(50, first.count);
+        assertEquals(2951, first.next);
+        reopen().save("fresh", "new");
+        Page second = reopen().page(first.next);
+        assertTrue(second.text.startsWith("2950\n"));
+        assertEquals(0, reopen().page(51).next);
+        assertEquals(50, reopen().page(51).count);
+    }
+
     @Test public void corruptFileSurvives() throws Exception {
         byte[] bytes = new byte[4096];
         java.util.Arrays.fill(bytes, (byte) 77);
         Files.write(file().toPath(), bytes);
-        assertThrows(SQLiteException.class, () -> reopen().latest());
+        assertThrows(SQLiteException.class, () -> reopen().page(0));
         assertArrayEquals(bytes, Files.readAllBytes(file().toPath()));
     }
 }

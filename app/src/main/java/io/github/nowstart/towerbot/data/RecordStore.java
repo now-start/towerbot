@@ -42,10 +42,22 @@ public final class RecordStore {
         }
     }
 
-    public String latest() {
-        try (SQLiteDatabase db = open();
-             Cursor c = db.rawQuery("SELECT body FROM records ORDER BY rowid DESC LIMIT 1", null)) {
-            return c.moveToFirst() ? c.getString(0) : "";
+    // A zero cursor starts a new snapshot. Fetch one extra row to detect the next page.
+    public Page page(long before) {
+        String filter = before == 0 ? "" : " WHERE rowid < ?";
+        String[] args = before == 0 ? null : new String[]{Long.toString(before)};
+        String sql = "SELECT rowid, body FROM records" + filter
+                + " ORDER BY rowid DESC LIMIT " + (Page.SIZE + 1);
+        try (SQLiteDatabase db = open(); Cursor c = db.rawQuery(sql, args)) {
+            long cursor = 0;
+            int count = 0;
+            StringBuilder text = new StringBuilder();
+            while (count < Page.SIZE && c.moveToNext()) {
+                if (count++ > 0) text.append("\n\n");
+                cursor = c.getLong(0);
+                text.append(c.getString(1));
+            }
+            return new Page(text.toString(), count, c.getCount() > count ? cursor : 0);
         }
     }
 
